@@ -16,3 +16,4 @@
 - `tools/art/` draws the 3D pictures with Blender (Python module `bpy`): `draw.py hero|panel|wide`. `plan.json` says which picture goes with which idea.
 - `python3 tools/make_site_art.py` cuts the pictures to size for `docs/img/`.
 - After any change to the website, raise the CACHE number in `docs/sw.js`.
+- `tools/art/icons.py` draws the 3D icons (`docs/img/i-*.webp`) and the rocket of the app icon. Then run `python3 tools/make_icons.py`.

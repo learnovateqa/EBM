@@ -105,7 +105,7 @@ def arrow(pts, r=.1, k="Y", head=3.2):
     with mtx(m): cone(r * head * .8, L, k=k, b=r * .35)
 def star(r, r2, n=5): return [((r if i % 2 == 0 else r2) * sin(pi * i / n), (r if i % 2 == 0 else r2) * cos(pi * i / n)) for i in range(2 * n)]
 
-def render(path, bg="N", w=920, h=1440, box_=(.5, .47, .74, .6), az=26, el=20, spp=48, podium=True):
+def render(path, bg="N", w=920, h=1440, box_=(.5, .47, .74, .6), az=26, el=20, spp=48, podium=True, clear=False):
     sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); pts = []
     for o in list(sc.objects):
         e = o.evaluated_get(dg); pts += [o.matrix_world @ Vector(c) for c in e.bound_box]
@@ -114,7 +114,7 @@ def render(path, bg="N", w=920, h=1440, box_=(.5, .47, .74, .6), az=26, el=20, s
         kk = {"N": "S", "P": "L", "L": "P", "Y": "L"}[bg]; cyl(r + .22, .22, z=-.22, k=kk, b=.08, n=128)
         pts += [Vector((r * cos(t), r * sin(t), -.2)) for t in (0, 1.57, 3.14, 4.71)]
     zf = -.22 if podium else 0
-    fl = raw([(-90, -90, zf), (90, -90, zf), (90, 90, zf), (-90, 90, zf)], [(0, 1, 2, 3)]); put(fl, bg + 'f')
+    if not clear: fl = raw([(-90, -90, zf), (90, -90, zf), (90, 90, zf), (-90, 90, zf)], [(0, 1, 2, 3)]); put(fl, bg + 'f')
     d = Vector((sin(rad(az)) * cos(rad(el)), -cos(rad(az)) * cos(rad(el)), sin(rad(el)))); q = d.to_track_quat("Z", "Y"); R = q.to_matrix()
     X, Y = R.col[0], R.col[1]; xs = [p.dot(X) for p in pts]; ys = [p.dot(Y) for p in pts]
     bw, bh = max(xs) - min(xs), max(ys) - min(ys); u = max(bw / (box_[2] * w), bh / (box_[3] * h))        # units for each pixel
@@ -126,5 +126,5 @@ def render(path, bg="N", w=920, h=1440, box_=(.5, .47, .74, .6), az=26, el=20, s
     wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; b = wd.node_tree.nodes.get("Background") or wd.node_tree.nodes.new("ShaderNodeBackground"); b.inputs[0].default_value = (.86, .91, 1, 1); b.inputs[1].default_value = .55
     sc.render.engine = "CYCLES"; c = sc.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = BOUNCE; c.use_adaptive_sampling = True; c.adaptive_threshold = .04
     sc.render.resolution_x, sc.render.resolution_y = w, h; sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"
-    sc.render.image_settings.file_format = "PNG"; sc.render.filepath = path; sc.render.threads_mode = "FIXED"; sc.render.threads = THREADS
+    sc.render.film_transparent = clear; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA" if clear else "RGB"; sc.render.filepath = path; sc.render.threads_mode = "FIXED"; sc.render.threads = THREADS
     bpy.ops.render.render(write_still=True)

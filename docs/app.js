@@ -184,7 +184,11 @@ const ICONS = {
   phone:     '<path d="M7.2 3.8h2.3l1.3 4-1.9 1.3a10.5 10.5 0 0 0 6 6l1.3-1.9 4 1.3v2.3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 5.2 6a2 2 0 0 1 2-2.2z"/>',
   spark:     '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M6 18l2.6-2.6M15.4 8.6 18 6"/>'
 };
-const ic = (name, size) => `<svg class="i" viewBox="0 0 24 24" width="${size || 20}" ` +
+/* These are 3D pictures (docs/img/i-*.webp, drawn by tools/art/icons.py). Inside
+   buttons (16 px and smaller) and for arrows and ticks the simple line icon stays. */
+const ICON3D = "home sessions business study progress frameworks quiz exam compass teacher help glossary flag slides handout workbook exit install download cv sheet mail".split(" ");
+const ic = (name, size) => ICON3D.includes(name) && (size || 20) > 16
+  ? `<img class="i3" src="img/i-${name}.webp" alt="" width="${Math.round((size || 20) * 1.4)}" height="${Math.round((size || 20) * 1.4)}">` : `<svg class="i" viewBox="0 0 24 24" width="${size || 20}" ` +
   `height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.8" ` +
   `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
   `${ICONS[name] || ""}</svg>`;
@@ -275,7 +279,7 @@ function buildChrome(current) {
 
   document.body.insertAdjacentHTML("afterbegin", `
     <header class="top"><div class="in">
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 14.3a2.3 2.3 0 0 1 4.6 0V20H3Z" fill="#CAD1E1"/><path d="M9.7 10.7a2.3 2.3 0 0 1 4.6 0V20H9.7Z" fill="#A4B4CC"/><path d="M16.4 6.3a2.3 2.3 0 0 1 4.6 0V20h-4.6Z" fill="#FFB627"/><rect x="2.2" y="20.4" width="19.6" height="1.4" rx=".7" fill="#A4B4CC" opacity=".55"/></svg></div>
+      <img class="mark3" src="icon-192.png" alt="" width="36" height="36">
       <div class="brand">
         <span class="m">${COURSE.title}</span>
         <span class="s">${COURSE.brand}</span>
