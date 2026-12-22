@@ -15,51 +15,57 @@
 </head><body>
 
 <div class="wrap narrow">
-  <section class="hero">
+  <section class="hero slim">
     <p class="eyebrow">Students</p>
-    <h1>Sign in with your code</h1>
-    <p>Ms. Maria gives you a code. It keeps your own progress separate, and it
-       lets her see how you are getting on without you sending anything.</p>
+    <h1 id="ttl">Welcome</h1>
+    <p id="ttlSub">Sign in with your code, or register if you are new.</p>
   </section>
 
   <div class="card tint mt20" id="stateCard" style="display:none"></div>
 
-  <div class="grid g2 mt20">
-    <div class="card">
-      <h2>Your code</h2>
-      <div class="sub">Type it exactly as she gave it to you.</div>
-      <div class="field">
-        <label for="code">Student code</label>
-        <input id="code" placeholder="for example ENT-014" autocapitalize="characters" autocomplete="off">
-      </div>
-      <div class="field" id="nameWrap" style="display:none">
-        <label for="nm">Your name</label>
-        <input id="nm" placeholder="First and last name">
-      </div>
-      <button class="btn wide" id="go">Sign in</button>
-      <div class="note mt14" id="msg" style="display:none"></div>
-      <p class="muted sm mt14">There is no password, so do not share your code.
-         Your work is saved on this device, and a copy goes to Ms. Maria.</p>
-    </div>
-
-    <div class="card tint">
-      <h2>Do I have to sign in?</h2>
-      <div class="sub">You can look around without a code. You need it to send work.</div>
-      <ul class="tick">
-        <li>Without a code, you can read everything, and your answers save on this device.</li>
-        <li>With a code, you can send your E-workbook and open its answers.</li>
-        <li>With a code, your quiz scores and progress reach Ms. Maria.</li>
-        <li>With a code, two people can share one tablet without mixing up their work.</li>
-      </ul>
-      <a class="btn ghost mt14" href="index.html">Carry on without a code</a>
-    </div>
+  <div class="pick mt20" role="tablist" id="pick">
+    <button role="tab" id="tabIn" aria-controls="paneIn">I have a code</button>
+    <button role="tab" id="tabNew" aria-controls="paneNew">I am new</button>
   </div>
 
-  <div class="card mt20">
-    <h2>Are you Ms. Maria?</h2>
-    <div class="sub">The teacher page is separate, and it has its own code.</div>
-    <a class="btn ghost" href="teacher.html">Open the Teacher portal</a>
+  <!-- sign in -->
+  <div class="card mt14" id="paneIn" role="tabpanel" aria-labelledby="tabIn">
+    <h2>Sign in</h2>
+    <div class="field">
+      <label for="code">Your student code</label>
+      <input class="big" id="code" placeholder="ENT-…" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field" id="nameWrap" style="display:none">
+      <label for="nm">Your name</label>
+      <input id="nm" placeholder="First and last name">
+    </div>
+    <button class="btn wide big" id="go">Sign in</button>
+    <div class="note mt14" id="msg" style="display:none" role="status"></div>
+    <p class="muted sm mt14">Forgot your code? Ask Ms. Maria. Do not share your code with other people.</p>
   </div>
+
+  <!-- register -->
+  <div class="card mt14" id="paneNew" role="tabpanel" aria-labelledby="tabNew" hidden>
+    <form id="regForm" novalidate>
+      <h2>Register</h2>
+      <div class="sub">Fill in three boxes. You get your code straight away.</div>
+      <div class="field"><label for="rName">Full name</label>
+        <input class="big" id="rName" autocomplete="name" maxlength="80" placeholder="First and last name">
+        <p class="err" id="eName" hidden>Type your first and last name.</p></div>
+      <div class="field"><label for="rPhone">Contact number</label>
+        <input class="big" id="rPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+974 5555 5555">
+        <p class="err" id="ePhone" hidden>Check your contact number. Use numbers only, with + if you need it.</p></div>
+      <div class="field"><label for="rEmail">Email address</label>
+        <input class="big" id="rEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="120" placeholder="name@example.com">
+        <p class="err" id="eEmail" hidden>Check your email address. It looks like name@example.com.</p></div>
+      <button class="btn wide big" id="regBtn">Register</button>
+      <div class="note mt14" id="regMsg" style="display:none" role="status"></div>
+      <p class="muted sm mt14">Your details go only to Ms. Maria's private list. Ms. Maria uses them to contact you about your class.</p>
+    </form>
+    <div id="regDone" hidden></div>
+  </div>
+
+  <p class="center sm mt20"><a href="index.html">Look around without a code</a> &nbsp;·&nbsp; <a href="teacher.html">Teacher portal</a></p>
 </div>
 
 <script src="config.js"></script>
@@ -85,6 +91,85 @@ buildChrome("signin.html");
   }
 })();
 
+/* ── two choices: I have a code · I am new ── */
+const el = id => document.getElementById(id);
+function choose(isNew) {
+  el("tabNew").setAttribute("aria-selected", isNew); el("tabIn").setAttribute("aria-selected", !isNew);
+  el("paneNew").hidden = !isNew; el("paneIn").hidden = isNew;
+}
+el("tabIn").onclick = () => choose(false);
+el("tabNew").onclick = () => choose(true);
+
+/* ── register ── */
+const REGKEY = "ent.reg", DEVKEY = "ent.device";
+const getReg = () => { try { return JSON.parse(localStorage.getItem(REGKEY) || "null"); } catch (e) { return null; } };
+const setReg = r => { try { r ? localStorage.setItem(REGKEY, JSON.stringify(r)) : localStorage.removeItem(REGKEY); } catch (e) {} };
+/* a random word for this device, so pressing Register twice gives the same code */
+function deviceId() {
+  let d = ""; try { d = localStorage.getItem(DEVKEY) || ""; } catch (e) {}
+  if (!d) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem(DEVKEY, d); } catch (e) {} }
+  return d;
+}
+const CHECKS = {
+  Name:  v => v.replace(/\s/g, "").length >= 2,
+  Phone: v => /^[+\d][\d\s()-]*$/.test(v) && v.replace(/\D/g, "").length >= 7,
+  Email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+};
+function checkField(k) {
+  const i = el("r" + k), good = CHECKS[k](i.value.trim());
+  el("e" + k).hidden = good; i.classList.toggle("bad", !good);
+  i.setAttribute("aria-invalid", !good); i.setAttribute("aria-describedby", "e" + k);
+  return good;
+}
+Object.keys(CHECKS).forEach(k => {
+  el("r" + k).addEventListener("blur", () => { if (el("r" + k).value.trim()) checkField(k); });
+  el("r" + k).addEventListener("input", () => { if (!el("e" + k).hidden) checkField(k); });
+});
+const regMsg = (k, t) => { const m = el("regMsg"); m.style.display = "block"; m.innerHTML = `<div class="k">${k}</div>${t}`; };
+
+el("regForm").onsubmit = async e => {
+  e.preventDefault();
+  const bad = Object.keys(CHECKS).filter(k => !checkField(k));
+  if (bad.length) { el("r" + bad[0]).focus(); return; }
+  const b = el("regBtn"); b.disabled = true; b.textContent = "Registering…";
+  const name = el("rName").value.trim();
+  const r = await api("register", { name, phone: el("rPhone").value.trim(), email: el("rEmail").value.trim(), device: deviceId() });
+  b.disabled = false; b.textContent = "Register";
+  if (r && r.ok && r.code) { setReg({ code: r.code, name }); el("regMsg").style.display = "none"; showDone(true); return; }
+  const why = (r && r.error) || "";
+  if (why === "already registered") regMsg("You are already registered", "This email address is already on Ms. Maria's list. Ask Ms. Maria for your code.");
+  else if (why === "full" || /^Unknown action/.test(why) || (r && r.offline)) regMsg("Registration is not open", "Please ask Ms. Maria for a code.");
+  else if (CHECKS[why.charAt(0).toUpperCase() + why.slice(1)]) { const k = why.charAt(0).toUpperCase() + why.slice(1); el("e" + k).hidden = false; el("r" + k).focus(); }
+  else regMsg("Not sent yet", "Check your internet, then press Register again.");
+};
+
+/* the code, and what happens next */
+function showDone(first) {
+  const r = getReg(); if (!r) return;
+  el("regForm").hidden = true; const d = el("regDone"); d.hidden = false;
+  d.innerHTML = `<h2>${first ? "Thank you, " + esc(r.name.split(" ")[0]) : "Waiting for Ms. Maria"}</h2>
+    <p>This is your code. Take a screenshot of it.</p>
+    <div class="codebox">${esc(r.code)}</div>
+    <ol class="steps"><li class="ok">You registered.</li><li>Ms. Maria accepts you and puts you in a batch.</li><li>Sign in with your code.</li></ol>
+    <button class="btn wide big" id="tryIn">Check if I am accepted</button>
+    <div class="note mt14" id="waitMsg" style="display:none" role="status"></div>
+    <p class="sm mt14"><button class="linkbtn" id="other">Register a different person</button></p>`;
+  if (first) el("pick").scrollIntoView({ block: "start" });
+  el("tryIn").onclick = async () => {
+    const b = el("tryIn"), m = el("waitMsg"); b.disabled = true; b.textContent = "Checking…";
+    const x = await api("signin", { code: r.code });
+    if (x && x.ok) { await finish(r.code, x); return; }
+    b.disabled = false; b.textContent = "Check if I am accepted"; m.style.display = "block";
+    m.innerHTML = x && x.error === "waiting" ? `<div class="k">Not yet</div>Ms. Maria has your registration. Try again later.`
+      : x && x.error === "not on the list" ? `<div class="k">Not on the list</div>Please contact Ms. Maria.`
+      : `<div class="k">Check this</div>The site cannot reach Ms. Maria's list just now. Check your internet and try again.`;
+  };
+  el("other").onclick = () => { setReg(null); try { localStorage.removeItem(DEVKEY); } catch (e) {}
+    d.hidden = true; el("regForm").hidden = false; el("regForm").reset(); el("rName").focus(); };
+}
+
+/* ── sign in ── */
 const msg = (t, ok) => {
   const m = document.getElementById("msg");
   m.style.display = "block";
@@ -105,13 +190,13 @@ document.getElementById("go").onclick = async () => {
     const r = await api("signin", { code });
     if (r && r.ok && r.name) {
       name = r.name;
-      /* their batch timetable, so the right sessions show straight away */
-      try { localStorage.setItem("ent.batch:" + code, JSON.stringify(
-        { batch: r.batch || "", schedule: r.schedule || null, at: Date.now() })); } catch (e) {}
+      await finish(code, r); return;
     }
     else {
       btn.textContent = "Sign in"; btn.disabled = false;
-      msg(r && r.ok === false && !r.offline
+      msg(r && r.error === "waiting"
+        ? "You are registered. Ms. Maria must accept you first. Try again later."
+        : r && r.error === "not on the list"
         ? "That code is not on Ms. Maria's list. Check it with her."
         : "The site cannot reach Ms. Maria's list just now. Check your internet and try again.");
       return;
@@ -136,14 +221,25 @@ document.getElementById("go").onclick = async () => {
     name = typed;
   }
 
-  signIn(code, name);
+  await finish(code, { name });
+};
+
+async function finish(code, r) {
+  /* their batch timetable, so the right sessions show straight away */
+  if ("batch" in r) try { localStorage.setItem("ent.batch:" + code, JSON.stringify(
+    { batch: r.batch || "", schedule: r.schedule || null, at: Date.now() })); } catch (e) {}
+  const reg = getReg(); if (reg && reg.code === code) setReg(null);
+  signIn(code, r.name);
   /* tell Ms. Maria's Sheet straight away, so she sees them as soon as they arrive */
-  btn.textContent = "Signing in…";
   try { await Promise.race([pushProgress(), new Promise(r => setTimeout(r, 3000))]); } catch (e) {}
   location.href = "index.html";
-};
+}
 
 document.getElementById("code").addEventListener("keydown",
   e => { if (e.key === "Enter") document.getElementById("go").click(); });
+
+/* a link from Ms. Maria (signin.html?new=1) opens the form; a waiting student sees the code again */
+choose(!!getReg() || new URLSearchParams(location.search).has("new"));
+if (getReg()) showDone(false);
 </script>
 </body></html>

@@ -315,7 +315,8 @@ function buildChrome(current) {
                <div><div class="nm">${esc(w.name)}</div>
                <div class="cd">${esc(w.code)}</div></div></div>
              <button class="btn wide ghost-l" id="outBtn">${ic("logout", 16)}Log out</button>`
-          : `<a class="btn wide" href="signin.html">Sign in with your code</a>`}
+          : `<a class="btn wide" href="signin.html">Sign in</a>
+             <a class="btn wide ghost-l" style="margin-top:8px" href="signin.html?new=1">I am new: register</a>`}
       </div>
       <div class="grp">Learn</div>
       <nav>${NAV_LEARN.map(([h, t, i]) => a(h, t, i)).join("")}</nav>
@@ -377,8 +378,8 @@ function buildChrome(current) {
     if (!hide) {
       document.querySelector("header.top").insertAdjacentHTML("afterend", `
         <div class="signbar" id="signbar"><div class="in">
-          <span>You are not signed in, so Ms. Maria cannot see your work or scores.</span>
-          <a class="btn sm" href="signin.html">Sign in</a>
+          <span>Sign in so Ms. Maria can see your work.</span>
+          <a class="btn sm" href="signin.html">Sign in or register</a>
           <button class="x" id="signbarX" aria-label="Hide">✕</button></div></div>`);
       document.getElementById("signbarX").onclick = () => {
         document.getElementById("signbar").remove();
@@ -550,6 +551,20 @@ function lockLine(key) {
   if (a.open) return "";
   if (a.why === "date") return "Opens " + fmtWhen(a.when);
   return "Ms. Maria will open it";
+}
+/* the whole timetable, for Home */
+const itemName = k => k === "midterm" ? "Midterm exam" : k === "final" ? "Final exam" : "Session " + k.slice(1);
+function timetable() {
+  if (!MYBATCH.batch || !MYBATCH.schedule) return "";
+  const all = Object.keys(MYBATCH.schedule).map(k => ({ k, t: whenOf(MYBATCH.schedule[k]) })).filter(x => x.t).sort((a, b) => a.t - b.t);
+  if (!all.length) return "";
+  const next = all.find(x => x.t > Date.now());
+  return `<details class="card tt"><summary><span><b>My timetable</b><span class="sm muted">${next
+      ? `Next: ${itemName(next.k)} · ${esc(fmtWhen(next.t))}` : "All sessions have started"}</span></span><span class="chev">▾</span></summary>
+    <ol>${all.map(x => { const n = /^s/.test(x.k) ? +x.k.slice(1) : 0, open = itemAccess(x.k).open;
+      const body = `<span class="d">${esc(fmtWhen(x.t))}</span><span class="n"><b>${itemName(x.k)}</b>${n ? " " + esc(week(n).short) : ""}</span>
+        <span class="s">${x === next ? "Next" : open ? "Open" : ""}</span>`;
+      return `<li class="${x === next ? "next" : ""}">${open ? `<a href="${n ? "session.html?n=" + n : "exams.html"}">${body}</a>` : `<span>${body}</span>`}</li>`; }).join("")}</ol></details>`;
 }
 /* the full box shown in place of a locked page */
 function lockedBox(key, what) {

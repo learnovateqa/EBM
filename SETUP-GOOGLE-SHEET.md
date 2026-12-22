@@ -39,9 +39,15 @@ It is not in this repository, because it contains the answers. **Never upload it
 | "Change TEACHER_CODE" | The script still says `CHANGE-ME`. Change it, then publish a new version |
 | "Could not reach the Sheet" | Access must be **Anyone**, and the link must end in `/exec` |
 
+## New students register by themselves
+1. **Teacher portal → Batches and schedule**: add a batch. Type a name, the first date, the time and the class days. The dates of all 12 sessions fill in.
+2. **Students** tab: copy the invite link and send it. Each student types a name, contact number and email address, and gets a code.
+3. The student appears under **New registrations**. Choose a batch and press **Accept**. The code works from then on.
+4. Press **Send code on WhatsApp** or **Send code by email**.
+
 ## Opening the midterm and the final
 Both exams are closed until you open them, and each student can take each exam **once**.
-1. **Teacher portal → Batches**: put your students in a batch.
+1. **Teacher portal → Batches and schedule**: put your students in a batch.
 2. In that batch, choose a date and time for *Midterm exam* or *Final exam* (Qatar time), or choose **Open now**. Press **Save**.
 3. After the exam, choose **Closed**.
 
@@ -54,5 +60,5 @@ Paste it over the old script, type your teacher code again and save. Then:
 Do not choose "New deployment", because that makes a different link.
 
 ## What is in the Sheet
-Students, Progress, Submissions, Links, Workbooks, Scores, Batches and Grades.
+Students, Progress, Submissions, Links, Workbooks, Scores, Batches, Grades and Registrations (students waiting for you).
 Student names, emails and phone numbers stay in your Sheet. They are never in this repository.

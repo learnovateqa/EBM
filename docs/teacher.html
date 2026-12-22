@@ -15,103 +15,103 @@
 </head><body>
 
 <div class="wrap">
-  <section class="hero">
+  <section class="hero slim">
     <p class="eyebrow">Ms. Maria only</p>
     <h1>Teacher portal</h1>
-    <p>Your student list, their progress, and the setup for the Google Sheet
-       behind it all.</p>
+    <p>Accept students, make batches, set the dates and see the work.</p>
   </section>
 
   <!-- gate -->
   <div class="card mt20" id="gate">
-    <h2>Your teacher code</h2>
+    <h2><label for="tc">Your teacher code</label></h2>
     <div class="sub">It is remembered on this device until you sign out.</div>
-    <div class="field"><input id="tc" type="password" placeholder="Teacher code"
+    <div class="field"><input class="big" id="tc" type="password" placeholder="Teacher code"
       autocomplete="off"></div>
     <button class="btn" id="tgo">Open the portal</button>
     <div class="note mt14" id="gmsg" style="display:none"></div>
   </div>
 
   <div id="portal" class="hid">
-    <div class="bfilter mt20"><label for="bFilter">Showing</label>
+    <div class="bfilter mt20"><label for="bFilter">Show</label>
       <select id="bFilter"><option value="">All students</option></select>
       <span class="muted sm" id="bFilterNote"></span></div>
-    <div class="tabs mt14" data-tabs>
-      <button data-pane="pStudents">Students</button>
-      <button data-pane="pBatch">Batches</button>
-      <button data-pane="pLinks">Links</button>
+    <div class="tabs ptabs mt14" data-tabs>
+      <button data-pane="pStudents">Students<i id="regN" hidden></i></button>
+      <button data-pane="pBatch">Batches and schedule</button>
       <button data-pane="pWb">Workbooks</button>
       <button data-pane="pGr">Grades</button>
       <button data-pane="pProg">Progress</button>
+      <button data-pane="pLinks">Links</button>
       <button data-pane="pSetup">Setup</button>
     </div>
+    <div class="note" id="verNote" style="display:none;margin-bottom:14px"></div>
 
     <!-- students -->
     <div class="pane" id="pStudents">
-      <div class="grid g2">
-        <div class="card">
-          <h2>Add a student</h2>
-          <div class="sub">Give them the code and they sign in with it.</div>
-          <div class="row2">
-            <div class="field"><label>Code</label>
-              <input id="nsCode" placeholder="ENT-002" autocapitalize="characters"></div>
-            <div class="field"><label>Name</label>
-              <input id="nsName" placeholder="Full name"></div>
-          </div>
-          <div class="row2">
-            <div class="field"><label>Email <span class="muted sm">(optional)</span></label>
-              <input id="nsEmail" type="email" placeholder="name@example.com" autocomplete="off"></div>
-            <div class="field"><label>Phone <span class="muted sm">(optional)</span></label>
-              <input id="nsPhone" type="tel" inputmode="tel" placeholder="+974 5555 5555" autocomplete="off"></div>
-          </div>
-          <div class="field"><label for="nsBatch">Batch</label>
-            <select id="nsBatch"><option value="">No batch</option></select></div>
-          <button class="btn" id="addBtn">Add this student</button>
-          <div class="note mt14" id="addMsg" style="display:none"></div>
-        </div>
-
-        <div class="card tint">
-          <h2>How codes work</h2>
-          <ul class="tick">
-            <li>Use any code you like, but make it hard to guess, such as ENT-4K7.</li>
-            <li>There are no passwords. The code is the sign-in.</li>
-            <li>Each code keeps its own progress, so one iPad can be shared.</li>
-            <li>Do not put real names in config.js. That file is public.</li>
-          </ul>
-        </div>
+      <div class="card" id="regCard">
+        <h2>New registrations</h2>
+        <div class="sub" id="regSub"></div>
+        <div id="regList"></div>
+        <div id="regOk"></div>
+        <div class="invite"><div><b>Invite students</b><span class="sm muted">Send this link. They type a name, contact number and email address.</span></div>
+          <div class="inv-b"><button class="btn sm" id="invCopy">Copy the link</button>
+          <a class="btn ghost sm" id="invWa" target="_blank" rel="noopener">Share on WhatsApp</a></div></div>
       </div>
 
-      <div class="card mt14 scrollx">
+      <div class="card mt14">
         <h2>Your students</h2>
         <div class="sub" id="stCount">Loading…</div>
-        <div class="note" id="verNote" style="display:none;margin-bottom:12px"></div>
-        <table class="tbl" id="stTbl"></table>
+        <table class="tbl stack-m" id="stTbl"></table>
       </div>
+
+      <details class="card mt14 fold">
+        <summary><h2>Add a student yourself</h2><span class="chev">▾</span></summary>
+        <div class="row2">
+          <div class="field"><label for="nsName">Name</label>
+            <input id="nsName" placeholder="Full name"></div>
+          <div class="field"><label for="nsBatch">Batch</label>
+            <select id="nsBatch"><option value="">No batch</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="nsPhone">Contact number <span class="muted sm">(optional)</span></label>
+            <input id="nsPhone" type="tel" inputmode="tel" placeholder="+974 5555 5555" autocomplete="off"></div>
+          <div class="field"><label for="nsEmail">Email address <span class="muted sm">(optional)</span></label>
+            <input id="nsEmail" type="email" placeholder="name@example.com" autocomplete="off"></div>
+        </div>
+        <div class="field"><label for="nsCode">Code <span class="muted sm">(ready to use, or type your own)</span></label>
+          <input id="nsCode" autocapitalize="characters" autocomplete="off"></div>
+        <button class="btn" id="addBtn">Add this student</button>
+        <div class="note mt14" id="addMsg" style="display:none"></div>
+      </details>
     </div>
 
 
     <!-- batches -->
     <div class="pane" id="pBatch">
-      <div class="grid g2">
-        <div class="card">
-          <h2>Add a batch</h2>
-          <div class="sub">Any name — "Evening group", "Weekend group", "One-to-one".</div>
-          <div class="field"><label for="nbName">Batch name</label>
-            <input id="nbName" placeholder="Evening group"></div>
-          <button class="btn" id="nbAdd">Add this batch</button>
-          <div class="note mt14" id="nbMsg" style="display:none"></div>
+      <div class="card">
+        <h2>Add a batch</h2>
+        <div class="sub">Give it a name, the first date and the class days. The site fills in the date of all 12 sessions.</div>
+        <div class="field"><label for="nbName">Batch name</label>
+          <input id="nbName" placeholder="Evening group" maxlength="60"></div>
+        <div class="row2">
+          <div class="field"><label for="nbDate">Date of Session 1</label><input id="nbDate" type="date"></div>
+          <div class="field"><label for="nbTime">Start time</label><input id="nbTime" type="time" value="18:00"></div>
         </div>
-        <div class="card tint">
-          <h2>How batches work</h2>
-          <ul class="tick">
-            <li>Put each student in a batch on the Students tab.</li>
-            <li>Give each session a date and time. It opens for that batch by itself.</li>
-            <li><b>Open now</b> opens it straight away; <b>Closed</b> keeps it shut whatever the date.</li>
-            <li>Students with no batch see every session that is ready.</li>
-            <li>Students see their timetable on Home and on the Sessions page.</li>
-          </ul>
-        </div>
+        <div class="field"><label id="nbDaysL">Class days each week</label><div class="days" id="nbDays" role="group" aria-labelledby="nbDaysL"></div></div>
+        <p class="sm b" id="nbPrev"></p>
+        <button class="btn" id="nbAdd">Add this batch</button>
+        <div class="note mt14" id="nbMsg" style="display:none"></div>
       </div>
+      <details class="card mt14 fold">
+        <summary><h2>How batches work</h2><span class="chev">▾</span></summary>
+        <ul class="tick">
+          <li>Each session opens for the batch by itself, on its date and time.</li>
+          <li>You can change the date or time of any session. Then press Save.</li>
+          <li><b>Open now</b> opens it straight away. <b>Closed</b> keeps it shut on any date.</li>
+          <li>Students see their timetable on Home and on the Sessions page.</li>
+          <li>Students with no batch see every session. They cannot open the exams.</li>
+        </ul>
+      </details>
       <div id="batchList"></div>
     </div>
 
@@ -301,6 +301,66 @@ async function enter(code) {
   setTC(code || "setup"); show(null); return true;
 }
 
+/* ── registrations ── */
+const SITE = location.href.replace(/teacher\.html.*$/, "");
+const INVITE = SITE + "signin.html?new=1";
+const inviteText = `Hello, please register for ${COURSE.title} with Ms. Maria here: ${INVITE}`;
+const copyText = async (txt, b) => { const was = b.textContent;
+  try { await navigator.clipboard.writeText(txt); b.textContent = "Copied ✓"; }
+  catch (e) { prompt("Copy this:", txt); }
+  setTimeout(() => b.textContent = was, 2000); };
+$("invCopy").onclick = e => copyText(INVITE, e.target);
+$("invWa").href = "https://wa.me/?text=" + encodeURIComponent(inviteText);
+
+/* the message with the student's code and first date, ready to send */
+function codeMessage(s) {
+  const sch = BATCHES[s.batch] || {}, next = Object.keys(sch).map(k => [k, whenOf(sch[k])])
+    .filter(x => x[1] && x[1] > Date.now()).sort((a, b) => a[1] - b[1])[0];
+  return `Hello ${s.name.split(" ")[0]}, you are accepted for ${COURSE.title}.\n\nYour code: ${s.code}` +
+    (s.batch ? `\nYour batch: ${s.batch}` : "") + (next ? `\nNext class: ${itemName(next[0])}, ${fmtWhen(next[1])}` : "") +
+    `\n\nSign in here: ${SITE}signin.html\n\nMs. Maria`;
+}
+const sendLinks = s => (s.phone ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(codeMessage(s))}">Send code on WhatsApp</a>` : "") +
+  (s.email ? `<a class="btn ghost sm" href="mailto:${esc(s.email)}?subject=${encodeURIComponent("Your code for " + COURSE.title)}&body=${encodeURIComponent(codeMessage(s))}">Send code by email</a>` : "");
+
+let ACCEPTED = [];
+function paintRegs(regs, canReg) {
+  const n = regs.length;
+  $("regCard").style.display = canReg ? "" : "none";
+  $("regN").hidden = !n; $("regN").textContent = n; $("regN").setAttribute("aria-label", n + " new");
+  $("regSub").textContent = n ? `${n} student${n === 1 ? " is" : "s are"} waiting for you. Choose a batch, then press Accept.`
+    : "Nobody is waiting. New students appear here when they register.";
+  const f = filterVal(), pick = f && f !== "__none" ? f : batchNames().length === 1 ? batchNames()[0] : "";
+  const keep = {}; $("regList").querySelectorAll("[data-reg]").forEach(d => keep[d.dataset.reg] = d.querySelector("select").value);
+  $("regList").innerHTML = regs.map(s => `<div class="regrow" data-reg="${esc(s.code)}">
+      <div class="who"><b>${esc(s.name)}</b><span class="sm muted">${s.when ? "Registered " + esc(new Date(s.when).toLocaleDateString("en-GB", { day: "numeric", month: "short" })) : ""}</span>
+        <div class="contact">${contactHTML(s)}</div></div>
+      <div class="field"><label for="rb-${esc(s.code)}">Batch</label><select id="rb-${esc(s.code)}">${batchOptions(keep[s.code] !== undefined ? keep[s.code] : pick)}</select></div>
+      <div class="ra"><button class="btn" data-acc>Accept</button><button class="btn ghost" data-dec>Decline</button></div>
+      <p class="sm muted rm" role="status"></p></div>`).join("");
+  $("regList").querySelectorAll("[data-reg]").forEach(d => {
+    const s = regs.find(x => x.code === d.dataset.reg), m = d.querySelector(".rm");
+    const send = async (op, b) => {
+      const was = b.textContent, batch = d.querySelector("select").value; b.disabled = true; b.textContent = "Saving…";
+      const x = await api("teacher", { teacherCode: getTC(), op, code: s.code, batch });
+      if (x && x.ok) { if (op === "accept") ACCEPTED.unshift(Object.assign({}, s, { batch })); refresh(); }
+      else { b.disabled = false; b.textContent = was; m.textContent = "Not saved. Check your internet and try again."; }
+    };
+    d.querySelector("[data-acc]").onclick = e => send("accept", e.target);
+    d.querySelector("[data-dec]").onclick = e => twice(e.target, "Press again to decline", () => send("decline", e.target));
+  });
+  $("regOk").innerHTML = ACCEPTED.map(s => `<div class="note regok"><div class="k">${esc(s.name)} is accepted${s.batch ? " in " + esc(s.batch) : ""}</div>
+    Now send the code <b>${esc(s.code)}</b>.<div class="inv-b mt8">${sendLinks(s)}</div></div>`).join("");
+}
+/* a button that needs two presses, so nothing is removed by accident */
+function twice(b, text, go) {
+  if (b.dataset.sure) { delete b.dataset.sure; go(); return; }
+  const was = b.textContent; b.dataset.sure = "1"; b.textContent = text;
+  setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = was; } }, 5000);
+}
+const freshCode = () => { const abc = "ACDEFGHJKLMNPQRTUVWXY34679";
+  return "ENT-" + [...crypto.getRandomValues(new Uint8Array(5))].map(x => abc[x % abc.length]).join(""); };
+
 async function show(data) {
   $("gate").classList.add("hid");
   $("portal").classList.remove("hid");
@@ -326,12 +386,13 @@ function paint(data) {
       (data ? " on the Sheet." : " listed in config.js.")
     : "Nobody yet.";
   /* an older Apps Script does not know about email and phone */
-  const oldScript = data && !(data.version >= 7);
+  const oldScript = data && !(data.version >= 8);
   $("verNote").style.display = oldScript ? "block" : "none";
-  $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>Batches and timetables, quiz and
-    exam scores, automatic E-workbook drafts, and students' email and phone will not work
-    until you paste the new private script into your Sheet's Apps Script and choose
-    <b>Deploy → Manage deployments → Edit → New version → Deploy</b>. Steps are on the Setup tab.`;
+  $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>Students cannot register until you paste the
+    new private script into your Sheet's Apps Script and choose
+    <b>Deploy → Manage deployments → Edit → New version → Deploy</b>. The steps are on the Setup tab.`;
+  paintRegs((data && data.registrations) || [], !!data && !oldScript);
+  if (!$("nsCode").value) $("nsCode").value = freshCode();
 
   STUDENTS = students;
   $("stTbl").innerHTML =
@@ -339,22 +400,27 @@ function paint(data) {
     (students.length
       ? students.map(s => {
           const p = progress.find(x => x.code === s.code);
-          return `<tr data-code="${esc(s.code)}"><td class="b">${esc(s.code)}</td><td>${esc(s.name)}</td>
-            <td>${s.batch ? `<span class="pill">${esc(s.batch)}</span>` : '<span class="muted sm">—</span>'}</td>
-            <td class="contact">${contactHTML(s)}</td>
-            <td class="muted sm">${p && p.updated
-              ? new Date(p.updated).toLocaleDateString() : "—"}</td>
+          return `<tr data-code="${esc(s.code)}"><td class="b c-code">${esc(s.code)}</td><td class="c-name">${esc(s.name)}</td>
+            <td class="c-batch">${s.batch ? `<span class="pill">${esc(s.batch)}</span>` : '<span class="muted sm">No batch</span>'}</td>
+            <td class="contact${s.email || s.phone ? "" : " none"}">${contactHTML(s)}</td>
+            <td class="muted sm c-seen"><span class="lbl">Last seen: </span>${p && p.updated
+              ? new Date(p.updated).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "not yet"}</td>
             <td class="acts">${data ? `<button class="btn ghost sm" data-ed="${esc(s.code)}">Edit</button>
+              ${s.phone || s.email ? `<button class="btn ghost sm" data-send="${esc(s.code)}">Send code</button>` : ""}
               <button class="btn ghost sm" data-rm="${esc(s.code)}">Remove</button>` : ""}</td></tr>`;
         }).join("")
-      : `<tr><td colspan="6" class="muted">${allStudents.length ? "Nobody in this batch yet." : "Add your first student above."}</td></tr>`);
+      : `<tr><td colspan="6" class="muted">${allStudents.length ? "Nobody in this batch yet." : "No students yet. Send the link above, or add a student yourself."}</td></tr>`);
 
   $("stTbl").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => editRow(b.dataset.ed));
 
-  $("stTbl").querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+  $("stTbl").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => twice(b, "Press again to remove", async () => {
     b.textContent = "Removing…";
     const r = await api("teacher", { teacherCode: getTC(), op: "remove", code: b.dataset.rm });
     if (r && r.ok) refresh(); else b.textContent = "Could not remove";
+  }));
+  $("stTbl").querySelectorAll("[data-send]").forEach(b => b.onclick = () => {
+    const s = STUDENTS.find(x => x.code === b.dataset.send);
+    b.outerHTML = `<span class="inv-b">${sendLinks(s)}</span>`;
   });
 
   /* progress */
@@ -446,11 +512,11 @@ function contactHTML(s) {
 function editRow(code) {
   const s = STUDENTS.find(x => x.code === code); if (!s) return;
   const tr = $("stTbl").querySelector(`tr[data-code="${CSS.escape(code)}"]`);
-  tr.innerHTML = `<td class="b">${esc(code)}</td>
-    <td colspan="5"><div class="editgrid">
+  tr.innerHTML = `<td class="b c-code">${esc(code)}</td>
+    <td class="c-edit" colspan="5"><div class="editgrid">
       <div class="field"><label>Name</label><input data-f="name" value="${esc(s.name)}"></div>
       <div class="field"><label>Email</label><input data-f="email" type="email" value="${esc(s.email || "")}" placeholder="name@example.com"></div>
-      <div class="field"><label>Phone</label><input data-f="phone" type="tel" inputmode="tel" value="${esc(s.phone || "")}" placeholder="+974 5555 5555"></div>
+      <div class="field"><label>Contact number</label><input data-f="phone" type="tel" inputmode="tel" value="${esc(s.phone || "")}" placeholder="+974 5555 5555"></div>
       <div class="field"><label>Batch</label><select data-f="batch">${batchOptions(s.batch)}</select></div>
       <div class="editacts"><button class="btn sm" data-save>Save</button><button class="btn ghost sm" data-cancel>Cancel</button>
         <span class="muted sm" data-emsg></span></div></div></td>`;
@@ -477,7 +543,7 @@ async function addStudent() {
   const name = $("nsName").value.trim();
   const email = $("nsEmail").value.trim(), phone = $("nsPhone").value.trim(), batch = $("nsBatch").value;
   const m = $("addMsg"); m.style.display = "block";
-  if (!code || !name) { m.innerHTML = `<div class="k">Check this</div>Both a code and a name.`; return; }
+  if (!code || !name) { m.innerHTML = `<div class="k">Check this</div>Type a name and a code.`; return; }
   if (!okEmail(email)) { m.innerHTML = `<div class="k">Check this</div>The email address does not look right.`; return; }
   if (!okPhone(phone)) { m.innerHTML = `<div class="k">Check this</div>The phone number does not look right — digits, spaces and a + only.`; return; }
   if (!CONFIG.scriptUrl) {
@@ -491,7 +557,8 @@ async function addStudent() {
     m.innerHTML = `<div class="k">Added</div>Give ${esc(name)} the code
       <b>${esc(code)}</b>.` + ((email || phone) && !(r.version >= 3)
         ? `<br>Their email and phone were <b>not</b> saved — your Apps Script needs updating (see the note in Your students).` : "");
-    $("nsCode").value = ""; $("nsName").value = ""; $("nsEmail").value = ""; $("nsPhone").value = "";
+    m.insertAdjacentHTML("beforeend", `<div class="inv-b mt8">${sendLinks({ code, name, email, phone, batch })}</div>`);
+    $("nsCode").value = freshCode(); $("nsName").value = ""; $("nsEmail").value = ""; $("nsPhone").value = "";
     refresh();
   } else {
     m.innerHTML = `<div class="k">Not added</div>${esc(r && r.error || "Could not reach the Sheet.")}`;
@@ -716,36 +783,63 @@ function statusOf(it) {
   return t <= new Date() ? ["Open (date passed)", "on"] : ["Opens " + fmtWhen(t), "wait"];
 }
 
+/* the dates of Sessions 1–12: from the first date, on the chosen days of the week */
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const dayChips = on => DAYS.map((d, i) => `<button type="button" data-day="${i}" aria-pressed="${on.includes(i)}">${d}</button>`).join("");
+const pressed = box => [...box.querySelectorAll('[aria-pressed="true"]')].map(b => +b.dataset.day);
+const dayOf = v => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
+function sessionDates(first, days) {
+  const d = dayOf(first), out = [];
+  if (!days.length) days = [d.getDay()];
+  while (out.length < 12) { if (days.includes(d.getDay())) out.push(isoDay(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+/* choosing a first date also presses that day of the week */
+function wireDays(dateIn, box, after) {
+  dateIn.addEventListener("change", () => { if (dateIn.value && !pressed(box).length)
+    box.querySelector(`[data-day="${dayOf(dateIn.value).getDay()}"]`).setAttribute("aria-pressed", "true"); after(); });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return;
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); after(); });
+}
+const spanText = ds => { const f = v => dayOf(v).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return `Session 1: ${f(ds[0])}. Session 12: ${f(ds[11])}.`; };
+$("nbDays").innerHTML = dayChips([]);
+const nbPreview = () => { $("nbPrev").textContent = $("nbDate").value ? spanText(sessionDates($("nbDate").value, pressed($("nbDays")))) : ""; };
+wireDays($("nbDate"), $("nbDays"), nbPreview);
+
+let OPEN_BATCH = "";
 function paintBatches(all) {
   const names = batchNames();
+  $("batchList").querySelectorAll("details.bcard[open]").forEach(d => OPEN_BATCH = d.dataset.batch);
   $("batchList").innerHTML = names.length ? names.map((n, bi) => {
     const sch = BATCHES[n] || {};
     const people = all.filter(x => (x.batch || "") === n);
-    return `<div class="card mt14 bcard" data-batch="${esc(n)}">
-      <div class="bhead"><h2>${esc(n)}</h2>
+    const nx = Object.keys(sch).map(k => [k, whenOf(sch[k])]).filter(x => x[1] && x[1] > Date.now()).sort((a, b) => a[1] - b[1])[0];
+    return `<details class="card mt14 bcard fold" data-batch="${esc(n)}"${n === OPEN_BATCH || names.length === 1 ? " open" : ""}>
+      <summary><div class="bhead"><h2>${esc(n)}</h2>
+        <span class="sm b">${nx ? "Next: " + itemName(nx[0]) + " · " + esc(fmtWhen(nx[1])) : "No dates ahead"}</span>
         <span class="muted sm">${people.length} student${people.length === 1 ? "" : "s"}${people.length
-          ? ": " + people.slice(0, 6).map(x => esc(x.name.split(" ")[0])).join(", ") + (people.length > 6 ? "…" : "") : ""}</span></div>
-      <div class="bfill">
-        <span class="sm b">Quick fill</span>
-        <span class="sm">Session 1 on</span><input type="date" data-q="d">
-        <span class="sm">at</span><input type="time" data-q="t" value="18:00">
-        <span class="sm">then every</span><input type="number" data-q="e" value="7" min="1" max="60" style="width:64px">
-        <span class="sm">days</span><button class="btn ghost sm" data-fill>Fill Sessions 1–12</button>
-      </div>
-      <div class="scrollx"><table class="tbl btbl">
+          ? ": " + people.slice(0, 6).map(x => esc(x.name.split(" ")[0])).join(", ") + (people.length > 6 ? "…" : "") : ""}</span></div><span class="chev">▾</span></summary>
+      <details class="refill"${nx || Object.values(sch).some(x => x.date) ? "" : " open"}><summary class="sm b">Fill all 12 dates again <span class="chev">▾</span></summary><div class="bfill">
+        <div class="field"><label>Date of Session 1<input type="date" data-q="d"></label></div>
+        <div class="field"><label>Start time<input type="time" data-q="t" value="18:00"></label></div>
+        <div class="days" data-q="days" role="group" aria-label="Class days each week">${dayChips([])}</div>
+        <button class="btn ghost sm" data-fill>Fill the dates</button>
+      </div></details>
+      <div class="scrollx"><table class="tbl btbl stack-m">
         <tr><th></th><th>Date</th><th>Time</th><th>Opens</th><th>For students now</th></tr>
         ${ITEMS.map(([k, label]) => { const it = sch[k] || {}; const [st, cls] = statusOf(it);
-          return `<tr data-item="${k}"><td class="b">${label}</td>
-            <td><input type="date" data-f="date" value="${esc(it.date || "")}"></td>
-            <td><input type="time" data-f="time" value="${esc(it.time || "")}"></td>
-            <td><select data-f="open">${[["auto", "On its date"], ["open", "Open now"], ["closed", "Closed"]].map(([v, t]) =>
+          return `<tr data-item="${k}"><td class="b c-lab">${label}</td>
+            <td><input type="date" data-f="date" aria-label="${label} date" value="${esc(it.date || "")}"></td>
+            <td><input type="time" data-f="time" aria-label="${label} time" value="${esc(it.time || "")}"></td>
+            <td><select data-f="open" aria-label="${label} opens">${[["auto", "On its date"], ["open", "Open now"], ["closed", "Closed"]].map(([v, t]) =>
               `<option value="${v}"${(it.open || "auto") === v ? " selected" : ""}>${t}</option>`).join("")}</select></td>
-            <td><span class="bst ${cls}">${esc(st)}</span></td></tr>`; }).join("")}
+            <td class="c-st"><span class="bst ${cls}">${esc(st)}</span></td></tr>`; }).join("")}
       </table></div>
       <div class="bacts"><button class="btn" data-bsave>Save ${esc(n)}</button>
         <button class="btn ghost sm" data-bdel>Delete batch</button>
-        <span class="muted sm" data-bmsg></span></div>
-    </div>`;
+        <span class="muted sm" data-bmsg role="status"></span></div>
+    </details>`;
   }).join("") : `<div class="card mt14"><p class="muted" style="margin:0">No batches yet. Add one above.</p></div>`;
 
   $("batchList").querySelectorAll(".bcard").forEach(card => {
@@ -757,19 +851,19 @@ function paintBatches(all) {
       const [st, cls] = statusOf(it); const b = tr.querySelector(".bst"); b.textContent = st; b.className = "bst " + cls;
     });
     card.addEventListener("input", refreshStatus); card.addEventListener("change", refreshStatus);
+    const qd = card.querySelector('[data-q="d"]'), qdays = card.querySelector('[data-q="days"]');
+    wireDays(qd, qdays, () => {});
     card.querySelector("[data-fill]").onclick = () => {
-      const d0 = card.querySelector('[data-q="d"]').value, tm = card.querySelector('[data-q="t"]').value;
-      const every = Math.max(1, +card.querySelector('[data-q="e"]').value || 7);
-      if (!d0) { msg.textContent = "Choose the date of Session 1 first."; return; }
-      const [y, m, d] = d0.split("-").map(Number);
+      const tm = card.querySelector('[data-q="t"]').value;
+      if (!qd.value) { msg.textContent = "Choose the date of Session 1 first."; qd.focus(); return; }
+      const ds = sessionDates(qd.value, pressed(qdays));
       rowsOf().forEach(tr => {
         const k = tr.dataset.item; if (!/^s\d+$/.test(k)) return;
-        const i = +k.slice(1) - 1, day = new Date(y, m - 1, d + i * every);
-        tr.querySelector('[data-f="date"]').value = isoDay(day);
+        tr.querySelector('[data-f="date"]').value = ds[+k.slice(1) - 1];
         if (tm) tr.querySelector('[data-f="time"]').value = tm;
       });
       refreshStatus();
-      msg.textContent = "Filled — check the midterm and final dates, then press Save.";
+      msg.textContent = "Filled. Check the dates, add the two exam dates, then press Save.";
     };
     card.querySelector("[data-bsave]").onclick = async e => {
       const items = rowsOf().map(tr => ({ item: tr.dataset.item, date: tr.querySelector('[data-f="date"]').value,
@@ -797,11 +891,14 @@ async function addBatch() {
   if (!n) { m.innerHTML = `<div class="k">Check this</div>Type a name for the batch.`; return; }
   if (BATCHES[n]) { m.innerHTML = `<div class="k">Check this</div>There is already a batch called ${esc(n)}.`; return; }
   if (!CONFIG.scriptUrl) { m.innerHTML = `<div class="k">No Sheet connected</div>Batches need your Google Sheet.`; return; }
-  const items = ITEMS.map(([k]) => ({ item: k, date: "", time: "", open: "auto" }));
+  const first = $("nbDate").value, ds = first ? sessionDates(first, pressed($("nbDays"))) : [], tm = $("nbTime").value;
+  const items = ITEMS.map(([k]) => { const d = /^s/.test(k) ? ds[+k.slice(1) - 1] || "" : "";
+    return { item: k, date: d, time: d ? tm : "", open: "auto" }; });
   const r = await api("teacher", { teacherCode: getTC(), op: "savebatch", batch: n, items });
   if (r && r.ok && r.batches) {
-    m.innerHTML = `<div class="k">Added</div>${esc(n)} is ready. Give it dates below, then put students in it on the Students tab.`;
-    $("nbName").value = ""; refresh();
+    m.innerHTML = `<div class="k">Added</div>${esc(n)} is ready. ${first ? spanText(ds) + " Now add the two exam dates below." : "Add the dates below."} Choose this batch when you accept students.`;
+    $("batchList").querySelectorAll("details.bcard[open]").forEach(d => d.open = false);
+    OPEN_BATCH = n; $("nbName").value = ""; $("nbDate").value = ""; $("nbDays").innerHTML = dayChips([]); nbPreview(); refresh();
   } else m.innerHTML = r && r.ok
     ? `<div class="k">Update your Apps Script</div>Batches need the newest script — see the Setup tab.`
     : `<div class="k">Could not add</div>${esc((r && r.error) || "")}`;

@@ -36,6 +36,7 @@
 
   <section class="sect">
     <div class="now" id="thisweek"></div>
+    <div id="ttable"></div>
   </section>
 
   <section class="sect vhero"><div class="vsay2"><h2>Your business grows, block by block</h2>
@@ -157,14 +158,14 @@ renderOn(async () => {
   const me = who();
   if (me) document.getElementById("welcome").textContent =
     "Welcome back, " + me.name.split(" ")[0] + (MYBATCH.batch ? " · " + MYBATCH.batch : "");
+  document.getElementById("ttable").innerHTML = timetable();
   /* the next date on their batch timetable */
   const bl = document.getElementById("batchLine");
   if (MYBATCH.batch && MYBATCH.schedule) {
     const up = Object.entries(MYBATCH.schedule)
       .map(([k, it]) => [k, whenOf(it)]).filter(([, t]) => t && t.getTime() > Date.now())
       .sort((a, b) => a[1] - b[1])[0];
-    const label = k => k === "midterm" ? "Midterm exam" : k === "final" ? "Final exam" : "Session " + k.slice(1);
-    bl.innerHTML = up ? `Next on your timetable: <b>${label(up[0])}</b> · ${esc(fmtWhen(up[1]))}` : "";
+    bl.innerHTML = up ? `Next on your timetable: <b>${itemName(up[0])}</b> · ${esc(fmtWhen(up[1]))}` : "";
     bl.style.display = up ? "" : "none";
   } else bl.style.display = "none";
 

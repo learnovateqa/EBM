@@ -9,6 +9,7 @@
  *   4. sends the E-workbook answers only after the student has pressed Send
  *   5. answers the Teacher portal when you type your teacher code
  *   6. keeps the batches, links, scores and grades
+ *   7. keeps new registrations until you accept them in the Teacher portal
  *
  * The answers are in the variable ANSWERS. They are NOT in the public
  * repository. Ms. Maria has the private copy with the answers inside.
@@ -28,9 +29,11 @@ var T_WORKBOOKS = 'Workbooks';
 var T_SCORES    = 'Scores';
 var T_BATCHES   = 'Batches';
 var T_GRADES    = 'Grades';
+var T_REG       = 'Registrations';
 
 var HEAD_STUDENTS = ['Code', 'Name', 'Added', 'Email', 'Phone', 'Batch'];
-var VERSION = 7;   // the Teacher portal checks this to know the script is up to date
+var HEAD_REG = ['When', 'Code', 'Name', 'Email', 'Phone', 'Device'];   // waiting for you to accept
+var VERSION = 8;   // the Teacher portal checks this to know the script is up to date
 var HEAD_PROGRESS = ['Updated', 'Code', 'Name', 'Sessions done', 'Project steps',
                      'Cards known', 'Cards total', 'Quizzes taken', 'Best quiz %',
                      'Their business', 'Midterm %', 'Final %', 'Workbooks sent'];
@@ -58,11 +61,12 @@ function doPost(e) {
   /* one at a time, so two students saving together never overwrite a row */
   var lock = null;
   try {
-    if (/^(progress|workbook|quiz|setlinks|teacher)$/.test(action)) {
+    if (/^(progress|workbook|quiz|setlinks|teacher|register)$/.test(action)) {
       lock = LockService.getScriptLock();
       lock.waitLock(25000);
     }
     if (action === 'signin')   return json(doSignin(body));
+    if (action === 'register') return json(doRegister(body));
     if (action === 'progress') return json(doProgress(body));
     if (action === 'teacher')  return json(doTeacher(body));
     if (action === 'links')    return json(withBatch(readLinks(), body.code));
@@ -134,9 +138,74 @@ function doSignin(b) {
   var found = rows(sh).filter(function (r) {
     return String(r[0]).trim().toUpperCase() === code;
   })[0];
-  if (!found) return { ok: false, error: 'not on the list' };
+  if (!found) {
+    var waiting = findReg(function (r) { return codeOf(r[1]) === code; });
+    return { ok: false, error: waiting ? 'waiting' : 'not on the list' };
+  }
   var bn = String(found[5] || '').trim();
   return { ok: true, name: String(found[1] || code), batch: bn, schedule: bn ? (readBatches()[bn] || {}) : null };
+}
+
+/* ── registration ─────────────────────────────────────────────── */
+/* A new student types a name, contact number and email address, and gets
+   a code. The code works only after you accept the student in the portal. */
+
+function codeOf(v) { return String(v || '').trim().toUpperCase(); }
+function findReg(test) { return rows(sheet(T_REG, HEAD_REG)).filter(test)[0]; }
+
+function newCode() {
+  var abc = 'ACDEFGHJKLMNPQRTUVWXY34679';                  /* no letters that look alike */
+  for (;;) {
+    var hex = Utilities.getUuid().replace(/-/g, ''), c = 'ENT-';
+    for (var i = 0; i < 5; i++) c += abc.charAt(parseInt(hex.substr(i * 2, 2), 16) % abc.length);
+    if (!onTheList(c) && !findReg(function (r) { return codeOf(r[1]) === c; })) return c;
+  }
+}
+
+function doRegister(b) {
+  var name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  var email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+  var phone = String(b.phone || '').trim().slice(0, 30);
+  var device = String(b.device || '').slice(0, 60);
+  if (name.length < 2) return { ok: false, error: 'name' };
+  if (!/^[+\d][\d\s()-]*$/.test(phone) || phone.replace(/\D/g, '').length < 7) return { ok: false, error: 'phone' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: 'email' };
+
+  var same = function (v) { return String(v || '').trim().toLowerCase() === email; };
+  var before = findReg(function (r) { return same(r[3]); });
+  /* the same device pressed Register twice: give the same code back */
+  if (before && device && String(before[5]) === device) return { ok: true, version: VERSION, code: codeOf(before[1]) };
+  if (before || rows(sheet(T_STUDENTS, HEAD_STUDENTS)).some(function (r) { return same(r[3]); }))
+    return { ok: false, error: 'already registered' };
+
+  var sh = sheet(T_REG, HEAD_REG);
+  if (rows(sh).length >= 300) return { ok: false, error: 'full' };      /* stops somebody filling your Sheet */
+  var code = newCode();
+  sh.appendRow([new Date(), code, plain(name), plain(email), "'" + phone, plain(device)]);
+  return { ok: true, version: VERSION, code: code };
+}
+
+function listRegistrations() {
+  return rows(sheet(T_REG, HEAD_REG)).map(function (r) {
+    return { when: r[0] ? new Date(r[0]).toISOString() : '', code: codeOf(r[1]), name: String(r[2] || ''),
+             email: String(r[3] || ''), phone: String(r[4] || '') };
+  });
+}
+
+/* accept: move the line to Students, with a batch · decline: take it away */
+function settleRegistration(b, accept) {
+  var code = codeOf(b.code), sh = sheet(T_REG, HEAD_REG), d = rows(sh);
+  for (var i = 0; i < d.length; i++) {
+    if (codeOf(d[i][1]) !== code) continue;
+    if (accept && !onTheList(code)) {
+      sheet(T_STUDENTS, HEAD_STUDENTS).appendRow([code, plain(d[i][2]), new Date(), plain(d[i][3]),
+        "'" + String(d[i][4] || ''), plain(String(b.batch || '').trim())]);
+    }
+    sh.deleteRow(i + 2);
+    return { ok: true, version: VERSION, code: code };
+  }
+  return accept && onTheList(code) ? { ok: true, version: VERSION, code: code }
+                                   : { ok: false, error: 'This registration is not in the list any more' };
 }
 
 /* ── progress ─────────────────────────────────────────────────── */
@@ -193,7 +262,7 @@ function doTeacher(b) {
     var sh = sheet(T_STUDENTS, HEAD_STUDENTS);
     var dup = rows(sh).some(function (r) {
       return String(r[0]).trim().toUpperCase() === code;
-    });
+    }) || !!findReg(function (r) { return codeOf(r[1]) === code; });
     if (dup) return { ok: false, error: 'That code is already in use' };
     sh.appendRow([code, plain(name), new Date(), String(b.email || '').trim(), "'" + String(b.phone || '').trim(),
                   String(b.batch || '').trim()]);
@@ -230,6 +299,8 @@ function doTeacher(b) {
   }
 
   if (op === 'workbooks') return { ok: true, version: VERSION, workbooks: listWorkbooks() };
+  if (op === 'accept')    return settleRegistration(b, true);
+  if (op === 'decline')   return settleRegistration(b, false);
   if (op === 'savebatch') return saveBatch(b);
   if (op === 'delbatch')  return deleteBatch(b);
   if (op === 'scores')    return { ok: true, version: VERSION, scores: listScores() };
@@ -258,7 +329,8 @@ function doTeacher(b) {
       workbooks: Number(r[12]) || 0
     };
   });
-  return { ok: true, version: VERSION, students: st, progress: pr, batches: readBatches() };
+  return { ok: true, version: VERSION, students: st, progress: pr, batches: readBatches(),
+           registrations: listRegistrations() };
 }
 
 
@@ -540,6 +612,7 @@ function setUpTheSheet() {
   sheet(T_WORKBOOKS, HEAD_WORKBOOKS);
   sheet(T_SCORES, HEAD_SCORES);
   sheet(T_BATCHES, HEAD_BATCHES);
+  sheet(T_REG, HEAD_REG);
   var sh = book().getSheetByName(T_STUDENTS);
   if (rows(sh).length === 0) sh.appendRow(['ENT-001', 'First Student', new Date()]);
 }
