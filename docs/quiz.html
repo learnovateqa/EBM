@@ -189,7 +189,7 @@ async function finish() {
   drop();
   page.innerHTML = crumbs + `
     <div class="result" id="result">
-      <div class="muted2">Diploma in Entrepreneurship · ${X ? X.t : `Session ${N} ${test ? "quiz" : "practice"}`}</div>
+      <div class="muted2">Entrepreneurship &amp; Business Management · ${X ? X.t : `Session ${N} ${test ? "quiz" : "practice"}`}</div>
       <div class="who">${esc(me.name || "No name: not signed in")}${me.code ? " · " + esc(me.code) : ""}</div>
       <div class="pc mt14">${r.pct}%</div>
       <div>${r.score} of ${r.total} right</div>

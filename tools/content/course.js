@@ -1,7 +1,7 @@
 /* The whole course map. Sessions that are built take their detail from sN.js. */
 module.exports = {
 brand: "Elevate with Ms. Maria", title: "Entrepreneurship",
-tagline: "Diploma in Entrepreneurship – Level 4. Twelve sessions. One business you build as you learn.",
+tagline: "Professional Certificate in Entrepreneurship & Business Management – Level 4. Twelve sessions. One business you build as you learn.",
 units: [
  {n:"Unit 1", t:"Foundations", d:"Is there a real business here?", weeks:[1,2,3,4], about:"The mindset, the management basics, the market evidence and the business model."},
  {n:"Unit 2", t:"Structure", d:"Can it legally exist, survive and get money?", weeks:[5,6,7], about:"The legal side, the numbers and the funding."},

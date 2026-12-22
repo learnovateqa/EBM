@@ -34,7 +34,7 @@ function handout(s) {
   const u = unitOf(s.n); let n = 0;
   const g = s.extraGloss.concat(s.concepts.filter(c => c.book && !/^(why|case|what we|the four belong|five)/i.test(c.t)).map(c => [c.t, c.def])).sort((a, b) => a[0].localeCompare(b[0]));
   return `<!doctype html><html lang="en"><meta charset="utf-8"><title>Session ${s.n} Handout: ${e(s.t)}</title><style>${HCSS.replace('SNUM', s.n)}</style><body>
-<div class="cover"><p>Diploma in Entrepreneurship – Level 4 · ${u.n}: ${u.t}</p><div style="margin:14mm 0 16mm;width:104mm;font-size:34pt">${blocks(s.n)}</div><p style="font-size:14pt;font-weight:600;color:#CAD1E1">Session ${s.n}</p><h1>${e(s.t)}</h1><p style="font-size:13pt;color:#CAD1E1">${e(s.aim)}</p>
+<div class="cover"><p>Professional Certificate in Entrepreneurship &amp; Business Management – Level 4 · ${u.n}: ${u.t}</p><div style="margin:14mm 0 16mm;width:104mm;font-size:34pt">${blocks(s.n)}</div><p style="font-size:14pt;font-weight:600;color:#CAD1E1">Session ${s.n}</p><h1>${e(s.t)}</h1><p style="font-size:13pt;color:#CAD1E1">${e(s.aim)}</p>
 <div class="in"><p><b>What is inside</b></p>${s.parts.map((p, i) => `<p>Part ${i + 1} · ${e(p.t)}</p>`).join("")}<p style="margin-top:8mm">Ms. Maria · Learnovate Qatar</p></div></div>
 <div class="sec"><h2>How to use this handout</h2><p style="margin:0">Read one part at a time. Learn the definition first, then read the simple words and the example. Businesses and numbers marked “made-up” are for teaching only. Definitions marked “course book” keep the words of your course book.</p></div>
 <div class="sec"><h2>Where we are</h2><table><tr><th>Previous</th><th>Today</th><th>Next</th></tr><tr><td>${e(s.prev)}</td><td>${e(s.big)}</td><td>${e(nextOf(s.n))}</td></tr></table></div>

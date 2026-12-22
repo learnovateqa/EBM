@@ -1362,7 +1362,7 @@ h1{letter-spacing:-.035em}h2{letter-spacing:-.025em}
 .stage .vh-say{position:relative;max-width:500px}.stage .vh-hi{color:#CAD1E1}
 .stage h1{font-size:clamp(2.6rem,5.6vw,4.4rem);line-height:1;font-weight:700;letter-spacing:-.055em;text-wrap:balance}
 .stage .vh-say>p{color:#fff}.stage .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.stage .btn.ghost{background:transparent;border-color:#7F97B8;color:#fff}.stage .btn.ghost:hover{background:#2C537F}
-.stage .by,.stage .batchline{font-size:14px;color:#CAD1E1!important;margin-top:20px}.stage .vh-hi{margin-top:0}
+.stage .by,.stage .batchline{font-size:14px;color:#CAD1E1!important;margin-top:20px}.stage .vh-hi{margin-top:0;margin-bottom:16px;max-width:36ch}.stage .motto{font-weight:600;font-size:1.12rem;line-height:1.45;margin-top:22px;text-wrap:balance}.stage .motto+p{margin-top:8px}
 @media(max-width:760px){.stage{display:block;padding:300px 22px 30px;min-height:0;border-radius:26px}.stage-bg{height:310px;object-position:86% center}.stage h1{font-size:clamp(2.5rem,11.5vw,3.4rem)}}
 .vsay2{display:flex;flex-direction:column;background:#133562;color:#fff;border-radius:28px;overflow:hidden;padding:32px 30px 0}
 .vsay2 h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:700;line-height:1.06;letter-spacing:-.045em;text-wrap:balance}.vsay2 p{margin:14px 0 0;max-width:42ch}

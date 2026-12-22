@@ -1,4 +1,4 @@
-# Diploma in Entrepreneurship – Level 4
+# Professional Certificate in Entrepreneurship & Business Management – Level 4
 
 The course website, by Ms. Maria.
 

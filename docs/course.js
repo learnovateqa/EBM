@@ -1,10 +1,10 @@
-/* Diploma in Entrepreneurship – Level 4.
+/* Professional Certificate in Entrepreneurship & Business Management – Level 4.
    Made by tools/build.js from tools/content/. Change the content there. */
 
 const COURSE = {
  "brand": "Elevate with Ms. Maria",
  "title": "Entrepreneurship",
- "tagline": "Diploma in Entrepreneurship – Level 4. Twelve sessions. One business you build as you learn.",
+ "tagline": "Professional Certificate in Entrepreneurship & Business Management – Level 4. Twelve sessions. One business you build as you learn.",
  "units": [
   {
    "n": "Unit 1",

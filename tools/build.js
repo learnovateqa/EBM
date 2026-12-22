@@ -38,7 +38,7 @@ for (let n = 1; n <= 12; n++) {
 gloss.sort((a, b) => a[0].localeCompare(b[0]));
 const COURSE = { brand: M.brand, title: M.title, tagline: M.tagline, units: M.units, weeks, project, overview: M.overview };
 fs.writeFileSync(path.join(docs, "course.js"),
-`/* Diploma in Entrepreneurship – Level 4.
+`/* Professional Certificate in Entrepreneurship & Business Management – Level 4.
    Made by tools/build.js from tools/content/. Change the content there. */
 
 const COURSE = ${JSON.stringify(COURSE, null, 1)};
