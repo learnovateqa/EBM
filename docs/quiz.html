@@ -108,7 +108,8 @@ function intro() {
         <div class="model">${Q.questions.length} questions. No time limit.</div></div></header>
     ${CONFIG.scriptUrl ? "" : `<div class="note mt14"><div class="k">Not connected yet</div>
       You can read the questions. Scores start when Ms. Maria connects her Google Sheet.</div>`}
-    ${who() ? "" : `<div class="note mt14"><div class="k">You are not signed in</div>
+    ${who() ? "" : teacherIn() ? `<div class="note mt14"><div class="k">Teacher view</div>
+      Open the questions and discuss them in class. If you finish the quiz, one line with no student name goes to your Scores.</div>` : `<div class="note mt14"><div class="k">You are not signed in</div>
       <a href="signin.html">Sign in with your code</a> first, so Ms. Maria knows the score is yours.</div>`}
     <div class="modes">
       <button class="mode" data-m="practice"><b>Practise</b>

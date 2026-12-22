@@ -36,6 +36,7 @@
       <select id="bFilter"><option value="">All students</option></select>
       <span class="muted sm" id="bFilterNote"></span></div>
     <div class="tabs ptabs mt14" data-tabs>
+      <button data-pane="pTeach">Teach</button>
       <button data-pane="pStudents">Students<i id="regN" hidden></i></button>
       <button data-pane="pBatch">Batches and schedule</button>
       <button data-pane="pWb">Workbooks</button>
@@ -45,6 +46,12 @@
       <button data-pane="pSetup">Setup</button>
     </div>
     <div class="note" id="verNote" style="display:none;margin-bottom:14px"></div>
+
+    <!-- teach -->
+    <div class="pane" id="pTeach">
+      <p class="muted" style="margin:0 0 14px">Open any session here. It works before the class date too.</p>
+      <div id="teachList"></div>
+    </div>
 
     <!-- students -->
     <div class="pane" id="pStudents">
@@ -301,6 +308,18 @@ async function enter(code) {
   setTC(code || "setup"); show(null); return true;
 }
 
+/* ── teach: every session, the next class first ── */
+function paintTeach() {
+  const f = filterVal(), now = Date.now() - 2 * 36e5;   /* a class stays on top until it ends */
+  const next = Object.keys(BATCHES).filter(b => !f || f === "__none" || b === f).flatMap(b => Object.keys(BATCHES[b] || {}).map(k => ({ b, k, t: whenOf(BATCHES[b][k]) })))
+    .filter(x => /^s\d+$/.test(x.k) && x.t && x.t > now).sort((a, b) => a.t - b.t)[0];
+  const nn = next ? +next.k.slice(1) : 0;
+  const row = (w, top) => `<div class="card tsess${top ? " next" : ""}"><div class="tn">${w.n}</div><div class="tb"><h3>${esc(w.t)}</h3>${top ? `<p>Next class: ${esc(next.b)}, ${fmtWhen(next.t)}</p>` : ""}
+      <div class="tl">${teachLinks(w.n)}</div></div></div>`;
+  $("teachList").innerHTML = (next ? row(week(nn), true) : "") + COURSE.units.map((u, i) => `<h2 class="tunit">Unit ${i + 1}: ${esc(u.t)}</h2>${u.weeks.filter(n => n !== nn).map(n => row(week(n))).join("")}`).join("");
+}
+window.addEventListener("paneshown", e => { if (e.detail === "pTeach") paintTeach(); });
+
 /* ── registrations ── */
 const SITE = location.href.replace(/teacher\.html.*$/, "");
 const INVITE = SITE + "signin.html?new=1";
@@ -368,6 +387,8 @@ async function show(data) {
   if (top) top.outerHTML = `<button class="btn ghost sm teach" id="toutTop">Sign out</button>`;
   initTabs();
   paint(data);
+  /* new students waiting? show them first, unless she comes back from a session page */
+  if (location.hash !== "#teach" && ((data && data.registrations) || []).length) document.querySelector('[data-pane="pStudents"]').click();
   paintConn();
   await ensureLinks(true);
   paintLinks();
@@ -394,6 +415,7 @@ function paint(data) {
     new private script into your Sheet's Apps Script and choose
     <b>Deploy → Manage deployments → Edit → New version → Deploy</b>. The steps are on the Setup tab.`;
   paintRegs((data && data.registrations) || [], !!data && !oldScript);
+  paintTeach();
   if (!$("nsCode").value) $("nsCode").value = freshCode();
 
   STUDENTS = students;

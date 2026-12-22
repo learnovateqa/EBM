@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher's guide — Entrepreneurship</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div class="wrap" id="page"></div>
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="guide/guide.js"></script>
+<script>
+buildChrome("guide.html");
+const N = Math.max(1, Math.min(12, parseInt(new URLSearchParams(location.search).get("n") || "1", 10) || 1));
+(async () => {
+  const page = document.getElementById("page"), w = week(N);
+  if (!teacherIn()) { page.innerHTML = `<div class="card mt20"><h2>This page is for the teacher</h2><p style="margin:8px 0 16px">Sign in to the Teacher portal first. Then open the Teach tab.</p><a class="btn" href="teacher.html">Teacher sign in</a></div>`; return; }
+  let G; try { G = await guideData(N); } catch (e) { page.innerHTML = `<div class="card mt20"><h2>The guide did not open</h2><p>Check your internet and open the page again.</p></div>`; return; }
+  const { g, m } = G, sl = (i, t) => `<a class="gsl" href="slides.html?n=${N}&s=${i}">${t || "Slide " + i}</a>`;
+  const li = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  /* 48 minutes for the parts: 2 for each question to partners, the rest by how much there is to explain */
+  const wt = m.parts.map(p => p.c.reduce((a, c) => a + (g.key.includes(c[0] + 1) ? 2 : 1), 0)), all = wt.reduce((a, b) => a + b, 0), free = 48 - 2 * m.parts.length;
+  let run = 0, used = 0; const mins = wt.map((x, k) => { run += x; const to = Math.round(run / all * free), v = to - used; used = to; return v + 2; });
+  let t = 0; const row = (d, what, say, i) => { const a = t; t += d; return `<tr><td class="gt"><b>${a}–${t}</b> min</td><td><b>${what}</b>${say ? `<div>${say}</div>` : ""}</td><td class="gs">${i ? sl(i) : ""}</td></tr>`; };
+  const plan = row(5, "Open the class", esc(g.hook), 1) + m.parts.map((p, k) => row(mins[k], `Part ${k + 1}: ${esc(p.t)}`,
+      `<p>Spend time on: ${p.c.filter(c => g.key.includes(c[0] + 1)).map(c => esc(c[1])).join(", ") || "all of it, briefly"}.</p><p><b>Partners, 2 minutes:</b> ${esc(p.q)}</p><p><b>Listen for:</b> ${esc(g.turn[k])}</p>`, p.s)).join("") +
+    row(7, m.tools ? "Weak or strong, mistakes, tools" : "Weak or strong, and common mistakes", "Let pairs repair the weak sentence before you show the strong one.", m.weak) +
+    row(15, "Break", "Put the Project Build slide on the screen.") +
+    row(5, "Explain the Project Build", "Show one finished example of your own. Then let them start.", m.build) +
+    row(28, esc(m.title), li(g.build)) + row(6, "Share", "Two or three students show one thing they are proud of and one question.") +
+    row(6, "Summary, exit ticket and quiz", "Read the summary slide together. Students press Send in the E-workbook, then do the quiz.", m.sum);
+  page.innerHTML = `
+    <div class="ghead"><p class="muted">Teacher’s guide · Session ${N}</p><h1>${esc(w.t)}</h1></div>
+    <nav class="pager" aria-label="Guides"><a class="arw ${N > 1 ? "" : "off"}" href="guide.html?n=${N - 1}" aria-label="Previous guide">‹</a>
+      <div class="nums">${COURSE.weeks.map(x => `<a class="ready ${x.n === N ? "on" : ""}" href="guide.html?n=${x.n}" title="Session ${x.n}: ${esc(x.t)}">${x.n}</a>`).join("")}</div>
+      <a class="arw ${N < 12 ? "" : "off"}" href="guide.html?n=${N + 1}" aria-label="Next guide">›</a></nav>
+    <div class="card gbig"><h2>The idea of this session</h2><p>${esc(g.big)}</p></div>
+    <div class="tabs mt20" data-tabs><button data-pane="gU">Understand it</button><button data-pane="gT">Teach it</button></div>
+    <div class="pane" id="gU">
+      <div class="gtools"><p class="muted">This explains what is behind the slides. It does not repeat them.</p><span><button class="btn ghost sm" id="gAll">Open all</button> <button class="btn ghost sm" id="gPr">Print</button></span></div>
+      ${m.parts.map((p, k) => `<section class="gpart"><h2>Part ${k + 1}: ${esc(p.t)}</h2>${p.c.map(c => { const x = g.c[c[0]];
+        return `<details class="card gc"><summary><b>${esc(c[1])}</b><span class="gtag">${g.key.includes(c[0] + 1) ? "<i class=\"k\">Spend time here</i>" : ""}${x[4] ? "<i>With steps</i>" : ""}</span></summary>${gNote(x)}<p class="gsw">${sl(c[2], "Open slide " + c[2])}</p></details>`; }).join("")}</section>`).join("")}
+    </div>
+    <div class="pane" id="gT">
+      <div class="card"><h2>Before class</h2>${li(g.prep)}</div>
+      <div class="card mt14"><h2>Your 2 hours</h2><p class="muted">60 minutes lesson, 15 minutes break, 45 minutes activity.</p><table class="gplan">${plan}</table></div>
+      <div class="gtwo mt14"><div class="card"><h2>If a student is slow</h2><p>${esc(g.slow)}</p></div><div class="card"><h2>If a student is fast</h2><p>${esc(g.fast)}</p></div></div>
+      <div class="card mt14"><h2>Before the next class</h2><p>${esc(g.next)}</p></div>
+    </div>
+    <p class="muted sm mt20">Ms. Maria</p>`;
+  initTabs();
+  const ds = [...page.querySelectorAll(".gc")], b = document.getElementById("gAll"), set = o => { ds.forEach(d => d.open = o); b.textContent = o ? "Close all" : "Open all"; };
+  ds[0].open = true; b.onclick = () => set(!ds.every(d => d.open));
+  document.getElementById("gPr").onclick = () => print();
+  addEventListener("beforeprint", () => set(true));
+  document.title = `Teacher's guide ${N} — Entrepreneurship`;
+})();
+</script>
+</body></html>

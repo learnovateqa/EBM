@@ -81,6 +81,17 @@ renderOn(async () => {
       <a class="btn ghost" href="session.html?n=${N}">Back to Session ${N}</a>
       <a class="btn ghost" href="study.html?w=${N}">Flashcards for this session</a>
     </div>`;
+  if (deck && teacherIn()) {   /* the teacher's note for the slide on the screen */
+    const box = document.createElement("details"); box.className = "card gnow"; let G = null, at = 1;
+    box.innerHTML = `<summary><b>My notes for this slide</b><span class="muted sm">Students can see this if you share your screen. Full screen hides it.</span></summary><div id="gnow"></div>`;
+    document.querySelector(".sv").after(box);
+    try { box.open = sessionStorage.getItem("ent.notes") === "1"; } catch (e) {}
+    const put = () => { if (!G) return; const [t, h] = slideNote(G, at); document.getElementById("gnow").innerHTML = `<h3>${esc(t)}</h3>${h}`; };
+    document.addEventListener("slide", e => { at = e.detail; put(); });
+    box.addEventListener("toggle", () => { try { sessionStorage.setItem("ent.notes", box.open ? "1" : "0"); } catch (e) {} });
+    const s = document.createElement("script"); s.src = "guide/guide.js";
+    s.onload = () => guideData(N).then(x => { G = x; put(); }).catch(() => box.remove()); s.onerror = () => box.remove(); document.head.appendChild(s);
+  }
   mountSlideViewers(document.getElementById("page"));
 });
 </script>

@@ -288,10 +288,11 @@ const HOW = {
   "progress.html": ["See the sessions you finished, your scores and your grades.", "Mark each Project Build when it is done."],
   "templates.html": ["Tap a template to download it.", "Open it in Word and fill it in."],
   "signin.html": ["Choose Student or Teacher.", "New student? Choose I am new. Type your name, contact number and email address.", "Take a screenshot of your code. It works when Ms. Maria accepts you."],
-  "teacher.html": ["Batches and schedule: add a batch with its first date and class days.", "Students: copy the invite link and send it to your students.", "When they register, choose a batch and press Accept.", "Press Send code, so the student can sign in.", "Workbooks, Grades and Progress show their work."]
+  "guide.html": ["Read The idea of this session first.", "Tap a concept to open its explanation.", "Press Teach it to see the time plan for your 2 hours.", "Press a slide number to open that slide."],
+  "teacher.html": ["Teach: open the guide, slides, handout, E-workbook and quiz of any session.", "Batches and schedule: add a batch with its first date and class days.", "Students: copy the invite link and send it to your students.", "When they register, choose a batch and press Accept.", "Press Send code, so the student can sign in.", "Workbooks, Grades and Progress show their work."]
 };
 function howTo() {
-  const page = location.pathname.split("/").pop() || "index.html", teach = page === "teacher.html";
+  const page = location.pathname.split("/").pop() || "index.html", teach = page === "teacher.html" || page === "guide.html";
   const list = a => `<ol>${a.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`;
   const steps = ["Sign in with your code.", "Open the session and look at the slides.", "Fill in the E-workbook and press Send to Ms. Maria.", "Do the quiz. Send a screenshot of your score.", "Study with the flashcards."];
   document.body.insertAdjacentHTML("beforeend", `
@@ -306,6 +307,16 @@ function howTo() {
   document.getElementById("howBtn").onclick = () => box.showModal();
   document.getElementById("howX").onclick = () => box.close();
   box.addEventListener("click", e => { if (e.target === box) box.close(); });
+}
+/* the teacher's own row of buttons, on every page of one session */
+const teachLinks = (n, here) => [["guide", "Guide", `guide.html?n=${n}`], ["slides", "Slides", `slides.html?n=${n}`], ["handout", "Handout", `weeks/week-${String(n).padStart(2, "0")}/handout.pdf`],
+    ["ewb", "E-workbook", `ewb.html?n=${n}`], ["quiz", "Quiz", `quiz.html?n=${n}`], ["session", "Session page", `session.html?n=${n}`]]
+  .map(([k, t, h]) => `<a href="${h}"${k === here ? ' class="on" aria-current="page"' : ""}${k === "handout" ? ' target="_blank" rel="noopener"' : ""}>${t}</a>`).join("");
+function teachBar() {
+  const here = (location.pathname.split("/").pop() || "").replace(".html", ""), q = new URLSearchParams(location.search);
+  if (!teacherIn() || !["guide", "slides", "ewb", "quiz", "session"].includes(here) || q.get("x")) return;
+  const n = Math.max(1, Math.min(12, parseInt(q.get("n") || "1", 10) || 1));
+  document.querySelector("header.top").insertAdjacentHTML("afterend", `<nav class="tbar" aria-label="Teach Session ${n}"><div class="in"><a class="back" href="teacher.html#teach">‹ Portal</a><b>Session ${n}</b>${teachLinks(n, here)}</div></nav>`);
 }
 function buildChrome(current) {
   const hr = document.querySelector(".wrap > .hero"), pa = PAGE_ART[current];
@@ -374,6 +385,7 @@ function buildChrome(current) {
       <nav>${a("sessions.html", "All twelve sessions", "sessions")}</nav>
     </aside>`);
 
+  teachBar();
   document.body.insertAdjacentHTML("beforeend", `
     <nav class="nav">${NAV_BOTTOM.map(([h, t, i]) =>
       `<a href="${h}" class="${h === current ? "on" : ""}">
@@ -570,6 +582,8 @@ function whenOf(it) {
 }
 /* key: "s3", "midterm", "final" → { open, when, why } */
 function itemAccess(key) {
+  /* the teacher can open every session, on any day */
+  if (teacherIn() && /^s\d+$/.test(key)) return { open: true, when: null, why: "teacher" };
   /* sessions are open to everybody without a batch; an exam waits for Ms. Maria */
   if (!MYBATCH.batch || !MYBATCH.schedule) return { open: key !== "midterm" && key !== "final", when: null, why: "nobatch" };
   const it = MYBATCH.schedule[key];
@@ -743,6 +757,8 @@ function mountSlideViewers(root) {
     const src = i => base + "s" + String(i).padStart(3, "0") + ".webp";
     let at = 1;
     try { at = Math.min(total, Math.max(1, parseInt(localStorage.getItem(KEY), 10) || 1)); } catch (e) {}
+    const ask = parseInt(new URLSearchParams(location.search).get("s"), 10);   /* slides.html?n=3&s=12 */
+    if (ask) at = Math.min(total, Math.max(1, ask));
     const show = i => {
       at = Math.min(total, Math.max(1, i));
       img.src = src(at); img.alt = `${el.dataset.label || "Session " + n}, slide ${at} of ${total}`;
@@ -752,6 +768,7 @@ function mountSlideViewers(root) {
       el.querySelector('[data-go="next"]').disabled = at === total;
       [at + 1, at - 1].forEach(j => { if (j >= 1 && j <= total) { const p = new Image(); p.src = src(j); } });
       try { localStorage.setItem(KEY, at); } catch (e) {}
+      el.dispatchEvent(new CustomEvent("slide", { bubbles: true, detail: at }));
     };
     const full = () => {
       const on = document.fullscreenElement === el || el.classList.contains("sv-full");
