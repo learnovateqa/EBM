@@ -348,7 +348,7 @@ const COURSE = {
     "slides": {
      "img": "weeks/week-03/slides/",
      "pdf": "weeks/week-03/slides.pdf",
-     "pages": 48
+     "pages": 49
     },
     "handout": "weeks/week-03/handout.pdf",
     "ewb": true,
@@ -976,7 +976,7 @@ const COURSE = {
     "slides": {
      "img": "weeks/week-08/slides/",
      "pdf": "weeks/week-08/slides.pdf",
-     "pages": 40
+     "pages": 41
     },
     "handout": "weeks/week-08/handout.pdf",
     "ewb": true,
@@ -1355,7 +1355,7 @@ const COURSE = {
     "slides": {
      "img": "weeks/week-11/slides/",
      "pdf": "weeks/week-11/slides.pdf",
-     "pages": 40
+     "pages": 41
     },
     "handout": "weeks/week-11/handout.pdf",
     "ewb": true,
@@ -1479,7 +1479,7 @@ const COURSE = {
     "slides": {
      "img": "weeks/week-12/slides/",
      "pdf": "weeks/week-12/slides.pdf",
-     "pages": 42
+     "pages": 43
     },
     "handout": "weeks/week-12/handout.pdf",
     "ewb": true,
