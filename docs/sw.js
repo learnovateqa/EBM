@@ -5,7 +5,7 @@
    reload. Without one, the last copy is used so the site still opens.
    (The first version did it the other way round — cache first — which is
    why changes could take a while to appear.) */
-const CACHE = "ent-v9";
+const CACHE = "ent-v10";
 const SHELL = [
   "index.html", "sessions.html", "session.html", "slides.html", "ewb.html", "quiz.html",
   "lab.html", "study.html", "frameworks.html", "units.html", "quizzes.html", "skills.html", "skills.js", "tools.html", "tools.js", "exams.html",

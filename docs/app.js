@@ -277,11 +277,11 @@ const PAGE_ART = { "sessions.html": "climb", "frameworks.html": "puzzle", "study
 const HOW = {
   "index.html": ["Press the yellow button to open your next session.", "Type the name of your business. It then shows in your Lab.", "Open My timetable to see the dates of your classes."],
   "sessions.html": ["Tap a session to open it.", "A session in your batch opens on its date and time.", "Press Open Session to see the slides, handout, E-workbook and quiz."],
-  "session.html": ["Look at the slides first.", "Do the practice quiz.", "Fill in the E-workbook in the activity, and press Send.", "Do the exit ticket before you go home."],
+  "session.html": ["Look at the slides first.", "Do the quiz.", "Fill in the E-workbook in the activity, and press Send.", "Do the exit ticket before you go home."],
   "slides.html": ["Swipe, or use the arrows, to change the slide.", "Press the full screen button to make the slides bigger."],
   "ewb.html": ["Type in the boxes. Your work saves as you type.", "Press Send to Ms. Maria when you finish.", "The answers open after you press Send."],
   "quiz.html": ["Choose one answer for each question.", "Your score shows at the end. The answers do not show.", "Take a screenshot of your score and send it to Ms. Maria."],
-  "quizzes.html": ["Choose a session to open its practice quiz.", "You can take a practice quiz again."],
+  "quizzes.html": ["Choose a session to open its quiz.", "You can take each quiz again."],
   "exams.html": ["An exam opens when Ms. Maria opens it for your batch.", "You can take each exam once."],
   "study.html": ["Choose a deck. Tap the card to turn it over.", "Press I know this, or Go over again.", "Use Glossary or Search to find a word."],
   "lab.html": ["Fill in My business first.", "Then open the other tools. They use the same business.", "Your work saves as you type."],
@@ -293,7 +293,7 @@ const HOW = {
 function howTo() {
   const page = location.pathname.split("/").pop() || "index.html", teach = page === "teacher.html";
   const list = a => `<ol>${a.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`;
-  const steps = ["Sign in with your code.", "Open the session and look at the slides.", "Fill in the E-workbook and press Send to Ms. Maria.", "Do the practice quiz. Send a screenshot of your score.", "Study with the flashcards."];
+  const steps = ["Sign in with your code.", "Open the session and look at the slides.", "Fill in the E-workbook and press Send to Ms. Maria.", "Do the quiz. Send a screenshot of your score.", "Study with the flashcards."];
   document.body.insertAdjacentHTML("beforeend", `
     <button class="howbtn" id="howBtn" aria-haspopup="dialog" aria-label="How to use this page"><b aria-hidden="true">?</b><span>How to use</span></button>
     <dialog class="how" id="howBox" aria-labelledby="howT"><div class="how-in">
@@ -807,7 +807,7 @@ const SLOTS = [
   { key: "slides",   label: "Slides",       icon: "slides" },
   { key: "handout",  label: "Handout",      icon: "handout" },
   { key: "workbook", label: "E-workbook",   icon: "workbook" },
-  { key: "quiz",     label: "Practice quiz",icon: "quiz" },
+  { key: "quiz",     label: "Quiz",icon: "quiz" },
   { key: "exit",     label: "Exit ticket",  icon: "exit" }
 ];
 
@@ -818,7 +818,7 @@ async function weekMaterials(n) {
   if (R) {
     slot.handout  = { t: "Handout", h: R.handout };
     slot.workbook = { t: "E-workbook", h: `ewb.html?n=${n}` };
-    slot.quiz     = { t: "Practice quiz", h: `quiz.html?n=${n}` };
+    slot.quiz     = { t: "Quiz", h: `quiz.html?n=${n}` };
     slot.exit     = { t: "Exit ticket", h: `ewb.html?n=${n}#p6` };
   }
   /* a link in the Teacher portal replaces the one built with the site */
