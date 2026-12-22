@@ -83,9 +83,11 @@ function chRing(host, pct, centre, sub) {
 
 /* ───────── horizontal bars ───────── */
 /* opts: {data:[{k,v,c?}], unit, max, colour} */
+/* on a phone the drawings are narrower, so their words stay large enough to read */
+const SMALL = innerWidth < 560;
 function chBars(host, opts) {
-  const d = opts.data, rowH = 44, padL = opts.labelW || 120, padR = 54;
-  const W = 520, H = d.length * rowH + 10;
+  const d = opts.data, rowH = 44, padL = opts.labelW || 120, padR = 74;
+  const W = SMALL ? 380 : 520, H = d.length * rowH + 10;
   const max = opts.max || Math.max(...d.map(x => x.v), 1);
   const s = svgIn(host, W, H);
   d.forEach((row, i) => {
@@ -249,7 +251,7 @@ function chBreakeven(host, opts) {
   const contrib = price - vc;
   const be = contrib > 0 ? fc / contrib : 0;
   const maxQ = opts.maxQ || Math.max(10, Math.ceil(be * 1.8 / 10) * 10);
-  const W = 560, H = 290, padL = 58, padR = 16, padT = 16, padB = 50;
+  const W = SMALL ? 400 : 560, H = 290, padL = 58, padR = 16, padT = 16, padB = 50;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const hi = Math.max(price * maxQ, fc + vc * maxQ, 1);
   const xOf = q => padL + plotW * q / maxQ;
@@ -277,8 +279,8 @@ function chBreakeven(host, opts) {
     el("circle", { cx: xOf(be), cy: yOf(price * be), r: 9, fill: "#FFB627",
                    stroke: "#FFFFFF", "stroke-width": 3 }, s);
     const t = el("text", {
-      x: Math.min(xOf(be) + 9, W - padR - 92), y: yOf(price * be) - 10,
-      fill: INK, "font-size": 11.5, "font-weight": 600, "font-family": "inherit"
+      x: Math.min(xOf(be) + 14, W - padR - 118), y: yOf(price * be) + 24,
+      fill: INK, "font-size": 13.5, "font-weight": 600, "font-family": "inherit"
     }, s);
     t.textContent = "Break-even " + fmt(Math.ceil(be));
   }
@@ -312,7 +314,7 @@ function chBreakeven(host, opts) {
 /* ───────── simple two-by-two matrix diagram ───────── */
 /* opts: {xLab, yLab, cells:[{x,y,k,t}]}  x,y in 0|1 */
 function chMatrix(host, opts) {
-  const W = 480, H = 320, padL = 54, padB = 40, padT = 10, padR = 10;
+  const W = SMALL ? 380 : 480, H = SMALL ? 400 : 320, padL = SMALL ? 30 : 54, padB = 40, padT = 10, padR = 10;
   const w = (W - padL - padR) / 2, h = (H - padT - padB) / 2;
   const s = svgIn(host, W, H);
   /* four solid boxes, the first one is navy; the words say what each one is */
@@ -320,9 +322,9 @@ function chMatrix(host, opts) {
   opts.cells.forEach(c => {
     const x = padL + c.x * w, y = padT + (1 - c.y) * h, f = F[c.x + "," + c.y];
     el("rect", { x: x + 4, y: y + 4, width: w - 8, height: h - 8, rx: 16, fill: f[0] }, s);
-    const k = el("text", { x: x + 20, y: y + 36, fill: f[1], "font-size": 18, "font-weight": 700, "font-family": "inherit", "letter-spacing": "-.3" }, s);
+    const k = el("text", { x: x + (SMALL ? 13 : 20), y: y + 36, fill: f[1], "font-size": SMALL ? 15.5 : 18, "font-weight": 700, "font-family": "inherit", "letter-spacing": "-.3" }, s);
     k.textContent = c.k;
-    wrapText(s, c.t, x + 20, y + 60, w - 36, 14.5, f[2]);
+    wrapText(s, c.t, x + (SMALL ? 13 : 20), y + 60, w - 36, 14.5, f[2]);
   });
   const xl = el("text", { x: padL + w, y: H - 12, "text-anchor": "middle", fill: MUTED,
                           "font-size": 11.5, "font-family": "inherit" }, s);
@@ -353,12 +355,13 @@ function wrapText(s, text, x, y, maxW, size, fill) {
 
 /* ───────── cycle diagram (the four jobs of management) ───────── */
 function chCycle(host, items) {
-  const W = 520, H = 390, cx = W / 2, cy = H / 2, R = 126, NR = 64;
+  const W = SMALL ? 390 : 520, H = 390, cx = W / 2, cy = H / 2, R = 126, NR = 64;
   const s = svgIn(host, W, H);
 
+  const mid = "cyc" + Math.random().toString(36).slice(2, 8);   /* its own name, because a hidden tab hides a shared arrowhead */
   /* the loop, with an arrowhead so the direction is visible */
   const defs = el("defs", {}, s);
-  const mk = el("marker", { id: "cyc-arrow", viewBox: "0 0 10 10", refX: 7, refY: 5,
+  const mk = el("marker", { id: mid, viewBox: "0 0 10 10", refX: 7, refY: 5,
                             markerWidth: 4, markerHeight: 4, orient: "auto" }, defs);
   el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#7F97B8" }, mk);
 
@@ -372,7 +375,7 @@ function chCycle(host, items) {
       d: `M ${cx + R * Math.cos(s0)} ${cy + R * Math.sin(s0)}
           A ${R} ${R} 0 0 1 ${cx + R * Math.cos(s1)} ${cy + R * Math.sin(s1)}`,
       fill: "none", stroke: "#7F97B8", "stroke-width": 4, "stroke-linecap": "round",
-      "marker-end": "url(#cyc-arrow)"
+      "marker-end": `url(#${mid})`
     }, s);
   });
 

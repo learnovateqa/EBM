@@ -10,7 +10,7 @@ const num = x => +String(x).replace(/[^\d.−-]/g, "").replace("−", "-") || 0,
 const OK = `<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="${N}"/><path d="M12 20.5l5.5 5.5L28.5 14.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const NO = `<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="${P}"/><path d="M14 14l12 12M26 14L14 26" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round"/></svg>`;
 
-const CSS = `*{box-sizing:border-box;margin:0;padding:0}body{font-family:Poppins;color:${N}}.nw{white-space:nowrap}
+const CSS = `*{box-sizing:border-box;margin:0;padding:0}body{font-family:Poppins;color:${N}}.nw{white-space:nowrap;font:inherit!important;letter-spacing:inherit!important;color:inherit!important}
 .s{width:1280px;height:720px;position:relative;overflow:hidden;background:#fff;page-break-after:always;break-inside:avoid}
 .s.n{background:${N};color:#fff}.s.p{background:${P}}.s.l{background:${L}}
 .bg{position:absolute;inset:0;width:1280px;height:720px;object-fit:cover}
@@ -78,7 +78,7 @@ function table(c) {
   if (V[c.t]) return V[c.t](c);
   const t = c.tbl, n = t.r.length;
   if (t.h.length === 2) { const col = n <= 3 ? n : n === 4 ? 2 : n === 7 || n === 8 ? 4 : 3, big = n > 9;
-    return `${t.h.some(x => /made-up|Meaning|requirement|Good|answers|build/i.test(x)) ? `<p style="font-size:19px;font-weight:600;color:${S};margin:-6px 0 14px">${t.h.filter(Boolean).map(e).join(" → ")}</p>` : ""}<div class="g" style="gap:${big ? 10 : 14}px;grid-template-columns:repeat(${col},1fr);flex:1">${t.r.map((r, i) => { const m = /^(\d+)\s+(.+)/.exec(r[0]), only = /^\d+$/.test(r[0]); return `<div class="w" style="${big ? "padding:14px 18px;display:flex;gap:14px;align-items:center" : "display:flex;flex-direction:column"}"><span class="no" style="font-size:${big ? 34 : 40}px;${big ? "min-width:42px" : "margin-bottom:auto;padding-bottom:12px"}">${only ? r[0] : m ? m[1] : i + 1}</span>${only ? `<p style="font-size:${big ? 18 : 23}px;font-weight:600;line-height:1.3">${e(r[1])}</p>` : `<p class="hd" style="font-size:${n > 6 ? 20 : 24}px">${e(m ? m[2] : r[0])}</p><p style="font-size:${n > 6 ? 18 : 20}px">${e(r[1])}</p>`}</div>`; }).join("")}</div>`; }
+    return `${t.h.some(x => /made-up|Meaning|requirement|Good|answers|build/i.test(x)) ? `<p style="font-size:19px;font-weight:600;color:${S};margin:-6px 0 14px">${t.h.filter(x => x && x !== "Who").map(e).join(" → ")}</p>` : ""}<div class="g" style="gap:${big ? 10 : 14}px;grid-template-columns:repeat(${col},1fr);flex:1">${t.r.map((r, i) => { const m = /^(\d+)\s+(.+)/.exec(r[0]), only = /^\d+$/.test(r[0]); return `<div class="w" style="${big ? "padding:14px 18px;display:flex;gap:14px;align-items:center" : "display:flex;flex-direction:column"}"><span class="no" style="font-size:${big ? 34 : 40}px;${big ? "min-width:42px" : "margin-bottom:auto;padding-bottom:12px"}">${only ? r[0] : m ? m[1] : i + 1}</span>${only ? `<p style="font-size:${big ? 18 : 23}px;font-weight:600;line-height:1.3">${e(r[1])}</p>` : `<p class="hd" style="font-size:${n > 6 ? 20 : 24}px">${e(m ? m[2] : r[0])}</p><p style="font-size:${n > 6 ? 18 : 20}px">${e(r[1])}</p>`}</div>`; }).join("")}</div>`; }
   return tbl(t);
 }
 

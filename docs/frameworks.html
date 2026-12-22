@@ -127,6 +127,14 @@ const FWART = { "SMART goals": "target", "SCAMPER": "bulb", "VENTURE": "cubes_VE
   "Four ways to grow": "globe", "Risk register": "warning", "Four ways to treat a risk": "umbrella", "The 5-minute pitch": "rocket" };
 document.querySelectorAll(".pane .card, .pane figure.chart").forEach(c => { const h = c.querySelector("h2, figcaption"), a = h && FWART[h.textContent.trim()];
   if (a) { c.classList.add("fwc"); c.insertAdjacentHTML("afterbegin", `<img class="fwa" src="img/t-${a}.webp" alt="" loading="lazy" width="480" height="480">`); } });
+/* a short card beside a tall one: its picture becomes large and fills the empty space */
+function fillCards() {
+  const all = [...document.querySelectorAll(".pane .grid.g2 > .fwc")];
+  all.forEach(c => { c.classList.remove("tall"); const i = c.querySelector(".fwa"); i.style.height = ""; c.prepend(i); });
+  if (innerWidth < 700) return;
+  const gap = all.map(c => { const l = c.lastElementChild; return c.offsetParent ? c.getBoundingClientRect().bottom - l.getBoundingClientRect().bottom - 24 : 0; });
+  all.forEach((c, k) => { if (gap[k] < 215) return; const i = c.querySelector(".fwa"); c.append(i); c.classList.add("tall"); i.style.height = Math.floor(gap[k] - 18) + "px"; });
+}
 chCycle($("c_lab"), [{ k: "Learn", q: "the idea" }, { k: "Apply", q: "to your business" }, { k: "Build", q: "your project" }, { k: "Present", q: "and defend it" }]);
 chCycle($("c_mgmt"), [{ k: "Plan", q: "What to do" }, { k: "Organise", q: "Who and with what" }, { k: "Lead", q: "Help people do it" }, { k: "Control", q: "Check and correct" }]);
 chBars($("c_dec"), { labelW: 100, max: 15, data: [{ k: "Rent the van", v: 14 }, { k: "Buy the van", v: 7 }] });
@@ -145,5 +153,7 @@ chCycle($("c_pdca"), [{ k: "Plan", q: "One small change" }, { k: "Do", q: "Try i
 chMatrix($("c_grow"), { xLab: "Same product   ·   New product", yLab: "New customers   ·   Same customers", cells: [
   { x: 0, y: 1, k: "Sell more", t: "More orders, same buildings" }, { x: 1, y: 1, k: "New product", t: "Shoe cleaning" },
   { x: 0, y: 0, k: "New market", t: "Laundry for small hotels" }, { x: 1, y: 0, k: "Both new", t: "Uniform rental (highest risk)" }] });
+fillCards(); addEventListener("load", fillCards); addEventListener("resize", fillCards);
+document.querySelector("[data-tabs]").addEventListener("click", () => setTimeout(fillCards, 0));
 </script>
 </body></html>
