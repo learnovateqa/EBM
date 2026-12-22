@@ -269,7 +269,7 @@ function buildChrome(current) {
 
   document.body.insertAdjacentHTML("afterbegin", `
     <header class="top"><div class="in">
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 14.3a2.3 2.3 0 0 1 4.6 0V20H3Z" fill="#CAD1E1"/><path d="M9.7 10.7a2.3 2.3 0 0 1 4.6 0V20H9.7Z" fill="#A4B4CC"/><path d="M16.4 6.3a2.3 2.3 0 0 1 4.6 0V20h-4.6Z" fill="#FFFFFF"/><rect x="2.2" y="20.4" width="19.6" height="1.4" rx=".7" fill="#A4B4CC" opacity=".55"/></svg></div>
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 14.3a2.3 2.3 0 0 1 4.6 0V20H3Z" fill="#CAD1E1"/><path d="M9.7 10.7a2.3 2.3 0 0 1 4.6 0V20H9.7Z" fill="#A4B4CC"/><path d="M16.4 6.3a2.3 2.3 0 0 1 4.6 0V20h-4.6Z" fill="#FFB627"/><rect x="2.2" y="20.4" width="19.6" height="1.4" rx=".7" fill="#A4B4CC" opacity=".55"/></svg></div>
       <div class="brand">
         <span class="m">${COURSE.title}</span>
         <span class="s">${COURSE.brand}</span>

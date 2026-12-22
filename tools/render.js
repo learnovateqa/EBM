@@ -10,9 +10,9 @@ const table = (t, cls = "") => `<table class="${cls}"><tr>${t.h.map(x => `<th>${
 const pad = n => String(n).padStart(2, "0");
 const unitOf = n => M.units.find(u => u.weeks.includes(n));
 
-/* the twelve building blocks, one column for each unit; this session is white */
+/* the twelve building blocks, one column for each unit; this session is the accent colour */
 const blocks = n => `<div class="blk">${M.units.map(u => `<div>${[...u.weeks].reverse().map(k => `<i class="${k === n ? "now" : k < n ? "did" : ""}">${k}</i>`).join("")}</div>`).join("")}</div>`;
-const BCSS = `.blk{display:grid;grid-template-columns:repeat(4,1fr);gap:.12em;align-items:end}.blk div{display:grid;gap:.12em}.blk i{font-style:normal;font-weight:700;height:1.35em;border-radius:.22em;background:#2C537F;color:#CAD1E1;display:grid;place-items:center}.blk .did{background:#7F97B8;color:#113058}.blk .now{background:#fff;color:#113058}`;
+const BCSS = `.blk{display:grid;grid-template-columns:repeat(4,1fr);gap:.12em;align-items:end}.blk div{display:grid;gap:.12em}.blk i{font-style:normal;font-weight:700;height:1.35em;border-radius:.22em;background:#2C537F;color:#CAD1E1;display:grid;place-items:center}.blk .did{background:#7F97B8;color:#113058}.blk .now{background:#FFB627;color:#113058}`;
 
 /* ═════ slides ═════ */
 const SCSS = `${FONT}${BCSS}*{box-sizing:border-box;margin:0;padding:0}body{font-family:Poppins;color:#113058}
@@ -24,11 +24,11 @@ h1{font-size:78px;line-height:1.02;font-weight:700;letter-spacing:-.045em}h2{fon
 p,li,td,th{font-size:24px;line-height:1.4}.k{display:block;font-size:17px;font-weight:600;color:#2C537F;margin-bottom:3px}.p .k{color:#2C537F}
 .g{display:grid;gap:16px}.b{background:#EEF1F7;border-radius:20px;padding:20px 24px}.p .b{background:#fff}
 .two{display:grid;grid-template-columns:380px 1fr;gap:52px;flex:1;min-height:0}.lft{display:flex;flex-direction:column}.lft h2{font-size:46px;hyphens:manual;overflow-wrap:break-word}
-.remb{margin-top:auto;background:#113058;color:#fff;border-radius:20px;padding:22px 24px}.remb p{font-size:24px;font-weight:600;line-height:1.32}.remb .k{color:#CAD1E1}
+.remb{margin-top:auto;background:#113058;color:#fff;border-radius:20px;padding:22px 24px}.remb p{font-size:24px;font-weight:600;line-height:1.32}.remb .k{color:#FFB627}
 .defn{font-size:31px;line-height:1.32;font-weight:600;letter-spacing:-.015em}.rgt{display:flex;flex-direction:column;gap:24px}.rgt .b{margin-top:auto}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:12px 18px 12px 0;border-bottom:1.5px solid #CAD1E1;vertical-align:top}th{font-weight:600;font-size:18px;color:#2C537F;border-bottom:3px solid #113058}td:first-child{font-weight:700}
 ul,ol{padding-left:32px}li{margin:11px 0}li::marker{font-weight:700}.big{font-size:50px;line-height:1.2;font-weight:700;letter-spacing:-.03em;max-width:1050px}
-.num{font-size:330px;line-height:.8;font-weight:700;letter-spacing:-.07em;color:#2C537F}
+.num{font-size:330px;line-height:.8;font-weight:700;letter-spacing:-.07em;color:#FFB627}
 .x{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}`;
 /* text that does not fit is made a little smaller, never cut */
 const FIT = `document.querySelectorAll(".s").forEach(s=>{let z=1;const x=s.querySelector(".fit");if(!x)return;
@@ -67,7 +67,7 @@ body{font-family:Poppins;font-size:11pt;line-height:1.5;color:#113058;margin:0}
 .cover{width:210mm;height:296mm;background:#113058;color:#fff;padding:26mm 20mm;display:flex;flex-direction:column;page-break-after:always}
 .cover .no{font-size:88pt;font-weight:700;line-height:1;color:#CAD1E1}.cover h1{font-size:38pt;line-height:1.05;letter-spacing:-.04em;margin:0 0 6mm;max-width:150mm}.cover p{margin:0 0 2mm}.cover .in{margin-top:auto;border-top:1px solid #7F97B8;padding-top:6mm}
 h2{font-size:21pt;line-height:1.15;letter-spacing:-.03em;margin:0 0 3mm;break-after:avoid}h3{font-size:15pt;letter-spacing:-.02em;margin:0 0 2mm;break-after:avoid}
-.sec{margin-bottom:8mm}.part{break-before:page}.ph{background:#113058;color:#fff;border-radius:5mm;padding:7mm;margin-bottom:8mm;display:grid;grid-template-columns:auto 1fr;gap:7mm;align-items:center}.ph u{text-decoration:none;font-size:52pt;font-weight:700;line-height:.9;color:#CAD1E1;letter-spacing:-.05em}.ph h2{margin:0 0 1mm}.ph p{margin:0;color:#CAD1E1}
+.sec{margin-bottom:8mm}.part{break-before:page}.ph{background:#113058;color:#fff;border-radius:5mm;padding:7mm;margin-bottom:8mm;display:grid;grid-template-columns:auto 1fr;gap:7mm;align-items:center}.ph u{text-decoration:none;font-size:52pt;font-weight:700;line-height:.9;color:#FFB627;letter-spacing:-.05em}.ph h2{margin:0 0 1mm}.ph p{margin:0;color:#CAD1E1}
 .c{margin-bottom:8mm}.keep{break-inside:avoid}.def{background:#EEF1F7;border-radius:3mm;padding:3.5mm 5mm;font-weight:500;margin:0 0 2.5mm;break-inside:avoid}
 .k{font-weight:700;color:#2C537F}.l{margin:0 0 2mm;break-inside:avoid}.rem{border:0;background:#CAD1E1;border-radius:3mm;padding:2mm 4mm;margin:2.5mm 0 0;break-inside:avoid}
 table{border-collapse:collapse;width:100%;margin:2mm 0 3mm}td,th{border:0;border-bottom:1px solid #CAD1E1;padding:2mm 4mm 2mm 0;text-align:left;vertical-align:top;font-size:11pt}th{color:#2C537F;border-bottom:2px solid #113058;font-weight:600}tr,.c table{break-inside:avoid}thead{display:table-header-group}

@@ -1328,6 +1328,18 @@ h1{letter-spacing:-.035em}h2{letter-spacing:-.025em}
 .rs.off>b{background:#EEF1F7;color:var(--muted)}.rs.on>b{background:#CAD1E1;color:var(--navy)}
 .rs strong{display:block;font-size:14.5px;font-weight:600;line-height:1.35}.rs em{display:block;font-style:normal;font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px}
 
+/* ───────── the accent colour ─────────
+   One bright colour with one meaning: "this is your next step".
+   Text on it is always navy. It is never used for text on white. */
+:root{--pop:#FFB627;--pop-2:#FFC95C}
+#contBtn,.now .now-l .btn,.vhero .venture .btn{background:var(--pop);color:var(--navy);border-color:var(--pop);font-weight:700}
+#contBtn:hover,.now .now-l .btn:hover,.vhero .venture .btn:hover{background:var(--pop-2);color:var(--navy);border-color:var(--pop-2)}
+.vhero .blk.nw,.vhero .blk.nw:hover{background:var(--pop);color:var(--navy)}.vhero .blk.nw span,.vhero .blk.nw:hover span{color:var(--navy)}
+.willbuild,.willbuild:hover{background:var(--pop);color:var(--navy)}.willbuild b,.willbuild:hover b{color:var(--navy);font-weight:700}.willbuild:hover{background:var(--pop-2)}
+.shead .big{color:var(--pop)}
+.mnav a.on::before,.botnav a.on::before{background:var(--pop)}
+.pager .nums a.on{box-shadow:0 0 0 3px var(--pop)}
+
 /* ───────── print: Poppins, 11pt or larger ───────── */
 @media print{
   @page{size:A4;margin:16mm}
