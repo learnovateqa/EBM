@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice quiz — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<style>
+.modes{display:grid;gap:12px;margin-top:14px}
+@media(min-width:620px){.modes{grid-template-columns:1fr 1fr}}
+.mode{font:inherit;color:var(--navy);text-align:left;background:var(--card);border:1.5px solid var(--line);
+  border-radius:var(--r);padding:18px;cursor:pointer}
+.mode:hover,.mode:focus-visible{border-color:var(--steel-deep)}
+.mode b{display:block;font-size:1.05rem;margin-bottom:4px}
+.mode span{font-size:14px;color:var(--muted)}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;font:inherit;font-size:15px;line-height:1.45;color:var(--navy);text-align:left;
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:13px 14px;margin-top:10px;cursor:pointer;min-height:48px}
+.opt .l{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #7F97B8;font-size:13px;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--steel-deep)}
+.opt.on{border-color:var(--navy);background:#EEF1F7;box-shadow:inset 0 0 0 1px var(--navy)}
+.opt.on .l{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt:disabled{cursor:default}
+.qq{font-size:1.12rem;font-weight:600;line-height:1.45;margin:6px 0 4px}
+.qnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dots button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--navy);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.dots .a{background:#CAD1E1}.dots .c{outline:2.5px solid var(--navy);outline-offset:1px}
+.result{background:var(--navy);color:#fff;border-radius:var(--r);padding:26px 22px;text-align:center}
+.result .pc{font-size:3.4rem;font-weight:700;line-height:1.1}
+.result .who{font-weight:600}.result .muted2{color:#CAD1E1;font-size:14px}
+.tp{display:grid;grid-template-columns:1fr auto;gap:4px 14px;text-align:left;margin-top:18px;font-size:14px}
+.tp i{grid-column:1/-1;height:7px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-bottom:8px}
+.tp i u{display:block;height:100%;background:#CAD1E1}
+</style>
+</head><body>
+
+<div class="wrap narrow" id="page"></div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("quizzes.html");
+const N = Math.max(1, Math.min(12, parseInt(new URLSearchParams(location.search).get("n") || "1", 10) || 1));
+const page = document.getElementById("page"), LET = "ABCD";
+const crumbs = `<div class="crumbs"><a href="index.html">Entrepreneurship</a><span>›</span>
+  <a href="session.html?n=${N}">Session ${N}</a><span>›</span>Practice quiz</div>`;
+const KEEP = "ent.quiz:s" + N + ":" + ((who() || {}).code || "");
+let Q, S = null;                       // S = { mode, at, picks[], seen{} }
+const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify(S)); } catch (e) {} };
+const drop = () => { S = null; try { sessionStorage.removeItem(KEEP); } catch (e) {} };
+
+const s = document.createElement("script");
+s.src = `quizzes/s${N}.js`;
+s.onload = () => { Q = window.QUIZ; begin(); };
+s.onerror = () => { page.innerHTML = crumbs + `<div class="locked-box">The quiz for Session ${N} is not ready yet.</div>`; };
+document.head.appendChild(s);
+
+function begin() {
+  if (!batchAllows(N)) { page.innerHTML = crumbs + lockedBox("s" + N, "The Session " + N + " quiz"); return; }
+  try { S = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
+  S ? draw() : intro();
+}
+
+function intro() {
+  const best = getQuiz(N);
+  page.innerHTML = crumbs + `
+    <header class="shead"><div class="big">${String(N).padStart(2, "0")}</div>
+      <div><span class="badge">Practice quiz</span><h1>${esc(week(N).t)}</h1>
+        <div class="model">${Q.questions.length} questions. No time limit.</div></div></header>
+    ${CONFIG.scriptUrl ? "" : `<div class="note mt14"><div class="k">Not connected yet</div>
+      You can read the questions. Scores start when Ms. Maria connects her Google Sheet.</div>`}
+    ${who() ? "" : `<div class="note mt14"><div class="k">You are not signed in</div>
+      <a href="signin.html">Sign in with your code</a> first, so Ms. Maria knows the score is yours.</div>`}
+    <div class="modes">
+      <button class="mode" data-m="practice"><b>Practise</b>
+        <span>Check each question as you go. You get one try. It tells you “right” or “not yet”, and what to read again.</span></button>
+      <button class="mode" data-m="test"><b>Take the quiz</b>
+        <span>Answer all the questions, then see your score. This is the score Ms. Maria sees.</span></button>
+    </div>
+    ${best ? `<p class="mt14"><span class="pill ok">Your best score ${Math.round(best.s / best.t * 100)}% (${best.s} of ${best.t})</span></p>` : ""}
+    <div class="card mt14"><ul class="tick">
+      <li>You need internet to get your score.</li>
+      <li>You do not see the answers, so you can try again and learn.</li>
+      <li>At the end, take a screenshot of your score and send it to Ms. Maria.</li></ul></div>`;
+  page.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
+    S = { mode: b.dataset.m, at: 0, picks: Q.questions.map(() => null), seen: {} }; keep(); draw(); });
+}
+
+function draw(note) {
+  const i = S.at, q = Q.questions[i], done = S.picks.filter(p => p !== null).length;
+  const last = i === Q.questions.length - 1, locked = S.seen[i] !== undefined, pr = S.mode === "practice";
+  page.innerHTML = crumbs + `
+    <div class="bar"><i style="width:${done / Q.questions.length * 100}%"></i></div>
+    <div class="meta"><span>Question ${i + 1} of ${Q.questions.length}</span><span>${pr ? "Practice" : "Quiz"} · ${done} answered</span></div>
+    <div class="card mt14">
+      <span class="pill">${esc(Q.topics[q.t])}</span>
+      <h2 class="qq" id="qt" tabindex="-1">${esc(q.q)}</h2>
+      ${q.o.map((o, k) => `<button class="opt ${S.picks[i] === k ? "on" : ""}" data-k="${k}" aria-pressed="${S.picks[i] === k}" ${locked ? "disabled" : ""}>
+        <span class="l">${LET[k]}</span><span>${esc(o)}</span></button>`).join("")}
+      <div id="say" aria-live="polite">${locked ? said(i) : note ? `<div class="note mt14">${esc(note)}</div>` : ""}</div>
+      ${pr && !locked && CONFIG.scriptUrl ? `<button class="btn mt14" id="chk" ${S.picks[i] === null ? "disabled" : ""}>Check this one</button>` : ""}
+    </div>
+    <div class="qnav">
+      <button class="btn ghost" id="pv" ${i ? "" : "disabled"}>← Back</button>
+      ${last ? `<button class="btn" id="fin">See my score</button>` : `<button class="btn" id="nx">Next →</button>`}
+    </div>
+    <div class="dots" aria-label="Questions">${Q.questions.map((_, k) => `<button data-j="${k}" class="${S.picks[k] !== null ? "a" : ""} ${k === i ? "c" : ""}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>
+    <p class="mt14"><button class="btn ghost sm" id="stop">Stop and start again</button></p>`;
+  const go = k => { S.at = k; keep(); draw(); scrollTo(0, 0); document.getElementById("qt").focus({ preventScroll: true }); };
+  page.querySelectorAll(".opt").forEach(b => b.onclick = () => { S.picks[i] = +b.dataset.k; keep(); draw(); });
+  page.querySelectorAll("[data-j]").forEach(b => b.onclick = () => go(+b.dataset.j));
+  document.getElementById("pv").onclick = () => go(i - 1);
+  if (!last) document.getElementById("nx").onclick = () => go(i + 1);
+  else document.getElementById("fin").onclick = finish;
+  document.getElementById("stop").onclick = () => { drop(); intro(); scrollTo(0, 0); };
+  const c = document.getElementById("chk");
+  if (c) c.onclick = async () => {
+    c.disabled = true; c.textContent = "Checking…";
+    const r = await api("check", { quiz: Q.id, i, pick: S.picks[i] });
+    if (!S || S.at !== i) return;
+    if (r && r.ok) { S.seen[i] = !!r.right; keep(); draw(); }
+    else draw("Could not check this one just now. Look at your internet and try again.");
+  };
+}
+const said = i => S.seen[i]
+  ? `<div class="note mt14"><div class="k">✓ Right</div>Well done. Go to the next question.</div>`
+  : `<div class="note mt14"><div class="k">Not yet</div>Read “${esc(Q.topics[Q.questions[i].t])}” again in your
+     <a href="${week(N).ready.handout}" target="_blank" rel="noopener">handout</a>. Then try the quiz again.</div>`;
+
+async function finish() {
+  const left = S.picks.map((p, k) => p === null ? k + 1 : 0).filter(Boolean);
+  if (left.length) {
+    draw(`Answer every question first. Still empty: ${left.join(", ")}.`);
+    document.getElementById("say").scrollIntoView({ block: "center" }); return;
+  }
+  if (!CONFIG.scriptUrl) { draw("There is no score yet. Ms. Maria must connect her Google Sheet first. Your answers stay on this page."); return; }
+  const b = document.getElementById("fin"); b.disabled = true; b.textContent = "Marking…";
+  const me = who() || {};
+  const r = await api("quiz", { quiz: Q.id, mode: S.mode, code: me.code || "", name: me.name || "", picks: S.picks });
+  if (!(r && r.ok)) {
+    draw(r && /not on the list/i.test(r.error || "") ? "Your code is not on Ms. Maria's list. Ask her to check it."
+      : "No score yet. The site could not reach Ms. Maria's sheet. Your answers are safe. Check your internet and press “See my score” again.");
+    return;
+  }
+  const test = S.mode === "test", old = getQuiz(N);
+  if (test && (!old || r.score / r.total >= old.s / old.t)) setQuiz(N, r.score, r.total);
+  drop();
+  page.innerHTML = crumbs + `
+    <div class="result" id="result">
+      <div class="muted2">Diploma in Entrepreneurship · Session ${N} ${test ? "quiz" : "practice"}</div>
+      <div class="who">${esc(me.name || "No name: not signed in")}${me.code ? " · " + esc(me.code) : ""}</div>
+      <div class="pc mt14">${r.pct}%</div>
+      <div>${r.score} of ${r.total} right</div>
+      <div class="muted2">${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}${me.code ? " · attempt " + r.attempt : ""}</div>
+      <div class="tp">${Object.entries(r.topics).map(([t, x]) => `<span>${esc(Q.topics[t])}</span><b>${x.right}/${x.total}</b>
+        <i><u style="width:${x.right / x.total * 100}%"></u></i>`).join("")}</div>
+    </div>
+    <div class="card mt14"><h2>Now take a screenshot</h2>
+      <p class="sm">Send it to Ms. Maria. ${r.pct === 100 ? "You know every topic in this session."
+        : "Look at the topic with the lowest score. Read that part of your handout, then try again."}</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn sm" id="again">Try again</button>
+        <a class="btn ghost sm" href="${week(N).ready.handout}" target="_blank" rel="noopener">Open the handout</a>
+        <a class="btn ghost sm" href="study.html?w=${N}">Flashcards</a>
+        <a class="btn ghost sm" href="session.html?n=${N}">Back to Session ${N}</a></div></div>`;
+  scrollTo(0, 0);
+  document.getElementById("again").onclick = () => { intro(); scrollTo(0, 0); };
+}
+</script>
+</body></html>

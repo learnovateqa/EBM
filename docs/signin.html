@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap narrow">
+  <section class="hero">
+    <p class="eyebrow">Students</p>
+    <h1>Sign in with your code</h1>
+    <p>Ms. Maria gives you a code. It keeps your own progress separate, and it
+       lets her see how you are getting on without you sending anything.</p>
+  </section>
+
+  <div class="card tint mt20" id="stateCard" style="display:none"></div>
+
+  <div class="grid g2 mt20">
+    <div class="card">
+      <h2>Your code</h2>
+      <div class="sub">Type it exactly as she gave it to you.</div>
+      <div class="field">
+        <label for="code">Student code</label>
+        <input id="code" placeholder="for example ENT-014" autocapitalize="characters" autocomplete="off">
+      </div>
+      <div class="field" id="nameWrap" style="display:none">
+        <label for="nm">Your name</label>
+        <input id="nm" placeholder="First and last name">
+      </div>
+      <button class="btn wide" id="go">Sign in</button>
+      <div class="note mt14" id="msg" style="display:none"></div>
+      <p class="muted sm mt14">There is no password, so do not share your code.
+         Your work is saved on this device, and a copy goes to Ms. Maria.</p>
+    </div>
+
+    <div class="card tint">
+      <h2>Do I have to sign in?</h2>
+      <div class="sub">You can look around without a code. You need it to send work.</div>
+      <ul class="tick">
+        <li>Without a code, you can read everything, and your answers save on this device.</li>
+        <li>With a code, you can send your E-workbook and open its answers.</li>
+        <li>With a code, your quiz scores and progress reach Ms. Maria.</li>
+        <li>With a code, two people can share one tablet without mixing up their work.</li>
+      </ul>
+      <a class="btn ghost mt14" href="index.html">Carry on without a code</a>
+    </div>
+  </div>
+
+  <div class="card mt20">
+    <h2>Are you Ms. Maria?</h2>
+    <div class="sub">The teacher page is separate, and it has its own code.</div>
+    <a class="btn ghost" href="teacher.html">Open the Teacher portal</a>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("signin.html");
+
+/* just logged out, or already signed in? say so at the top */
+(() => {
+  const card = document.getElementById("stateCard"), w = who();
+  if (new URLSearchParams(location.search).get("out")) {
+    card.innerHTML = `<h2>You have logged out</h2>
+      <div class="sub" style="margin-bottom:0">Your work is saved under your code. Sign in again any time and it will all be there.</div>`;
+    card.style.display = "";
+  } else if (w) {
+    card.innerHTML = `<h2>You are signed in as ${esc(w.name)}</h2>
+      <div class="sub">Code ${esc(w.code)}. To sign in as somebody else, log out first.</div>
+      <button class="btn ghost" id="loHere">${ic("logout", 17)}<span>Log out</span></button>`;
+    card.style.display = "";
+    const b = document.getElementById("loHere");
+    b.onclick = () => { b.disabled = true; b.lastChild.textContent = "Logging out…"; logOut(); };
+  }
+})();
+
+const msg = (t, ok) => {
+  const m = document.getElementById("msg");
+  m.style.display = "block";
+  m.innerHTML = `<div class="k">${ok ? "Signed in" : "Check this"}</div>${t}`;
+};
+
+document.getElementById("go").onclick = async () => {
+  const code = document.getElementById("code").value.trim().toUpperCase();
+  if (!code) { msg("Type your code first."); return; }
+
+  const btn = document.getElementById("go");
+  btn.textContent = "Checking…"; btn.disabled = true;
+
+  let name = "";
+
+  /* 1. ask the Apps Script if one is connected */
+  if (CONFIG.scriptUrl) {
+    const r = await api("signin", { code });
+    if (r && r.ok && r.name) {
+      name = r.name;
+      /* their batch timetable, so the right sessions show straight away */
+      try { localStorage.setItem("ent.batch:" + code, JSON.stringify(
+        { batch: r.batch || "", schedule: r.schedule || null, at: Date.now() })); } catch (e) {}
+    }
+    else {
+      btn.textContent = "Sign in"; btn.disabled = false;
+      msg(r && r.ok === false && !r.offline
+        ? "That code is not on Ms. Maria's list. Check it with her."
+        : "The site cannot reach Ms. Maria's list just now. Check your internet and try again.");
+      return;
+    }
+  }
+
+  /* 2. fall back to the list in config.js */
+  if (!name) {
+    const hit = (CONFIG.roster || []).find(s => s.code.toUpperCase() === code);
+    if (hit) name = hit.name;
+  }
+
+  /* 3. still nothing — let them type their own name */
+  if (!name) {
+    const wrap = document.getElementById("nameWrap");
+    const typed = document.getElementById("nm").value.trim();
+    if (!typed) {
+      wrap.style.display = "block";
+      btn.textContent = "Sign in"; btn.disabled = false;
+      msg("Type your name too. It will be used on this device."); return;
+    }
+    name = typed;
+  }
+
+  signIn(code, name);
+  /* tell Ms. Maria's Sheet straight away, so she sees them as soon as they arrive */
+  btn.textContent = "Signing in…";
+  try { await Promise.race([pushProgress(), new Promise(r => setTimeout(r, 3000))]); } catch (e) {}
+  location.href = "index.html";
+};
+
+document.getElementById("code").addEventListener("keydown",
+  e => { if (e.key === "Enter") document.getElementById("go").click(); });
+</script>
+</body></html>

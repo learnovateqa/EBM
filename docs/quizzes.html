@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizzes — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap narrow">
+  <section class="hero">
+    <p class="eyebrow">Knowledge checks</p>
+    <h1>Quizzes</h1>
+    <p>One quiz for each session. When you finish, you see your score, not the
+       answers. Take a screenshot of your score and send it to Ms. Maria.</p>
+  </section>
+
+  <div class="card mt20">
+    <h2>How these work</h2>
+    <ul class="tick">
+      <li>You need internet, because Ms. Maria's Google Sheet marks the quiz.</li>
+      <li>You can take a quiz as many times as you like.</li>
+      <li>You do not see the answers. Look at your weak topics and try again.</li>
+      <li>Take a screenshot of your score and send it to Ms. Maria.</li>
+      <li>Your score saves by itself on your Progress page.</li>
+    </ul>
+  </div>
+
+  <a class="ex mt20" href="exams.html">
+    <div class="ic" data-ic="exam"></div>
+    <div><h3>Midterm and final</h3>
+      <p>The midterm is after Session 7. The final is after Session 12.</p></div></a>
+
+  <div id="list" class="mt20"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("quizzes.html");
+
+const quizAt = n => {
+  const L = linkAt(`s${n}.quiz`), w = week(n);
+  return L ? L.url : w && w.ready && w.ready.quiz ? `quiz.html?n=${n}` : "";
+};
+
+renderOn(async () => {
+  const urls = COURSE.weeks.map(w => batchAllows(w.n) ? quizAt(w.n) : "");
+
+  document.getElementById("list").innerHTML = COURSE.weeks.map((w, i) => {
+    const url = urls[i], q = getQuiz(w.n);
+    const pc = q ? Math.round(q.s / q.t * 100) : null;
+    return `<div class="acc" id="s${w.n}">
+      <button class="ttl">
+        <span class="num">${w.n}</span>
+        <span class="tx"><span class="n">Session ${w.n}${url ? "" : batchAllows(w.n) ? " · not added yet" : " · " + esc(lockLine("s" + w.n))}</span>
+          <span class="t">${esc(w.t)}</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="bd">
+        <p class="sm muted mt8">${esc(w.aim)}</p>
+        ${pc !== null
+          ? `<p class="sm"><span class="pill ok">Best score ${pc}% (${q.s} of ${q.t})</span></p>`
+          : ""}
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin:12px 0">
+          ${url
+            ? `<a class="btn sm" href="${esc(url)}"${/^https?:/i.test(url) ? ' target="_blank" rel="noopener"' : ""}>Open the quiz</a>`
+            : `<span class="pill">${batchAllows(w.n) ? "Ms. Maria adds this one later" : esc(lockLine("s" + w.n))}</span>`}
+          <a class="btn ghost sm" href="study.html?w=${w.n}">Revise with flashcards</a>
+        </div>
+        ${url && /^https?:/i.test(url) ? `<div class="row2">
+          <div class="field"><label>I scored</label>
+            <input inputmode="numeric" id="sc${w.n}" placeholder="e.g. 28"
+              value="${q ? q.s : ""}"></div>
+          <div class="field"><label>out of</label>
+            <input inputmode="numeric" id="tt${w.n}" placeholder="e.g. 37"
+              value="${q ? q.t : ""}"></div>
+        </div>
+        <button class="btn ghost sm" data-save="${w.n}">Save this score</button>` : ""}
+      </div></div>`;
+  }).join("");
+
+  initAcc();
+
+  document.querySelectorAll("[data-save]").forEach(b => b.onclick = () => {
+    const n = +b.dataset.save;
+    const s = num(document.getElementById("sc" + n).value);
+    const t = num(document.getElementById("tt" + n).value);
+    if (!t || s > t) { b.textContent = "Check those two numbers"; return; }
+    setQuiz(n, s, t);
+    b.textContent = "Saved ✓ " + Math.round(s / t * 100) + "%";
+    setTimeout(() => b.textContent = "Save this score", 2000);
+  });
+
+  if (location.hash) {
+    const el = document.querySelector(location.hash);
+    if (el) { el.classList.add("open"); el.scrollIntoView({ block: "center" }); }
+  }
+});
+</script>
+</body></html>

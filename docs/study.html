@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap narrow">
+  <section class="hero">
+    <p class="eyebrow">Revise</p>
+    <h1>Study</h1>
+    <p>Flashcards for every session, the whole glossary, and a search box that
+       looks through both.</p>
+  </section>
+
+  <div class="tabs mt20" data-tabs>
+    <button data-pane="pCards">Flashcards</button>
+    <button data-pane="pGloss">Glossary</button>
+    <button data-pane="pSearch">Search</button>
+  </div>
+
+  <!-- ───────── flashcards ───────── -->
+  <div class="pane" id="pCards">
+    <div class="card">
+      <h2>Pick a deck</h2>
+      <div class="sub">One deck per session, plus two mixed decks.</div>
+      <div class="field">
+        <select id="deck"></select>
+      </div>
+      <div class="row2">
+        <label class="check"><input type="checkbox" id="onlyAgain">
+          <span>Only the ones I marked "go over again"</span></label>
+        <label class="check"><input type="checkbox" id="shuffle">
+          <span>Shuffle the order</span></label>
+      </div>
+      <div class="bar thin mt14"><i id="dbar"></i></div>
+      <div class="meta"><span id="dtxt"></span><span id="dpc"></span></div>
+    </div>
+
+    <div class="flash mt20" id="card">
+      <span class="side-k" id="sideK">Question</span>
+      <span class="ct" id="ct"></span>
+      <div class="q" id="face">Choose a deck above.</div>
+      <span class="tapme">Tap the card to turn it over</span>
+    </div>
+
+    <div class="flashbar">
+      <button class="btn ghost" id="againBtn">Go over again</button>
+      <button class="btn" id="knownBtn">I know this</button>
+    </div>
+    <div class="flashbar">
+      <button class="btn ghost sm" id="prevBtn">← Back</button>
+      <button class="btn ghost sm" id="nextBtn">Skip →</button>
+      <button class="btn ghost sm" id="resetBtn">Reset this deck</button>
+    </div>
+
+    <div class="card mt20">
+      <h2>How you are doing, deck by deck</h2>
+      <div class="sub">Known out of total, for each session.</div>
+      <div id="deckChart"></div>
+    </div>
+  </div>
+
+  <!-- ───────── glossary ───────── -->
+  <div class="pane" id="pGloss">
+    <div class="card">
+      <h2>Glossary</h2>
+      <div class="sub">Every term in the course, with the session it comes from.</div>
+      <input id="gq" placeholder="Type a word… e.g. break-even">
+    </div>
+    <div class="card mt14 scrollx">
+      <table class="tbl" id="gtbl"></table>
+    </div>
+  </div>
+
+  <!-- ───────── search ───────── -->
+  <div class="pane" id="pSearch">
+    <div class="card">
+      <h2>Search everything</h2>
+      <div class="sub">Looks through the glossary, the flashcards and the
+        session titles.</div>
+      <input id="sq" placeholder="Type anything… e.g. cash">
+    </div>
+    <div id="sres" class="mt14"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("study.html");
+initTabs();
+
+/* ───────── decks ───────── */
+const DECKS = [
+  { id: "w0", label: "Start here · What entrepreneurship is",
+    cards: (COURSE.overview ? COURSE.overview.cards : [])
+      .map((c, i) => ({ w: 0, i, ...c })) },
+  { id: "all", label: "All the cards so far",
+    cards: allDecks().flatMap(w => w.cards.map((c, i) => ({ w: w.n, i, ...c }))) },
+  ...COURSE.weeks.filter(w => w.cards.length).map(w => ({
+    id: "w" + w.n, label: `Session ${w.n} · ${w.t}`,
+    cards: w.cards.map((c, i) => ({ w: w.n, i, ...c })) })),
+];
+
+const sel = document.getElementById("deck");
+sel.innerHTML = DECKS.map(d => `<option value="${d.id}">${esc(d.label)}</option>`).join("");
+
+const qs = new URLSearchParams(location.search);
+if (qs.get("w") !== null) sel.value = "w" + qs.get("w");
+
+let pool = [], at = 0, flipped = false;
+
+function build() {
+  const deck = DECKS.find(d => d.id === sel.value) || DECKS[0];
+  pool = deck.cards.slice();
+  if (document.getElementById("onlyAgain").checked)
+    pool = pool.filter(c => cardMark(c.w, c.i) === "again");
+  if (document.getElementById("shuffle").checked)
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  at = 0; flipped = false;
+  paint();
+}
+
+function paint() {
+  const face = document.getElementById("face");
+  const ct = document.getElementById("ct");
+  const sideK = document.getElementById("sideK");
+
+  if (!pool.length) {
+    face.className = "q";
+    face.textContent = document.getElementById("onlyAgain").checked
+      ? "Nothing in this deck is marked “go over again”. Well done."
+      : "This deck is empty.";
+    ct.textContent = ""; sideK.textContent = "";
+  } else {
+    const c = pool[at];
+    face.className = flipped ? "a" : "q";
+    face.textContent = flipped ? c.a : c.q;
+    sideK.textContent = flipped ? "Answer" : "Question";
+    const mark = cardMark(c.w, c.i);
+    ct.textContent = `${at + 1} / ${pool.length}` +
+      (mark === "known" ? " · known" : mark === "again" ? " · again" : "");
+  }
+
+  const deck = DECKS.find(d => d.id === sel.value) || DECKS[0];
+  const known = deck.cards.filter(c => cardMark(c.w, c.i) === "known").length;
+  const pc = deck.cards.length ? Math.round(known / deck.cards.length * 100) : 0;
+  document.getElementById("dbar").style.width = pc + "%";
+  document.getElementById("dtxt").textContent =
+    `${known} of ${deck.cards.length} known in this deck`;
+  document.getElementById("dpc").textContent = pc + "%";
+  drawDeckChart();
+}
+
+function mark(v) {
+  if (!pool.length) return;
+  const c = pool[at];
+  setCard(c.w, c.i, v);
+  next();
+}
+function next() {
+  if (!pool.length) return;
+  at = (at + 1) % pool.length; flipped = false; paint();
+}
+function prev() {
+  if (!pool.length) return;
+  at = (at - 1 + pool.length) % pool.length; flipped = false; paint();
+}
+
+document.getElementById("card").onclick = () => { flipped = !flipped; paint(); };
+document.getElementById("knownBtn").onclick = () => mark("known");
+document.getElementById("againBtn").onclick = () => mark("again");
+document.getElementById("nextBtn").onclick = next;
+document.getElementById("prevBtn").onclick = prev;
+document.getElementById("resetBtn").onclick = () => {
+  const deck = DECKS.find(d => d.id === sel.value) || DECKS[0];
+  deck.cards.forEach(c => setCard(c.w, c.i, ""));
+  build();
+};
+sel.onchange = build;
+document.getElementById("onlyAgain").onchange = build;
+document.getElementById("shuffle").onchange = build;
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("pCards").classList.contains("on")) return;
+  if (e.key === " ") { e.preventDefault(); flipped = !flipped; paint(); }
+  if (e.key === "ArrowRight") next();
+  if (e.key === "ArrowLeft") prev();
+});
+
+function drawDeckChart() {
+  const host = document.getElementById("deckChart");
+  chBars(host, {
+    labelW: 92, suffix: "",
+    max: Math.max(...allDecks().map(w => w.cards.length)),
+    data: allDecks().map(w => ({
+      k: w.n ? "Session " + w.n : "Start here", v: cardStats(w.n).known
+    }))
+  });
+}
+
+build();
+
+/* ───────── glossary ───────── */
+function drawGloss() {
+  const q = document.getElementById("gq").value.trim().toLowerCase();
+  const rows = GLOSSARY
+    .filter(([t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q))
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  document.getElementById("gtbl").innerHTML =
+    `<tr><th>Term</th><th>What it means</th><th>Session</th></tr>` +
+    (rows.length
+      ? rows.map(([t, d, w]) =>
+          `<tr><td class="b">${esc(t)}</td><td>${esc(d)}</td>
+           <td>${w ? `<a href="session.html?n=${w}">S${w}</a>`
+                      : `<a href="what-is-entrepreneurship.html">Intro</a>`}</td></tr>`).join("")
+      : `<tr><td colspan="3" class="muted">Nothing matches that word.</td></tr>`);
+}
+document.getElementById("gq").addEventListener("input", drawGloss);
+drawGloss();
+if (location.hash === "#gl") {
+  const b = [...document.querySelectorAll("[data-tabs] button")]
+    .find(x => x.dataset.pane === "pGloss");
+  if (b) b.click();
+}
+
+/* ───────── search ───────── */
+document.getElementById("sq").addEventListener("input", () => {
+  const q = document.getElementById("sq").value.trim().toLowerCase();
+  const out = document.getElementById("sres");
+  if (q.length < 2) { out.innerHTML = ""; return; }
+
+  const g = GLOSSARY.filter(([t, d]) =>
+    t.toLowerCase().includes(q) || d.toLowerCase().includes(q)).slice(0, 12);
+  const c = allDecks().flatMap(w => w.cards
+    .filter(x => (x.q + " " + x.a).toLowerCase().includes(q))
+    .map(x => ({ w: w.n, ...x }))).slice(0, 12);
+  const s = COURSE.weeks.filter(w =>
+    (w.t + " " + w.aim + " " + w.concepts.join(" ")).toLowerCase().includes(q));
+
+  out.innerHTML = `
+    ${s.length ? `<div class="card mt14"><h2>Sessions</h2>
+      <ul class="tick">${s.map(w =>
+        `<li><a href="session.html?n=${w.n}">Session ${w.n} — ${esc(w.t)}</a></li>`
+      ).join("")}</ul></div>` : ""}
+    ${g.length ? `<div class="card mt14"><h2>Glossary</h2>
+      <table class="tbl">${g.map(([t, d, w]) =>
+        `<tr><td class="b">${esc(t)}</td><td>${esc(d)}</td>
+         <td>${w ? `<a href="session.html?n=${w}">S${w}</a>`
+                    : `<a href="what-is-entrepreneurship.html">Intro</a>`}</td></tr>`).join("")}</table></div>` : ""}
+    ${c.length ? `<div class="card mt14"><h2>Flashcards</h2>
+      <table class="tbl">${c.map(x =>
+        `<tr><td class="b">${esc(x.q)}</td><td>${esc(x.a)}</td>
+         <td><a href="study.html?w=${x.w}">${x.w ? "S" + x.w : "Intro"}</a></td></tr>`).join("")}</table></div>` : ""}
+    ${!s.length && !g.length && !c.length
+      ? `<div class="card mt14"><p class="muted">Nothing matches that.</p></div>` : ""}`;
+});
+</script>
+</body></html>

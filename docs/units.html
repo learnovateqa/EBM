@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit summaries — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+
+<style>
+.uhead{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.uhead h2{margin:0 0 4px}
+.uses{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.uses a{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--steel-pale);color:var(--navy);
+        font-size:.86rem;font-weight:600;text-decoration:none;border:1px solid var(--line)}
+.uses a:hover{border-color:var(--steel-deep)}
+.uweek{font-size:.72rem;font-weight:700;color:var(--steel-ink)}
+</style>
+</head><body>
+
+<div class="wrap narrow" id="page">
+  <section class="hero">
+    <p class="eyebrow">Revise</p>
+    <h1>Unit summaries</h1>
+    <p>The course has four units. Each summary has the big ideas of the unit and questions to test yourself.</p>
+  </section>
+  <div class="tabs mt20" data-tabs id="utabs"></div>
+  <div id="upanes"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("units.html");
+window.addEventListener("hashchange", () => {
+  const b = document.querySelector(`#utabs button[data-pane="${location.hash.slice(1)}"]`);
+  if (b) { b.click(); scrollTo(0, 0); }
+});
+
+const UNITS = UNIT_SUMS;
+
+renderOn(async () => {
+  document.getElementById("utabs").innerHTML = UNITS.map(u =>
+    `<button data-pane="u${u.n}">Unit ${u.n}</button>`).join("");
+  document.getElementById("upanes").innerHTML = UNITS.map(u => {
+    const open = u.s.filter(n => week(n).summary && batchAllows(n)), left = u.s.filter(n => !open.includes(n));
+    return `<div class="pane" id="u${u.n}">
+      <div class="card mt14">
+        <div class="uweek">Unit ${u.n} · Sessions ${u.s[0]}–${u.s[u.s.length - 1]}</div>
+        <h2>${esc(u.name)}</h2>
+        <p class="b" style="margin:0 0 4px">${esc(u.ask)}</p>
+        <p class="muted" style="margin:0">${esc(u.about)}</p>
+        ${left.length ? `<p class="sm mt14"><span class="pill">${open.length ? "So far" : "Soon"}</span>
+          ${open.length ? `Session${left.length > 1 ? "s" : ""} ${left.join(", ")} will join this page later.`
+            : "This summary opens when the sessions open."}</p>` : ""}
+      </div>
+      ${open.map(n => { const w = week(n), s = w.summary; return `<div class="card mt14">
+        <div class="uweek">Session ${n}</div>
+        <h2><a href="session.html?n=${n}">${esc(w.t)}</a></h2>
+        <div class="bigidea"><div class="k">The big idea</div>${esc(s.big)}</div>
+        <dl class="sumlist">${s.points.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
+        <div class="note mt14"><div class="k">Remember</div>${esc(s.remember)}</div>
+      </div>`; }).join("")}
+      ${open.length ? `<div class="card tint mt14">
+        <h2>Test yourself</h2>
+        <div class="sub">Say each answer aloud. Then check it in your handout or your flashcards.</div>
+        <ol class="sm">${open.flatMap(n => (week(n).selfq || []).slice(0, 4)).map(q => `<li style="margin:6px 0">${esc(q)}</li>`).join("")}</ol>
+        <a class="btn ghost sm" href="study.html?w=${open[0]}">Open the flashcards</a>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+  initTabs(document.getElementById("page"));
+  /* units.html#u3 opens Unit 3 (the home page cards link here) */
+  const want = (location.hash || "").replace("#", "");
+  const tb = document.querySelector(`#utabs button[data-pane="${want}"]`);
+  if (tb) tb.click();
+});
+</script>
+</body></html>

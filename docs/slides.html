@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slides — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap" id="page"></div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("sessions.html");
+
+const N = Math.max(1, Math.min(12, parseInt(
+  new URLSearchParams(location.search).get("n") || "1", 10) || 1));
+
+renderOn(async () => {
+  const w = week(N);
+  const ready = await readySet();
+  const url = batchAllows(N) ? await weekSlides(N) : null;
+  const deck = batchAllows(N) ? await slideDeck(N) : null;
+
+  const pager = `
+    <nav class="pager" aria-label="Sessions">
+      <a class="arw ${N > 1 ? "" : "off"}" href="slides.html?n=${N - 1}"
+         aria-label="Previous session">‹</a>
+      <div class="nums">${COURSE.weeks.map(x => {
+        const cls = [ready.includes(x.n) ? "ready" : "", isDone(x.n) ? "done" : "",
+                     x.n === N ? "on" : ""].filter(Boolean).join(" ");
+        return `<a class="${cls}" href="${ready.includes(x.n)
+          ? "slides.html?n=" + x.n : "sessions.html"}"
+          title="Session ${x.n} — ${esc(x.t)}">${x.n}</a>`;
+      }).join("")}</div>
+      <a class="arw ${N < 12 ? "" : "off"}" href="slides.html?n=${N + 1}"
+         aria-label="Next session">›</a>
+    </nav>`;
+
+  document.getElementById("page").innerHTML = `
+    <div class="crumbs">
+      <a href="index.html">Entrepreneurship</a><span>›</span>
+      <a href="sessions.html">Sessions</a><span>›</span>
+      <a href="session.html?n=${N}">Session ${N}</a><span>›</span>Slides
+    </div>
+
+    ${pager}
+
+    <h1 style="font-size:1.9rem">Session ${N} slides</h1>
+    <p class="muted" style="margin:4px 0 18px">${esc(w.t)}</p>
+
+    ${deck
+      ? `${slideViewerHTML(N, deck)}
+         <p class="muted sm mt14">Swipe, tap the sides of the slide, drag the bar or use the arrow keys. ${deck.pages} slides.
+           <a href="${esc(deck.pdf)}" target="_blank" rel="noopener">Download the slides (PDF)</a></p>`
+      : url && isPdf(url)
+      ? `<div class="slidewrap"><div class="slides"><iframe src="${esc(url)}#view=FitH" title="Session ${N} slides"></iframe></div></div>
+         <p class="muted sm mt14"><a class="btn sm btn-go" href="${esc(url)}" target="_blank" rel="noopener">Open the slides full screen</a>
+           &nbsp;Scroll down to move through the slides.</p>`
+      : url
+      ? `<div class="slidewrap">
+           <div class="slides"><iframe src="${esc(url)}" allowfullscreen
+             allow="fullscreen" loading="lazy"
+             title="Session ${N} slides"></iframe></div>
+         </div>
+         <p class="muted sm mt14">Use the arrows inside the slides.
+           <a href="${esc(url)}" target="_blank" rel="noopener">Open full screen</a>.</p>`
+      : (!batchAllows(N) ? lockedBox("s" + N, "Session " + N) : `<div class="locked-box">The slides for Session ${N} are not
+           ready yet. They appear here when Ms. Maria adds them.</div>`)}
+
+    <div class="mt20" style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn ghost" href="session.html?n=${N}">Back to Session ${N}</a>
+      <a class="btn ghost" href="study.html?w=${N}">Flashcards for this session</a>
+    </div>`;
+  mountSlideViewers(document.getElementById("page"));
+});
+</script>
+</body></html>

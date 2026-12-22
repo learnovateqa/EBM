@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-workbook — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap narrow" id="page"></div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("sessions.html");
+
+const N = Math.max(1, Math.min(12, parseInt(
+  new URLSearchParams(location.search).get("n") || "1", 10) || 1));
+const $ = id => document.getElementById(id);
+
+/* ───────── load this session's workbook ───────── */
+function loadContent(n) {
+  return new Promise(res => {
+    const s = document.createElement("script");
+    s.src = `ewb/s${n}.js`;
+    s.onload = () => res(window.EWB && window.EWB[n]);
+    s.onerror = () => res(null);
+    document.head.appendChild(s);
+  });
+}
+
+/* answers live in state.ewb[n].a, keyed by box */
+function book() {
+  if (!state.ewb) state.ewb = {};
+  if (!state.ewb[N]) state.ewb[N] = { a: {} };
+  return state.ewb[N];
+}
+const ans = k => (book().a[k] || "");
+
+/* every answer box an item has, in order */
+function keysOf(it) {
+  if (it.type === "fill")   return (it.text.match(/___/g) || []).map((_, i) => `${it.id}.${i}`);
+  if (it.type === "write")  return it.count ? [...Array(it.count)].map((_, i) => `${it.id}.${i}`) : [it.id];
+  if (it.type === "choose") return it.items.map((_, i) => `${it.id}.${i}`);
+  if (it.type === "table") {
+    const rows = it.rowLabels ? it.rowLabels.length : it.rows, out = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < it.cols.length; c++) out.push(`${it.id}.${r}.${c}`);
+    return out;
+  }
+  return [];
+}
+const allKeys = W => W.parts.flatMap(p => p.groups.flatMap(g => g.items.flatMap(keysOf)));
+const partKeys = p => p.groups.flatMap(g => g.items.flatMap(keysOf));
+const filled = keys => keys.filter(k => String(ans(k)).trim()).length;
+
+/* ───────── drawing ───────── */
+function field(k, opts) {
+  const o = opts || {};
+  if (o.lines && o.lines > 1)
+    return `<textarea data-k="${k}" rows="${o.lines}" placeholder="${esc(o.ph || "")}">${esc(ans(k))}</textarea>`;
+  return `<input data-k="${k}" value="${esc(ans(k))}" placeholder="${esc(o.ph || "")}">`;
+}
+
+function drawItem(it) {
+  if (it.type === "note")
+    return `<div class="note">${it.k ? `<div class="k">${esc(it.k)}</div>` : ""}${esc(it.text)}</div>`;
+
+  if (it.type === "fill") {
+    let i = 0;
+    const html = esc(it.text).replace(/___/g, () =>
+      `<input class="gap" data-k="${it.id}.${i++}" value="${esc(ans(it.id + "." + (i - 1)))}">`);
+    return `<p class="fillline">${html}</p>`;
+  }
+
+  if (it.type === "write") {
+    const head = it.q ? `<label class="wq">${esc(it.q)}</label>` : "";
+    if (it.count) return head + `<div class="wlist">${[...Array(it.count)].map((_, i) =>
+      `<div class="wrow"><span class="wn">${i + 1}</span>${field(`${it.id}.${i}`)}</div>`).join("")}</div>`;
+    return head + field(it.id, { lines: it.lines });
+  }
+
+  if (it.type === "choose") {
+    const many = it.options.length > 4;
+    return `<div class="choose">${it.items.map((t, i) => {
+      const k = `${it.id}.${i}`, v = ans(k);
+      const ctl = many
+        ? `<select data-k="${k}"><option value="">Choose…</option>${it.options.map(o =>
+            `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+        : `<div class="seg" data-k="${k}">${it.options.map(o =>
+            `<button type="button" class="${o === v ? "on" : ""}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+      return `<div class="crow"><span class="ct"><span class="cn">${i + 1}</span>${esc(t)}</span>${ctl}</div>`;
+    }).join("")}</div>`;
+  }
+
+  if (it.type === "table") {
+    const rows = it.rowLabels ? it.rowLabels.length : it.rows;
+    const head = it.q ? `<label class="wq">${esc(it.q)}</label>` : "";
+    return head + `<div class="scrollx"><table class="tbl etbl"><tr>${it.rowLabels ? "<th></th>" : "<th></th>"}${
+      it.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${[...Array(rows)].map((_, r) =>
+      `<tr><td class="b rl">${it.rowLabels ? esc(it.rowLabels[r]) : r + 1}</td>${it.cols.map((_, c) =>
+        `<td>${field(`${it.id}.${r}.${c}`, { lines: it.cols.length > 1 ? 2 : 1 })}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  }
+  return "";
+}
+
+/* ───────── the page ───────── */
+(async () => {
+  const W = await loadContent(N);
+  const w = week(N);
+
+  if (!batchAllows(N)) {
+    $("page").innerHTML = `
+      <div class="crumbs"><a href="index.html">Entrepreneurship</a><span>›</span>
+        <a href="session.html?n=${N}">Session ${N}</a><span>›</span>E-workbook</div>
+      ${lockedBox("s" + N, "The Session " + N + " E-workbook")}`;
+    return;
+  }
+
+  if (!W) {
+    $("page").innerHTML = `
+      <div class="crumbs"><a href="index.html">Entrepreneurship</a><span>›</span>
+        <a href="session.html?n=${N}">Session ${N}</a><span>›</span>E-workbook</div>
+      <div class="locked-box">The E-workbook for Session ${N} is not ready yet.
+        Ms. Maria will add it before the session.</div>`;
+    return;
+  }
+
+  const keys = allKeys(W);
+
+  $("page").innerHTML = `
+    <div class="crumbs">
+      <a href="index.html">Entrepreneurship</a><span>›</span>
+      <a href="sessions.html">Sessions</a><span>›</span>
+      <a href="session.html?n=${N}">Session ${N}</a><span>›</span>E-workbook
+    </div>
+
+    <header class="shead">
+      <div class="big">${String(N).padStart(2, "0")}</div>
+      <div>
+        <span class="badge">E-workbook</span>
+        <h1>${esc(W.title)}</h1>
+        <div class="model">${esc(W.intro)}</div>
+      </div>
+    </header>
+
+    <div class="ewbbar" id="ewbbar">
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="meta"><span id="ptxt"></span><span id="saved">Saved on this device</span></div>
+    </div>
+
+    <nav class="partnav">${W.parts.map(p =>
+      `<a href="#${p.id}"><span class="pn">${p.n}</span>${esc(p.t.split(" — ")[0])}
+         <span class="pc" data-pc="${p.id}"></span></a>`).join("")}</nav>
+
+    <div class="note mt14"><div class="k">Nothing here is marked</div>
+      This is for practice. It shows you and Ms. Maria what you understand and
+      what needs one more look. The answers open after you press Send.</div>
+
+    ${W.parts.map(p => `
+      <section class="sect ewbpart" id="${p.id}">
+        <div class="sect-hd"><p class="eyebrow">Part ${p.n}</p>
+          <h2>${esc(p.t)}</h2><div class="sub">${esc(p.d)}</div></div>
+        ${p.groups.map(g => `<div class="card mt14">
+          ${g.h ? `<h3 class="gh">${esc(g.h)}</h3>` : ""}
+          ${g.items.map(it => `<div class="eitem" data-id="${esc(it.id || "")}">${drawItem(it)}</div>`).join("")}
+        </div>`).join("")}
+        ${p.build ? `<div class="card tint mt14">
+          <h3>Use this in My Business Lab</h3>
+          <p class="sm">${W.lab && W.lab.text ? esc(W.lab.text) : `Copies your business name, what it sells, who it serves,
+            your aim and your objective into the Lab`} — only into boxes that are
+            still empty there.</p>
+          <button class="btn ghost sm" id="toLab">Copy into My Business Lab</button>
+          <span class="muted sm" id="toLabMsg"></span></div>` : ""}
+      </section>`).join("")}
+
+    <div id="keyModels"></div>
+    <section class="sect">
+      <div class="card navy">
+        <h2>Finished?</h2>
+        <div class="sub" id="sendSub">Send your workbook to Ms. Maria. You can keep
+          changing it and send it again. She always sees the latest one. After you send it,
+          the answers open on this page.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="sendBtn">Send to Ms. Maria</button>
+          <button class="btn ghost-l" id="printBtn">Print or save as PDF</button>
+          <a class="btn ghost-l" href="session.html?n=${N}">Back to Session ${N}</a>
+        </div>
+        <div class="sm mt14" id="sendMsg" style="color:#E6EAF2"></div>
+      </div>
+    </section>`;
+
+  /* ───────── progress ───────── */
+  function paintProgress() {
+    const done = filled(keys), pc = Math.round(done / keys.length * 100);
+    $("pbar").style.width = pc + "%";
+    $("ptxt").textContent = `${done} of ${keys.length} answered · ${pc}%`;
+    W.parts.forEach(p => {
+      const pk = partKeys(p), f = filled(pk);
+      const el = document.querySelector(`[data-pc="${p.id}"]`);
+      if (el) el.textContent = pk.length ? (f === pk.length ? "✓" : `${f}/${pk.length}`) : "";
+    });
+    const b = book();
+    if (b.sent) $("sendSub").textContent =
+      `Last sent ${new Date(b.sent).toLocaleString()}. Any change since then is saved here — ` +
+      `send it again so Ms. Maria sees it.`;
+  }
+
+  /* ───────── saving as you type ───────── */
+  let flash;
+  function put(k, v) {
+    book().a[k] = v; save();
+    $("saved").textContent = "Saved ✓";
+    clearTimeout(flash); flash = setTimeout(() => $("saved").textContent = savedLabel(), 1400);
+    paintProgress();
+    autoSync();
+    if (KEYDATA && keyOn) { clearTimeout(remark); remark = setTimeout(markAll, 400); }
+  }
+
+  /* ───────── Ms. Maria sees it as they type ─────────
+     For a signed-in student, the whole workbook goes to her Sheet a few
+     seconds after they stop typing, marked as a draft. Pressing Send marks
+     it as sent. Nothing is needed from the student for the draft. */
+  let syncTimer = null, lastSync = 0;
+  const savedLabel = () => lastSync
+    ? `Saved · Ms. Maria can see it (${new Date(lastSync).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`
+    : (who() && CONFIG.scriptUrl ? "Saved on this device" : "Saved on this device. Sign in so Ms. Maria can see it");
+  function autoSync() {
+    const me = who();
+    if (!me || !CONFIG.scriptUrl) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      const r = await api("workbook", { code: me.code, name: me.name, n: N, title: W.title, status: "draft",
+        answered: filled(keys), total: keys.length, text: asText(), answers: book().a });
+      if (r && r.ok) { lastSync = Date.now(); $("saved").textContent = savedLabel(); }
+    }, 4000);
+  }
+  /* send what is there when they leave the page, in case the timer has not fired */
+  addEventListener("pagehide", () => {
+    const me = who();
+    if (!syncTimer || !me || !CONFIG.scriptUrl || !navigator.sendBeacon) return;
+    clearTimeout(syncTimer); syncTimer = null;
+    navigator.sendBeacon(CONFIG.scriptUrl, new Blob([JSON.stringify({ action: "workbook", code: me.code,
+      name: me.name, n: N, title: W.title, status: "draft", answered: filled(keys), total: keys.length,
+      text: asText() })], { type: "text/plain" }));
+  });
+  $("page").addEventListener("input", e => {
+    const k = e.target.dataset && e.target.dataset.k;
+    if (k) put(k, e.target.value);
+  });
+  $("page").addEventListener("change", e => {
+    const k = e.target.dataset && e.target.dataset.k;
+    if (k && e.target.tagName === "SELECT") put(k, e.target.value);
+  });
+  $("page").addEventListener("click", e => {
+    const b = e.target.closest(".seg button"); if (!b) return;
+    const seg = b.closest(".seg"), k = seg.dataset.k;
+    const v = b.classList.contains("on") ? "" : b.dataset.v;      // tap again to clear
+    seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b && !!v));
+    put(k, v);
+  });
+
+  /* ───────── copy Project Build into the Lab ───────── */
+  const toLab = $("toLab");
+  if (toLab) toLab.onclick = () => {
+    const g = k => String(ans(k)).trim();
+    let map;
+    if (W.lab && W.lab.map) {
+      /* each Lab field takes one answer box, or several joined as "Label: answer · …" */
+      map = {};
+      Object.entries(W.lab.map).forEach(([f, spec]) => {
+        map[f] = typeof spec === "string" ? g(spec)
+          : spec.filter(([, k]) => g(k)).map(([lab, k]) => `${lab}: ${g(k)}`).join(" · ");
+      });
+    } else {
+      const goods = g("B2"), services = g("B3");
+      map = {
+        name: g("B1"),
+        provides: [goods && "Goods: " + goods, services && "Services: " + services].filter(Boolean).join(" · "),
+        customer: g("B4"), aim: g("B8"), obj1: g("B9")
+      };
+    }
+    let n = 0;
+    Object.entries(map).forEach(([f, v]) => {
+      if (v && !String(state.biz[f] || "").trim()) { state.biz[f] = v; n++; }
+    });
+    save();
+    $("toLabMsg").textContent = n
+      ? ` Copied ${n} answer${n === 1 ? "" : "s"} into the Lab.`
+      : " Nothing to copy — the Lab already has those, or these boxes are empty.";
+  };
+
+  /* ───────── the answers, after they have sent it ─────────
+     The answers are not on this website. Ms. Maria's Apps Script gives them
+     only when her Sheet shows that this student has pressed Send. */
+  let KEYDATA = null, keyOn = true, remark = null;
+  async function loadKey() {
+    if (KEYDATA) return KEYDATA;
+    const me = who();
+    if (!me || !CONFIG.scriptUrl) return null;
+    const r = await api("answers", { code: me.code, n: N });
+    if (r && r.ok) KEYDATA = r.answers;
+    return KEYDATA;
+  }
+  const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  function markAll() {
+    document.querySelectorAll(".kline,.kmark").forEach(x => x.remove());
+    const K = KEYDATA; if (!K || !keyOn) { paintKeyBar(); return; }
+    let right = 0, total = 0;
+    Object.entries(K.choose).forEach(([id, answers]) => {
+      const box = document.querySelector(`.eitem[data-id="${CSS.escape(id)}"]`); if (!box) return;
+      box.querySelectorAll(".crow").forEach((row, i) => {
+        if (answers[i] === undefined) return;
+        const mine = ans(`${id}.${i}`), ok = same(mine, answers[i]);
+        total++; if (ok) right++;
+        row.insertAdjacentHTML("beforeend", ok
+          ? `<span class="kmark ok">✓ Correct</span>`
+          : `<span class="kmark no">${mine ? "✗ " : ""}Answer: <b>${esc(answers[i])}</b></span>`);
+      });
+    });
+    Object.entries(K.fill).forEach(([id, a]) => {
+      const box = document.querySelector(`.eitem[data-id="${CSS.escape(id)}"]`);
+      if (box) box.insertAdjacentHTML("beforeend", `<div class="kline"><span class="kk">Answer</span>${esc(a)}</div>`);
+    });
+    Object.entries(K.notes).forEach(([id, a]) => {
+      const box = document.querySelector(`.eitem[data-id="${CSS.escape(id)}"]`);
+      if (box) box.insertAdjacentHTML("beforeend", `<div class="kline"><span class="kk">Worked answer</span>${esc(a)}</div>`);
+    });
+    $("keyModels").innerHTML = K.models.length ? `<section class="sect"><div class="card kcard">
+      <h2>Model answers</h2>
+      <div class="sub">For the questions you answered in your own words. Yours does not have to match —
+        check that it says the same idea.</div>
+      <dl class="kdl">${K.models.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
+    </div></section>` : "";
+    KEYSCORE = [right, total];
+    paintKeyBar();
+  }
+  let KEYSCORE = [0, 0];
+  function paintKeyBar() {
+    let bar = $("keyBar");
+    if (!bar) {
+      $("page").querySelector(".crumbs").insertAdjacentHTML("afterend", `<div class="keybar" id="keyBar"></div>`);
+      bar = $("keyBar");
+    }
+    const [r, t] = KEYSCORE;
+    bar.innerHTML = keyOn
+      ? `<div><b>Answers are open.</b> You sent this workbook, so you can now check it.
+           ${t ? `Your checks: <b>${r} of ${t}</b> correct.` : ""}
+           ${KEYDATA && KEYDATA.models.length ? `<a href="#keyModels">Model answers ↓</a>` : ""}</div>
+         <button class="btn ghost sm" id="keyToggle">Hide answers</button>`
+      : `<div><b>Answers are hidden.</b></div><button class="btn ghost sm" id="keyToggle">Show answers</button>`;
+    $("keyToggle").onclick = () => { keyOn = !keyOn; markAll(); };
+  }
+  async function openKey(jump) {
+    const K = await loadKey();
+    if (!K) {
+      if (jump) $("sendMsg").textContent = "Sent ✓ The answers could not open just now. Check your internet and open this page again.";
+      return;
+    }
+    keyOn = true; markAll();
+    if (jump) $("keyBar").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* ───────── send ───────── */
+  function asText() {
+    const out = [`SESSION ${N} E-WORKBOOK — ${W.title}`, ""];
+    W.parts.forEach(p => {
+      out.push(`PART ${p.n} · ${p.t.toUpperCase()}`);
+      p.groups.forEach(g => {
+        if (g.h) out.push(`  ${g.h}`);
+        g.items.forEach(it => {
+          if (it.type === "note") return;
+          if (it.type === "fill") {
+            let i = 0;
+            out.push("    " + it.text.replace(/___/g, () => `[${ans(it.id + "." + i++) || "—"}]`));
+          } else if (it.type === "write") {
+            if (it.count) { out.push(`    ${it.q}`);
+              for (let i = 0; i < it.count; i++) out.push(`      ${i + 1}. ${ans(it.id + "." + i) || "—"}`); }
+            else out.push(`    ${it.q}: ${ans(it.id) || "—"}`);
+          } else if (it.type === "choose") {
+            it.items.forEach((t, i) => out.push(`    ${i + 1}. ${t} → ${ans(it.id + "." + i) || "—"}`));
+          } else if (it.type === "table") {
+            const rows = it.rowLabels ? it.rowLabels.length : it.rows;
+            for (let r = 0; r < rows; r++) out.push(`    ${it.rowLabels ? it.rowLabels[r] : r + 1}: ` +
+              it.cols.map((c, ci) => `${c} = ${ans(`${it.id}.${r}.${ci}`) || "—"}`).join(" | "));
+          }
+        });
+      });
+      out.push("");
+    });
+    return out.join("\n");
+  }
+
+  $("sendBtn").onclick = async () => {
+    const msg = $("sendMsg"), btn = $("sendBtn");
+    const me = who();
+    if (!me) { msg.innerHTML = `Sign in with your code first, so Ms. Maria knows it is yours.
+      <a href="signin.html" style="color:#CAD1E1">Sign in →</a>
+      Your answers stay saved here meanwhile.`; return; }
+    if (!CONFIG.scriptUrl) { downloadText(); msg.textContent =
+      "Ms. Maria's sheet is not connected, so your work was saved as a file. Send her that file. The answers cannot open yet."; return; }
+
+    const left = keys.length - filled(keys);
+    if (left && !btn.dataset.sure) {
+      btn.dataset.sure = "1"; btn.textContent = "Yes, send it now";
+      msg.textContent = `You have ${left} empty box${left === 1 ? "" : "es"}. After you send, the answers open. ` +
+        `Finish first, or tap “Yes, send it now”.`;
+      return;
+    }
+    delete btn.dataset.sure;
+    btn.disabled = true; btn.textContent = "Sending…";
+    clearTimeout(syncTimer); syncTimer = null;
+    const r = await api("workbook", { code: me.code, name: me.name, n: N, title: W.title, status: "sent",
+      answered: filled(keys), total: keys.length, text: asText(), answers: book().a });
+    btn.disabled = false; btn.textContent = "Send to Ms. Maria";
+
+    if (r && r.ok) {
+      book().sent = Date.now(); save(); paintProgress();
+      msg.textContent = `Sent ✓ ${filled(keys)} of ${keys.length} boxes filled. The answers are now open. Scroll up to check your work.`;
+      openKey(true);
+    } else if (r && /not on the list/i.test(r.error || "")) {
+      msg.textContent = "Your code is not on Ms. Maria's list. Your work is safe here. Ask her to check your code.";
+    } else if (r && /unknown action/i.test(r.error || "")) {
+      msg.textContent = "Ms. Maria's sheet needs one update before it can take workbooks. " +
+        "Your answers are safe here — tell her, and send again afterwards.";
+    } else {
+      msg.textContent = "Not sent. The site could not reach Ms. Maria's sheet. Your work is safe here. Check your internet and try again.";
+    }
+  };
+
+  function downloadText() {
+    const blob = new Blob([asText()], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Session-${N}-E-workbook.txt`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $("printBtn").onclick = () => window.print();
+
+  paintProgress();
+  $("saved").textContent = savedLabel();
+  if (book().sent) openKey(false);
+  if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+})();
+</script>
+</body></html>

@@ -1,0 +1,52 @@
+/* Entrepreneurship course site — offline support.
+
+   Network first, cache as the fallback. With a connection, every page and
+   file comes fresh from the site, so an upload shows up on the very next
+   reload. Without one, the last copy is used so the site still opens.
+   (The first version did it the other way round — cache first — which is
+   why changes could take a while to appear.) */
+const CACHE = "ent-v1";
+const SHELL = [
+  "index.html", "sessions.html", "session.html", "slides.html", "ewb.html", "quiz.html",
+  "lab.html", "study.html", "frameworks.html", "units.html", "quizzes.html", "exams.html",
+  "progress.html", "templates.html", "teacher.html", "signin.html", "help.html",
+  "install.html", "what-is-entrepreneurship.html",
+  "ewb/s1.js", "ewb/s2.js", "ewb/s3.js", "quizzes/s1.js", "quizzes/s2.js", "quizzes/s3.js",
+  "app.css", "app.js", "charts.js", "course.js", "config.js", "manifest.json",
+  "fonts/poppins-400.woff2", "fonts/poppins-500.woff2", "fonts/poppins-600.woff2", "fonts/poppins-700.woff2",
+  "icon-192.png", "icon-512.png", "favicon-32.png", "favicon-16.png", "apple-touch-icon.png",
+  "icon-maskable-192.png", "icon-maskable-512.png"
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE)
+    /* cache: "reload" skips the browser's own cache, so this is the new copy */
+    .then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: "reload" })))))
+    .then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith("ent-") && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;     // Canva, fonts, Google Sheet: hands off
+
+  e.respondWith(
+    fetch(req, { cache: "no-store" })
+      .then(res => {
+        if (res.ok && !url.pathname.includes("/weeks/")) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })
+        .then(hit => hit || (req.mode === "navigate" ? c.match("index.html") : Response.error()))))
+  );
+});

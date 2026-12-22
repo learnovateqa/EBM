@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midterm and final — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Two points in the course</p>
+    <h1>Midterm and final</h1>
+    <p>The midterm is after Session 7. The final is after Session 12.
+       Each one opens when Ms. Maria is ready.</p>
+  </section>
+
+  <div id="list" class="mt20"></div>
+
+  <div class="card mt20">
+    <h2>How the exams work</h2>
+    <ul class="tick">
+      <li>The midterm covers Sessions 1 to 7. The final covers everything.</li>
+      <li>You do not see the answers. Take a screenshot of your score and send it to Ms. Maria.</li>
+            <li>The final exam is one part. Your business plan and 5-minute pitch are the other part.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("exams.html");
+const $ = id => document.getElementById(id);
+
+renderOn(async () => {
+  const ready = await readySet();
+
+  $("list").innerHTML = EXAMS.map(x => {
+    const done = ready.filter(n => n <= x.after).length;
+    const res = getExam(x.id);
+    const pc = res && res.t ? Math.round(res.s / res.t * 100) : null;
+
+    const acc = itemAccess(x.id);
+    const tiles = x.slots.map(([key, label]) => {
+      const L = acc.open ? linkAt(`${x.id}.${key}`) : null;
+      const icon = ic(key === "slides" ? "slides" : key === "paper" ? "handout" : "quiz", 17);
+      if (!L) return `<span class="mat off">
+          <span class="mtop"><span class="ic">${icon}</span>
+            <span class="tag soon">Soon</span></span>
+          <span class="nm">${label}</span></span>`;
+      return `<a class="mat" href="${esc(L.url)}" target="_blank" rel="noopener">
+          <span class="mtop"><span class="ic">${icon}</span>
+            <span class="tag">Open</span></span>
+          <span class="nm">${esc(L.label || label)}</span></a>`;
+    }).join("");
+
+    return `<section class="sect">
+      <header class="shead">
+        <div class="big" style="color:var(--steel-deep)">${ic(x.id === "midterm" ? "exam" : "flag", 42)}</div>
+        <div>
+          <span class="badge">After Session ${x.after}</span>
+          ${acc.when ? `<span class="badge" style="margin-left:6px">${esc(MYBATCH.batch)} · ${esc(fmtWhen(acc.when))}</span>` : ""}
+          ${acc.open ? "" : `<div class="sm" style="color:var(--steel-ink);font-weight:600;margin-top:6px">${esc(lockLine(x.id))}</div>`}
+          <h1 style="font-size:1.5rem">${esc(x.t)}</h1>
+          <div class="model">${esc(x.d)}</div>
+        </div>
+      </header>
+
+      <div class="card mt14">
+        <h2>What you need</h2>
+        <div class="sub">Added by Ms. Maria when the exam is ready.</div>
+        <div class="mats" style="grid-template-columns:repeat(2,1fr)">${tiles}</div>
+      </div>
+
+      <div class="grid g2 mt14">
+        <div class="card">
+          <h2>Are you ready for it?</h2>
+          <div class="sub">Sessions it covers, and how far you have got.</div>
+          <div class="bar"><i style="width:${Math.round(
+            COURSE.weeks.filter(w => w.n <= x.after && isDone(w.n)).length
+            / x.after * 100)}%"></i></div>
+          <div class="meta">
+            <span>${COURSE.weeks.filter(w => w.n <= x.after && isDone(w.n)).length}
+              of ${x.after} sessions marked done</span>
+            <span>${done} open</span>
+          </div>
+          <p class="sm muted mt14">Revise with the
+            <a href="study.html?w=${x.id === "midterm" ? 1 : 0}">flashcards</a> and the
+            <a href="frameworks.html">frameworks</a> first.</p>
+        </div>
+
+        <div class="card">
+          <h2>My score</h2>
+          <div class="sub">${pc !== null
+            ? `You have ${pc}% recorded (${res.s} of ${res.t}).`
+            : "Nothing recorded yet."}</div>
+        </div>
+      </div>
+    </section>`;
+  }).join("");
+
+});
+</script>
+</body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Templates and downloads — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+<style>
+.tpl{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.tpl .hd{display:flex;gap:13px;align-items:flex-start}
+.tpl .ic{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;
+  background:var(--steel-pale);border:1px solid var(--steel-soft);color:var(--steel-ink)}
+.tpl h3{font-size:1.02rem;margin:0}
+.tpl .when{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;
+  color:var(--steel-ink)}
+.tpl p{color:var(--muted);font-size:13.5px;margin:12px 0 0}
+.tpl .inside{font-size:12.5px;color:var(--navy);margin:10px 0 0;padding:9px 11px;
+  background:var(--page);border-radius:9px;border:1px solid var(--line-soft)}
+.tpl .acts{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.tpl .acts .btn{flex:1 1 auto}
+.tpl .ex-link{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600;
+  color:var(--steel-ink);text-decoration:none}
+.tpl .ex-link:hover{text-decoration:underline}
+.fmt{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;
+  background:rgba(17,48,88,.1)}
+.btn.ghost .fmt{background:var(--steel-pale);color:var(--steel-ink)}
+.feature{display:grid;gap:18px;align-items:center}
+.feature .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.feature .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.feature .chips span{font-size:12px;font-weight:600;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:3px 9px;color:#E6EAF2}
+@media(min-width:760px){.feature{grid-template-columns:1.4fr 1fr}}
+.howto li{margin-bottom:6px}
+</style>
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Download, fill in, print</p>
+    <h1>Templates and downloads</h1>
+    <p>Blank documents for your Project Builds. Type in the Word file, or print the PDF and write by hand.</p>
+    <div class="row"><a class="btn" href="templates/All-Templates.zip" download>
+      <span data-ic="download"></span>Download all as ZIP</a></div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-hd"><h2>For your Project Builds</h2>
+      <div class="sub">More templates come with each new session.</div></div>
+    <div class="grid g2" id="writing"></div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-hd"><h2>Handouts and slides</h2><div class="sub">PDF files to read or print.</div></div>
+    <div class="card scrollx"><table class="tbl" id="files"></table></div>
+  </section>
+
+  <div class="card mt20">
+    <h2>How to use these</h2>
+    <ul class="tick howto mt14">
+      <li><b>On an iPad or phone:</b> tap the file button, then open it in Word or Pages. Or upload it to Google Drive and open it there.</li>
+      <li><b>Keep the original.</b> Save a copy with your own name before you start, for example
+        <i>Competitor-Analysis-My-Name.docx</i>.</li>
+      <li><b>Sending it:</b> save or export as PDF first, so it looks the same on every screen.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("templates.html");
+const T = "templates/";
+
+const WRITING = [
+  { id: "Personal-Development-Plan", icon: "handout", t: "Personal Development Plan", when: "Session 1", d: "Three skills you will build, with a SMART goal for each.", inside: "My business · Strengths · Three skills · Monthly check" },
+  { id: "My-Business-on-One-Page", icon: "handout", t: "My Business on One Page", when: "Session 2", d: "Your direction and your structure on one page.", inside: "Vision · Mission · Objectives · Organisational structure" },
+  { id: "Market-Research-and-Feasibility-Report", icon: "handout", t: "Market Research and Feasibility Report", when: "Session 3", d: "Your evidence, and your decision: go, change it, or stop.", inside: "Need · Segment · Method · SWOT · PESTLE · Feasibility" },
+  { id: "Competitor-Analysis", icon: "handout", t: "Competitor Analysis", when: "Session 3", d: "Three real competitors, side by side.", inside: "Price · Place · Better than me · Worse than me · The gap" }
+];
+
+const card = x => `<article class="tpl">
+  <div class="hd"><div class="ic">${ic(x.icon, 22)}</div>
+    <div><h3>${esc(x.t)}</h3><span class="when">${esc(x.when)}</span></div></div>
+  <p>${esc(x.d)}</p>
+  <div class="inside">${esc(x.inside)}</div>
+  <div class="acts">
+    <a class="btn sm" href="${T}${x.id}.docx" download>
+      ${ic("download", 16)}Word</a>
+    <a class="btn ghost sm" href="${T}${x.id}.pdf" target="_blank" rel="noopener">
+      ${ic("handout", 16)}Print</a>
+  </div>
+</article>`;
+
+document.getElementById("writing").innerHTML = WRITING.map(card).join("");
+document.getElementById("files").innerHTML = COURSE.weeks.filter(w => w.ready && batchAllows(w.n)).map(w =>
+  `<tr><td class="b">Session ${w.n}</td><td>${esc(w.t)}</td><td><a href="${w.ready.handout}" target="_blank" rel="noopener">Handout</a></td>
+   <td><a href="${w.ready.slides.pdf}" target="_blank" rel="noopener">Slides</a></td></tr>`).join("");
+fillIcons();
+</script>
+</body></html>

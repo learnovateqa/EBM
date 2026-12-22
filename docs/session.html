@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap" id="page"></div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("sessions.html");
+
+const N = Math.max(1, Math.min(12, parseInt(
+  new URLSearchParams(location.search).get("n") || "1", 10) || 1));
+
+renderOn(async () => {
+  const w = week(N), p = COURSE.project.find(x => x.n === N);
+  const unit = COURSE.units.find(u => u.weeks.includes(N));
+  const ready = await readySet();
+  const mat = await weekMaterials(N);
+  const deck = batchAllows(N) ? await slideDeck(N) : null;
+  const st = cardStats(N), q = getQuiz(N);
+
+  const pager = `
+    <nav class="pager" aria-label="Sessions">
+      <a class="arw ${N > 1 ? "" : "off"}" href="session.html?n=${N - 1}"
+         aria-label="Previous session">‹</a>
+      <div class="nums">${COURSE.weeks.map(x => {
+        const cls = [ready.includes(x.n) ? "ready" : "", isDone(x.n) ? "done" : "",
+                     x.n === N ? "on" : ""].filter(Boolean).join(" ");
+        return `<a class="${cls}" href="session.html?n=${x.n}"
+          title="Session ${x.n} — ${esc(x.t)}">${x.n}</a>`;
+      }).join("")}</div>
+      <a class="arw ${N < 12 ? "" : "off"}" href="session.html?n=${N + 1}"
+         aria-label="Next session">›</a>
+    </nav>`;
+
+  /* the five material tiles */
+  const tiles = SLOTS.map(sl => {
+    const f = mat.slot[sl.key];
+    if (!f) return `<span class="mat off">
+        <span class="mtop"><span class="ic">${ic(sl.icon, 17)}</span>
+          <span class="tag soon">Soon</span></span>
+        <span class="nm">${sl.label}</span></span>`;
+    const done = sl.key === "quiz" ? !!q
+               : sl.key === "workbook" || sl.key === "exit" ? ewbSent(N) : false;
+    const ext = /^https?:/i.test(f.h) ? ' target="_blank" rel="noopener"' : "";
+    return `<a class="mat" href="${esc(f.h)}"${ext} title="${esc(f.t)}">
+        <span class="mtop"><span class="ic">${ic(sl.icon, 17)}</span>
+          <span class="tag ${done ? "done" : ""}">${done ? "Done ✓" : "Open"}</span></span>
+        <span class="nm">${esc(sl.label).replace("-", "&#8209;")}</span></a>`;
+  }).join("");
+
+  if (!batchAllows(N)) {
+    document.getElementById("page").innerHTML = `
+      <div class="crumbs"><a href="index.html">Entrepreneurship</a><span>›</span>
+        <a href="sessions.html">Sessions</a><span>›</span>Session ${N}</div>
+      ${pager}
+      <header class="shead"><div class="big">${String(N).padStart(2, "0")}</div>
+        <div><h1>${esc(w.t)}</h1></div></header>
+      ${lockedBox("s" + N, "Session " + N)}`;
+    return;
+  }
+
+  document.getElementById("page").innerHTML = `
+    <div class="crumbs">
+      <a href="index.html">Entrepreneurship</a><span>›</span>
+      <a href="sessions.html">Sessions</a><span>›</span>Session ${N}
+    </div>
+
+    ${pager}
+
+    <header class="shead">
+      <div class="big">${String(N).padStart(2, "0")}</div>
+      <div>
+        <span class="badge">${unit ? esc(unit.n + " · " + unit.t) : "Entrepreneurship"}</span>
+        <h1>${esc(w.t)}</h1>
+        <div class="model">${esc(w.aim)}</div>
+        <a class="willbuild" href="#build"><b>You will build</b><span>${esc(p.t)}</span></a>
+      </div>
+    </header>
+
+    ${deck ? `<section class="sect">
+      ${slideViewerHTML(N, deck)}
+      <p class="muted sm mt8">Swipe, tap the sides of the slide, drag the bar or use the arrow keys. ${deck.pages} slides.</p>
+      <div class="mt8" style="display:flex;gap:9px;flex-wrap:wrap">
+        <a class="btn ghost sm" href="slides.html?n=${N}">${ic("slides", 16)} Open the slides page</a>
+        <a class="btn ghost sm" href="${esc(deck.pdf)}" target="_blank" rel="noopener">Slides as PDF</a></div>
+    </section>` : mat.slides && isPdf(mat.slides) ? `<section class="sect">
+      <div class="slidewrap"><div class="slides"><iframe src="${esc(mat.slides)}#view=FitH" loading="lazy"
+        title="Session ${N} slides"></iframe></div></div>
+      <p class="muted sm mt8"><a href="${esc(mat.slides)}" target="_blank" rel="noopener">Open the slides full screen</a> ·
+        <a href="slides.html?n=${N}">Slides page</a></p>
+    </section>` : mat.slides ? `<section class="sect">
+      <div class="slidewrap">
+        <div class="slides"><iframe src="${esc(mat.slides)}" allowfullscreen
+          allow="fullscreen" loading="lazy" title="Session ${N} slides"></iframe></div>
+      </div>
+      <p class="muted sm mt8">Use the arrows inside the slides.
+        <a href="slides.html?n=${N}">Bigger view</a> ·
+        <a href="${esc(mat.slides)}" target="_blank" rel="noopener">Open full screen</a></p>
+    </section>` : ""}
+
+    <section class="sect">
+      <div class="card">
+        <h2>Your materials</h2>
+        <div class="sub">Slides and handout to learn. E-workbook, quiz and exit ticket to practise.</div>
+        <div class="mats">${tiles}</div>
+        ${mat.extra.length ? `<div class="mt14"><div class="sub">Also for this session</div>
+          <ul class="tick">${mat.extra.map(f =>
+            `<li><a href="${esc(f.h)}"${/^https?:/i.test(f.h)
+              ? ' target="_blank" rel="noopener"' : ""}>${esc(f.t)}</a></li>`).join("")}</ul>
+          </div>` : ""}
+      </div>
+    </section>
+
+    <section class="sect">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Core content <span class="pill">Handout</span></h2>
+          <p class="sm">${mat.slot.handout
+            ? `Your handout and workbook cover the core content for this session.
+               <a href="${esc(mat.slot.handout.h)}" target="_blank" rel="noopener">Open the handout</a>.`
+            : `The handout for this session is not ready yet.`}</p>
+          <p class="sm muted">In class: 60 minutes of lesson, a 15-minute break, then 45 minutes of activity on your own business.</p>
+          <div class="mt14">${w.concepts.map(c =>
+            `<span class="pill">${esc(c)}</span>`).join(" ")}</div>
+        </div>
+
+        <div class="card">
+          <h2>Where you are</h2>
+          <table class="tbl">
+            <tr><td>Flashcards</td>
+                <td class="num b">${st.known} of ${st.total} known</td></tr>
+            <tr><td>Quiz</td>
+                <td class="num b">${q ? Math.round(q.s / q.t * 100) + "% (" + q.s + " of " + q.t + ")"
+                                      : "not taken"}</td></tr>
+            <tr><td>Project Build</td>
+                <td class="num b">${stepDone(N) ? "done" : "not yet"}</td></tr>
+          </table>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn sm" id="doneBtn"></button>
+            <a class="btn ghost sm" href="study.html?w=${N}">Revise</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    ${w.can.length ? `<section class="sect">
+      <div class="card">
+        <h2>By the end of this session, you can</h2>
+        <div class="outs mt14">${w.can.map((c, i) =>
+          `<div class="out"><span class="n">${i + 1}</span><span>${esc(c)}</span></div>`
+        ).join("")}</div>
+      </div>
+    </section>` : ""}
+
+    ${w.summary ? `<section class="sect">
+      <div class="card">
+        <h2>Session summary</h2>
+        <div class="sub">Everything this session taught, on one page.</div>
+        <div class="bigidea"><div class="k">The big idea</div>${esc(w.summary.big)}</div>
+        <dl class="sumlist">${w.summary.points.map(([t, d]) =>
+          `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
+        <div class="note mt14"><div class="k">Remember</div>${esc(w.summary.remember)}</div>
+        <div class="sumlinks">
+          ${N > 1 ? `<a href="session.html?n=${N - 1}"><span class="k">Builds on</span>
+            Session ${N - 1} · ${esc(week(N - 1).t)}</a>` : `<a href="what-is-entrepreneurship.html">
+            <span class="k">Builds on</span>What entrepreneurship is</a>`}
+          ${N < 12 ? `<a href="session.html?n=${N + 1}"><span class="k">Leads to</span>
+            Session ${N + 1} · ${esc(week(N + 1).t)}</a>` : `<a href="progress.html">
+            <span class="k">Leads to</span>Your business plan and pitch</a>`}
+        </div>
+      </div>
+    </section>` : ""}
+
+    <section class="sect" id="build">
+      <div class="grid g2">
+        <div class="card navy">
+          <h2>Project Build ${N}</h2>
+          <div class="sub">${esc(p.t)}</div>
+          <p class="sm">${esc(p.d)}</p>
+          <label class="check mt14"><input type="checkbox" id="stepBox">
+            <span>I have finished this part for ${esc(bizName())}</span></label>
+          <a class="btn ghost-l sm mt14" href="lab.html">Open My Business Lab</a>
+        </div>
+
+        <div class="card">
+          <h2>My notes</h2>
+          <div class="sub">Saved as you type, on this device.</div>
+          <textarea id="notes" style="min-height:160px"
+            placeholder="Anything you want to remember from this session…"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="sect">
+      <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+        ${N > 1 ? `<a class="btn ghost sm" href="session.html?n=${N - 1}">← Session ${N - 1}</a>`
+                : "<span></span>"}
+        ${N < 12 ? `<a class="btn ghost sm" href="session.html?n=${N + 1}">Session ${N + 1} →</a>`
+                 : "<span></span>"}
+      </div>
+    </section>`;
+  mountSlideViewers(document.getElementById("page"));
+
+  const btn = document.getElementById("doneBtn");
+  const paint = () => {
+    btn.textContent = isDone(N) ? "✓ Marked as done" : "Mark this session done";
+    btn.classList.toggle("ghost", isDone(N));
+  };
+  btn.onclick = () => { setDone(N, !isDone(N)); paint(); };
+  paint();
+
+  const box = document.getElementById("stepBox");
+  box.checked = stepDone(N);
+  box.onchange = () => setStep(N, box.checked);
+
+  const nt = document.getElementById("notes");
+  nt.value = state.notes[N] || "";
+  nt.addEventListener("input", () => { state.notes[N] = nt.value; save(); });
+});
+</script>
+</body></html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install the app — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+<style>
+  .appicon{width:150px;height:150px;border-radius:34px;box-shadow:0 18px 40px rgba(17,48,88,.35)}
+  @media(max-width:819px){.heroring{justify-content:flex-start}.appicon{width:76px;height:76px;border-radius:18px}}
+</style>
+</head><body>
+
+<div class="wrap narrow">
+  <section class="hero">
+    <div class="herorow">
+      <div>
+        <p class="eyebrow">On your home screen</p>
+        <h1>Install the app</h1>
+        <p>Put Entrepreneurship on your phone, iPad or computer. It opens in
+           its own window like any other app, with its own icon, and keeps
+           working without the internet.</p>
+        <div class="row" id="heroBtns"></div>
+      </div>
+      <div class="heroring"><img class="appicon" src="icon-512.png" alt=""></div>
+    </div>
+  </section>
+
+  <div id="status" class="mt20"></div>
+
+  <div class="sect-hd mt20"><p class="eyebrow">Step by step</p>
+    <h2>How to install it</h2>
+    <div class="sub">Your device is shown first.</div></div>
+  <div id="ways"></div>
+
+  <div class="card tint mt20">
+    <h2>Good to know</h2>
+    <ul class="tick">
+      <li>It is the same site — your progress, sign-in and E-workbook answers
+          are all there in the app.</li>
+      <li>Updates arrive by themselves. Open the app with internet now and then,
+          and it picks up anything new.</li>
+      <li>Slides and PDFs still need the internet, because they live on Canva
+          and in Ms. Maria's files.</li>
+      <li>Nothing to download from an app store, and nothing to pay.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script>
+buildChrome("install.html");
+const $ = id => document.getElementById(id);
+
+const WAYS = {
+  iphone: { t: "iPhone", steps: [
+    "Open this page in <b>Safari</b>.",
+    "Tap the <b>Share</b> button — the square with an arrow pointing up, at the bottom of the screen.",
+    "Scroll down and tap <b>Add to Home Screen</b>.",
+    "Tap <b>Add</b>. The Entrepreneurship icon appears on your home screen."] },
+  ipad: { t: "iPad", steps: [
+    "Open this page in <b>Safari</b>.",
+    "Tap the <b>Share</b> button — the square with an arrow pointing up, at the top right.",
+    "Tap <b>Add to Home Screen</b>.",
+    "Tap <b>Add</b>. The icon appears on your home screen."] },
+  android: { t: "Android phone or tablet", steps: [
+    "Open this page in <b>Chrome</b>.",
+    "Tap <b>Install</b> above, if you see it. If not, tap the <b>⋮</b> menu at the top right.",
+    "Tap <b>Install app</b> (or <b>Add to Home screen</b>).",
+    "Tap <b>Install</b>. The icon appears with your other apps."] },
+  desktop: { t: "Windows or Mac — Chrome or Edge", steps: [
+    "Click <b>Install</b> above, if you see it.",
+    "If not, look at the right end of the address bar for the small <b>install</b> icon (a screen with a down arrow) and click it.",
+    "Click <b>Install</b>. The app opens in its own window and is added to your apps."] },
+  "mac-safari": { t: "Mac — Safari", steps: [
+    "In the menu bar, click <b>File</b>.",
+    "Click <b>Add to Dock</b>.",
+    "Click <b>Add</b>. The app appears in your Dock and in Launchpad."] }
+};
+
+function paint() {
+  const d = device();
+  const order = [d, ...Object.keys(WAYS).filter(k => k !== d)];
+
+  if (isInstalled()) {
+    $("status").innerHTML = `<div class="note"><div class="k">Installed</div>
+      You are using the app right now. Nothing more to do.</div>`;
+    $("heroBtns").innerHTML = `<a class="btn" href="index.html">Go to Home</a>`;
+  } else if (installEvt) {
+    $("heroBtns").innerHTML = `<button class="btn" id="go">Install</button>`;
+    $("go").onclick = async () => {
+      const ok = await promptInstall();
+      $("status").innerHTML = ok
+        ? `<div class="note"><div class="k">Done</div>Installed. You can open it from your
+            home screen or apps.</div>`
+        : `<div class="note"><div class="k">Not installed</div>No problem — you can
+            install it any time from this page.</div>`;
+      paint();
+    };
+  } else {
+    $("heroBtns").innerHTML = `<a class="btn" href="#ways">Show me how</a>`;
+  }
+
+  $("ways").innerHTML = order.map((k, i) => `
+    <div class="card ${i ? "mt14" : ""}">
+      <h2>${WAYS[k].t}${i === 0 ? ' <span class="pill ok">Your device</span>' : ""}</h2>
+      <ol class="steps">${WAYS[k].steps.map(s => `<li>${s}</li>`).join("")}</ol>
+    </div>`).join("");
+}
+document.addEventListener("caninstall", paint);
+document.addEventListener("installed", paint);
+paint();
+</script>
+</body></html>

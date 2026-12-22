@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Progress — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow" id="eyebrow">Your dashboard</p>
+    <h1 id="h1">My progress</h1>
+    <p>Everything you have done so far, in one place. It is saved on this
+       device, and you can send a copy to Ms. Maria at any time.</p>
+    <div class="row">
+      <button class="btn" id="sendBtn">Send my progress to Ms. Maria</button>
+      <a class="btn ghost" href="sessions.html">Back to the sessions</a>
+      <button class="btn ghost" id="logoutBtn" style="display:none"></button>
+    </div>
+  </section>
+
+  <div class="grid g4 mt20" id="tiles"></div>
+
+  <section class="sect" id="mgSect" style="display:none">
+    <div class="card scrollx">
+      <h2>My grades from Ms. Maria</h2>
+      <div class="sub">Grades out of 100, with Ms. Maria's comments. They appear here as soon as she saves them.</div>
+      <div id="mg"></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="grid g3">
+      <div class="card"><h2>Sessions done</h2>
+        <div class="sub">Out of twelve.</div><div id="r1"></div></div>
+      <div class="card"><h2>Project Builds</h2>
+        <div class="sub">One each session.</div><div id="r2"></div></div>
+      <div class="card"><h2>Cards known</h2>
+        <div class="sub">Across all the decks.</div><div id="r3"></div></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="grid g2">
+      <figure class="chart">
+        <figcaption>Flashcards, session by session</figcaption>
+        <div class="cs">How many you have marked as known in each deck.</div>
+        <div id="cCards"></div>
+      </figure>
+      <figure class="chart">
+        <figcaption>Quiz scores</figcaption>
+        <div class="cs" id="qCap">Your best score in each session's quiz.</div>
+        <div id="cQuiz"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sect">
+    <figure class="chart">
+      <figcaption>How far through each unit you are</figcaption>
+      <div class="cs">Sessions you have marked as done, by unit.</div>
+      <div id="cUnits"></div>
+    </figure>
+  </section>
+
+  <section class="sect">
+    <div class="sect-hd"><p class="eyebrow">Session by session</p>
+      <h2>My Project Builds</h2>
+      <div class="sub" id="projFor">One part each session. By Session 12 your business plan
+        is already written.</div></div>
+    <div class="card">
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="meta"><span id="pTxt"></span><span id="pPc"></span></div>
+      <div id="steps" class="mt14"></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="card">
+      <h2>Keep a copy</h2>
+      <div class="sub">If you change device, export here and import there.</div>
+      <p class="muted sm">Your work lives in this browser. Clearing the browser's
+        data would remove it, so export a backup now and then — the Export button
+        is in the ☰ menu under Settings.</p>
+    </div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("progress.html");
+
+const $ = id => document.getElementById(id);
+const me = who();
+if (me) {
+  $("eyebrow").textContent = me.name + " · " + me.code;
+  $("h1").textContent = "My progress";
+  const lo = $("logoutBtn");
+  lo.innerHTML = ic("logout", 17) + "<span>Log out</span>";
+  lo.style.display = "";
+  lo.onclick = () => { lo.disabled = true; lo.lastChild.textContent = "Logging out…"; logOut(); };
+}
+
+/* my grades — only for a signed-in student, straight from Ms. Maria's Sheet */
+(async function myGrades() {
+  if (!me || !CONFIG.scriptUrl) return;
+  const r = await api("mygrades", { code: me.code });
+  if (!(r && r.ok && r.version >= 6 && Array.isArray(r.grades))) return;
+  const order = w => (/^Unit/.test(w) ? 0 : 100) + (parseInt(w.split(" ")[1], 10) || 0);
+  const gs = r.grades.slice().sort((a, b) => order(a.what) - order(b.what));
+  const title = w => {
+    const n = parseInt(w.split(" ")[1], 10);
+    if (/^Unit/.test(w)) return (UNIT_SUMS[n - 1] || {}).name || "";
+    const x = week(n); return x ? x.t : "";
+  };
+  const done = gs.filter(g => g.grade !== null);
+  const avg = done.length ? Math.round(done.reduce((a, g) => a + g.grade, 0) / done.length) : null;
+  $("mg").innerHTML = gs.length
+    ? `<table class="tbl mg-tbl"><tr><th>What</th><th class="num">Grade</th><th>Comment</th></tr>` +
+      gs.map(g => `<tr><td><b>${esc(g.what)}</b><div class="muted sm">${esc(title(g.what))}</div></td>
+        <td class="num">${g.grade === null ? "—" : `<b>${g.grade}%</b>`}</td>
+        <td class="mg-c">${esc(g.comment || "")}</td></tr>`).join("") + `</table>` +
+      (avg !== null ? `<p class="muted sm mt14">Average of your graded work: <b>${avg}%</b></p>` : "")
+    : `<p class="muted" style="margin:6px 0 0">No grades yet. When Ms. Maria grades a unit or a session, it appears here.</p>`;
+  $("mgSect").style.display = "";
+})();
+
+const doneN = state.done.length, steps = state.steps.length;
+const cs = cardStatsAll();
+const quizKeys = Object.keys(state.quiz).map(Number).sort((a, b) => a - b);
+const best = quizKeys.map(k => Math.round(state.quiz[k].s / state.quiz[k].t * 100))
+  .sort((a, b) => b - a)[0];
+
+/* tiles */
+$("tiles").innerHTML = [
+  ["Sessions done", doneN + " / 12", doneN === 12 ? "All of them." : "Mark one when you finish."],
+  ["Project Builds", steps + " / 12", steps === 12 ? "Business plan ready." : "Next one is waiting."],
+  ["Cards known", cs.known + " / " + cs.total,
+   cs.again ? cs.again + " marked to go over again" : "Nothing flagged."],
+  ["Quizzes taken", String(quizKeys.length), best ? "Best " + best + "%" : "None yet."]
+].map(([k, v, d]) =>
+  `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>
+   <div class="d">${d}</div></div>`).join("");
+
+/* rings */
+chRing($("r1"), doneN / 12 * 100, doneN + "/12", "sessions");
+chRing($("r2"), steps / 12 * 100, steps + "/12", "parts");
+chRing($("r3"), cs.total ? cs.known / cs.total * 100 : 0,
+       cs.known + "/" + cs.total, "cards");
+
+/* charts */
+chBars($("cCards"), {
+  labelW: 92, max: Math.max(...allDecks().map(w => w.cards.length)),
+  data: allDecks().map(w => ({ k: w.n ? "Session " + w.n : "Start here",
+                               v: cardStats(w.n).known }))
+});
+
+if (quizKeys.length) {
+  chCols($("cQuiz"), {
+    unit: "%",
+    labels: quizKeys.map(k => "S" + k),
+    series: [{ name: "Score", values: quizKeys.map(k =>
+      Math.round(state.quiz[k].s / state.quiz[k].t * 100)) }]
+  });
+} else {
+  $("cQuiz").innerHTML = `<p class="muted sm">No quizzes taken yet. They appear
+    here as you do them.</p>`;
+  $("qCap").textContent = "Each quiz you take is added to this chart.";
+}
+
+chCols($("cUnits"), {
+  labels: COURSE.units.map(u => u.n),
+  series: [
+    { name: "Marked done", values: COURSE.units.map(u =>
+        u.weeks.filter(n => isDone(n)).length) },
+    { name: "Sessions in the unit", values: COURSE.units.map(u => u.weeks.length) }
+  ]
+});
+
+/* project steps */
+function paintSteps() {
+  const n = state.steps.length, pc = Math.round(n / 12 * 100);
+  $("pbar").style.width = pc + "%";
+  $("pTxt").textContent = `${n} of 12 parts done`;
+  $("pPc").textContent = pc + "%";
+  if (state.biz.name) $("projFor").textContent =
+    `One part each session, for ${state.biz.name}. By Session 12 your business plan is already written.`;
+}
+$("steps").innerHTML = COURSE.project.map(p => `
+  <label class="check">
+    <input type="checkbox" data-step="${p.n}" ${stepDone(p.n) ? "checked" : ""}>
+    <span><span class="b">Project Build ${p.n} · ${esc(p.t)}</span><br>
+      <span class="muted sm">${esc(p.d)}</span></span>
+  </label>`).join("");
+$("steps").querySelectorAll("input").forEach(i => i.onchange = () => {
+  setStep(+i.dataset.step, i.checked); paintSteps();
+});
+paintSteps();
+
+/* send to teacher */
+$("sendBtn").onclick = async () => {
+  const btn = $("sendBtn");
+  if (!who()) {
+    btn.textContent = "Sign in first →";
+    setTimeout(() => location.href = "signin.html", 700);
+    return;
+  }
+  if (!CONFIG.scriptUrl) {
+    alert("Ms. Maria has not connected her sheet yet. Use Export in the ☰ menu " +
+          "and send her the file instead.");
+    return;
+  }
+  btn.textContent = "Sending…"; btn.disabled = true;
+  const r = await pushProgress();
+  btn.textContent = r && r.ok ? "Sent ✓" : "Not sent. Try again";
+  setTimeout(() => { btn.textContent = "Send my progress to Ms. Maria";
+                     btn.disabled = false; }, 2500);
+};
+</script>
+</body></html>

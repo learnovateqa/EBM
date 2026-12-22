@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher portal — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Ms. Maria only</p>
+    <h1>Teacher portal</h1>
+    <p>Your student list, their progress, and the setup for the Google Sheet
+       behind it all.</p>
+  </section>
+
+  <!-- gate -->
+  <div class="card mt20" id="gate">
+    <h2>Your teacher code</h2>
+    <div class="sub">It is remembered on this device until you sign out.</div>
+    <div class="field"><input id="tc" type="password" placeholder="Teacher code"
+      autocomplete="off"></div>
+    <button class="btn" id="tgo">Open the portal</button>
+    <div class="note mt14" id="gmsg" style="display:none"></div>
+  </div>
+
+  <div id="portal" class="hid">
+    <div class="bfilter mt20"><label for="bFilter">Showing</label>
+      <select id="bFilter"><option value="">All students</option></select>
+      <span class="muted sm" id="bFilterNote"></span></div>
+    <div class="tabs mt14" data-tabs>
+      <button data-pane="pStudents">Students</button>
+      <button data-pane="pBatch">Batches</button>
+      <button data-pane="pLinks">Links</button>
+      <button data-pane="pWb">Workbooks</button>
+      <button data-pane="pGr">Grades</button>
+      <button data-pane="pProg">Progress</button>
+      <button data-pane="pSetup">Setup</button>
+    </div>
+
+    <!-- students -->
+    <div class="pane" id="pStudents">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Add a student</h2>
+          <div class="sub">Give them the code and they sign in with it.</div>
+          <div class="row2">
+            <div class="field"><label>Code</label>
+              <input id="nsCode" placeholder="ENT-002" autocapitalize="characters"></div>
+            <div class="field"><label>Name</label>
+              <input id="nsName" placeholder="Full name"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Email <span class="muted sm">(optional)</span></label>
+              <input id="nsEmail" type="email" placeholder="name@example.com" autocomplete="off"></div>
+            <div class="field"><label>Phone <span class="muted sm">(optional)</span></label>
+              <input id="nsPhone" type="tel" inputmode="tel" placeholder="+974 5555 5555" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="nsBatch">Batch</label>
+            <select id="nsBatch"><option value="">No batch</option></select></div>
+          <button class="btn" id="addBtn">Add this student</button>
+          <div class="note mt14" id="addMsg" style="display:none"></div>
+        </div>
+
+        <div class="card tint">
+          <h2>How codes work</h2>
+          <ul class="tick">
+            <li>Use any code you like, but make it hard to guess, such as ENT-4K7.</li>
+            <li>There are no passwords. The code is the sign-in.</li>
+            <li>Each code keeps its own progress, so one iPad can be shared.</li>
+            <li>Do not put real names in config.js. That file is public.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card mt14 scrollx">
+        <h2>Your students</h2>
+        <div class="sub" id="stCount">Loading…</div>
+        <div class="note" id="verNote" style="display:none;margin-bottom:12px"></div>
+        <table class="tbl" id="stTbl"></table>
+      </div>
+    </div>
+
+
+    <!-- batches -->
+    <div class="pane" id="pBatch">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Add a batch</h2>
+          <div class="sub">Any name — "Evening group", "Weekend group", "One-to-one".</div>
+          <div class="field"><label for="nbName">Batch name</label>
+            <input id="nbName" placeholder="Evening group"></div>
+          <button class="btn" id="nbAdd">Add this batch</button>
+          <div class="note mt14" id="nbMsg" style="display:none"></div>
+        </div>
+        <div class="card tint">
+          <h2>How batches work</h2>
+          <ul class="tick">
+            <li>Put each student in a batch on the Students tab.</li>
+            <li>Give each session a date and time. It opens for that batch by itself.</li>
+            <li><b>Open now</b> opens it straight away; <b>Closed</b> keeps it shut whatever the date.</li>
+            <li>Students with no batch see every session that is ready.</li>
+            <li>Students see their timetable on Home and on the Sessions page.</li>
+          </ul>
+        </div>
+      </div>
+      <div id="batchList"></div>
+    </div>
+
+    <!-- links -->
+    <div class="pane" id="pLinks">
+      <div class="card">
+        <h2>Every link in the course</h2>
+        <div class="sub">The slides, handouts, E-workbooks and quizzes are already inside the site. Paste a link here
+          only when you want to use your own file instead, such as a Canva deck.</div>
+        <div class="note" id="linkState"></div>
+      </div>
+
+      <div class="sect-hd mt20"><p class="eyebrow">The twelve sessions</p>
+        <h2>Session links</h2>
+        <div class="sub">Open a session, paste your link, and save. Leave a box empty
+          to keep the material that is already there.</div></div>
+      <div id="sessLinks"></div>
+
+      <div class="sect-hd mt20"><p class="eyebrow">The two exams</p>
+        <h2>Midterm and final</h2></div>
+      <div id="examLinks"></div>
+    </div>
+
+
+    <!-- workbooks -->
+    <div class="pane" id="pWb">
+      <div class="card">
+        <h2>Students' E-workbooks</h2>
+        <div class="sub">Each student's latest copy for each session. It saves by itself a few
+          seconds after they type, so you see work in progress. <b>Sent</b> means they pressed
+          Send to Ms. Maria. Open one to read every answer.</div>
+        <div class="row2">
+          <div class="field"><label>Session</label>
+            <select id="wbSess"><option value="">All sessions</option></select></div>
+          <div class="field"><label>&nbsp;</label>
+            <button class="btn ghost sm" id="wbRefresh">Refresh</button></div>
+        </div>
+        <div class="muted sm" id="wbState"></div>
+      </div>
+      <div id="wbList" class="mt14"></div>
+    </div>
+
+    <!-- grades -->
+    <div class="pane" id="pGr">
+      <div class="card">
+        <h2>Grades</h2>
+        <div class="sub">Give a grade (out of 100) and a short comment for each unit, or for each session. Leave a box empty for anything you have not graded. Press <b>Save grades</b>:
+          they go to the <b>Grades</b> tab of your Sheet, and the student sees them on their Progress page.</div>
+        <div class="row2 grrow">
+          <div class="field"><label>Student</label><select id="grWho"></select></div>
+          <div class="field"><label>&nbsp;</label>
+            <button class="btn ghost sm" id="grRefresh">Refresh</button></div>
+        </div>
+        <div class="muted sm" id="grState"></div>
+      </div>
+      <div id="grForm" class="mt14"></div>
+    </div>
+
+    <!-- progress -->
+    <div class="pane" id="pProg">
+      <div class="grid g4" id="pTiles"></div>
+
+      <div class="card mt14 scrollx">
+        <h2>Scores</h2>
+        <div class="sub">Every quiz and exam, when a student finishes. The newest is first.
+          Practice-mode rounds are shown too, marked as practice.</div>
+        <div class="row2">
+          <div class="field"><label>Show</label>
+            <select id="scWhat"><option value="">Everything</option><option value="test">Tests and exams only</option>
+              <option value="final">Final exam only</option></select></div>
+          <div class="field"><label>&nbsp;</label>
+            <button class="btn ghost sm" id="scRefresh">Refresh</button></div>
+        </div>
+        <div class="muted sm" id="scState"></div>
+        <table class="tbl mt14" id="scTbl"></table>
+      </div>
+
+      <div class="card mt14 scrollx">
+        <h2>Everyone, at a glance</h2>
+        <div class="sub">Updated automatically a few seconds after a signed-in student does
+          anything, and at least every 15 minutes while they are on the site.</div>
+        <table class="tbl" id="prTbl"></table>
+      </div>
+
+      <div class="grid g2 mt14">
+        <figure class="chart">
+          <figcaption>Sessions marked done</figcaption>
+          <div class="cs">Out of twelve, per student.</div>
+          <div id="cDone"></div>
+        </figure>
+        <figure class="chart">
+          <figcaption>Flashcards known</figcaption>
+          <div class="cs">Out of the whole deck set.</div>
+          <div id="cKnown"></div>
+        </figure>
+      </div>
+
+      <div class="card mt14">
+        <button class="btn ghost sm" id="refresh">Refresh from the Sheet</button>
+        <span class="muted sm" id="stamp"></span>
+      </div>
+    </div>
+
+    <!-- setup -->
+    <div class="pane" id="pSetup">
+      <div class="card">
+        <h2>Is the Sheet connected?</h2>
+        <div class="sub" id="connState">Checking…</div>
+        <button class="btn ghost sm" id="testBtn">Test the connection</button>
+        <div class="note mt14" id="testMsg" style="display:none"></div>
+      </div>
+
+      <div class="card mt14">
+        <h2>Connecting it, step by step</h2>
+        <div class="sub">About ten minutes, once. You can do all of it on the iPad.</div>
+        <ol class="sm" style="padding-left:20px;line-height:1.9">
+          <li>Open <span class="b">sheets.new</span> and name the sheet
+            <span class="b">Entrepreneurship Student Progress</span>.</li>
+          <li>Menu <span class="b">Extensions → Apps Script</span>.</li>
+          <li>Delete what is in the editor. Paste in the whole of your private file,
+            <span class="b">PRIVATE-Apps-Script-with-answers.txt</span>. It is not on GitHub, because it has the answers.</li>
+          <li>Near the top, change <span class="b">CHANGE-ME</span> to a teacher code only you know. Save.</li>
+          <li>Choose <span class="b">setUpTheSheet</span>, press <span class="b">Run</span> once, and allow the
+            permissions. New tabs appear in your sheet.</li>
+          <li><span class="b">Deploy → New deployment → Web app.</span>
+            Execute as <span class="b">Me</span>. Who has access <span class="b">Anyone</span>. Deploy.</li>
+          <li>Copy the link. It ends in <span class="b">/exec</span>.</li>
+          <li>In your repository open <span class="b">docs/config.js</span>, paste the
+            link between the quotes after <span class="b">scriptUrl:</span>, and commit.</li>
+        </ol>
+        <div class="note mt14"><div class="k">Before you do this</div>
+          Students can read everything, but quizzes cannot give a score and E-workbook answers cannot open.</div>
+      </div>
+
+      <div class="card mt14">
+        <h2>Updating your Apps Script</h2>
+        <div class="sub">You do this when new sessions are added, because new quizzes need new answers. Your link stays the same.</div>
+        <ol class="sm" style="padding-left:20px;line-height:1.9">
+          <li>Open your Sheet → <span class="b">Extensions → Apps Script</span>.</li>
+          <li>Select everything in the editor and delete it. Paste in the whole of the new
+            private file. Type your <span class="b">TEACHER_CODE</span> again. Save.</li>
+          <li><span class="b">Deploy → Manage deployments</span> → the pencil (Edit) →
+            Version: <span class="b">New version</span> → <span class="b">Deploy</span>.</li>
+          <li>Come back here and press <span class="b">Refresh</span>. </li>
+        </ol>
+        <div class="note mt14"><div class="k">Do not choose "New deployment"</div>
+          That makes a different link. "Manage deployments → New version" keeps the one already in config.js.</div>
+      </div>
+
+      <div class="card mt14">
+        <button class="btn ghost" id="tout">Sign out of the portal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("teacher.html");
+const $ = id => document.getElementById(id);
+
+const TKEY = "ent.teacher";
+const getTC = () => { try { return sessionStorage.getItem(TKEY) || ""; } catch (e) { return ""; } };
+const setTC = v => { try { sessionStorage.setItem(TKEY, v); } catch (e) {} };
+
+function gmsg(t, k) {
+  const m = $("gmsg"); m.style.display = "block";
+  m.innerHTML = `<div class="k">${k || "Check this"}</div>${t}`;
+}
+
+async function enter(code) {
+  if (CONFIG.scriptUrl) {
+    const r = await api("teacher", { teacherCode: code, op: "list" });
+    if (!r || !r.ok) {
+      gmsg(r && r.error === "wrong teacher code"
+        ? "That is not the code in your Apps Script."
+        : r && /Change TEACHER_CODE/.test(r.error || "") ? "Change TEACHER_CODE in your Apps Script first. It still says CHANGE-ME."
+        : "Could not reach the Sheet. Check your internet and the link in config.js.");
+      return false;
+    }
+    setTC(code); show(r); return true;
+  }
+  /* no Sheet connected — local check only */
+  setTC(code || "setup"); show(null); return true;
+}
+
+async function show(data) {
+  $("gate").classList.add("hid");
+  $("portal").classList.remove("hid");
+  initTabs();
+  paint(data);
+  paintConn();
+  await ensureLinks(true);
+  paintLinks();
+}
+
+function paint(data) {
+  LAST = data;
+  if (data && data.batches) BATCHES = data.batches;
+  const allStudents = data ? data.students : (CONFIG.roster || []);
+  BATCH_OF = {}; allStudents.forEach(x => BATCH_OF[x.code] = x.batch || "");
+  fillBatchSelects(allStudents);
+  const students = allStudents.filter(x => inFilter(x.code));
+  const progress = (data ? data.progress : []).filter(x => inFilter(x.code));
+
+  /* roster */
+  $("stCount").textContent = students.length
+    ? `${students.length} student${students.length === 1 ? "" : "s"}` +
+      (data ? " on the Sheet." : " listed in config.js.")
+    : "Nobody yet.";
+  /* an older Apps Script does not know about email and phone */
+  const oldScript = data && !(data.version >= 5);
+  $("verNote").style.display = oldScript ? "block" : "none";
+  $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>Batches and timetables, quiz and
+    exam scores, automatic E-workbook drafts, and students' email and phone will not work
+    until you paste the new private script into your Sheet's Apps Script and choose
+    <b>Deploy → Manage deployments → Edit → New version → Deploy</b>. Steps are on the Setup tab.`;
+
+  STUDENTS = students;
+  $("stTbl").innerHTML =
+    `<tr><th>Code</th><th>Name</th><th>Batch</th><th>Contact</th><th>Last seen</th><th></th></tr>` +
+    (students.length
+      ? students.map(s => {
+          const p = progress.find(x => x.code === s.code);
+          return `<tr data-code="${esc(s.code)}"><td class="b">${esc(s.code)}</td><td>${esc(s.name)}</td>
+            <td>${s.batch ? `<span class="pill">${esc(s.batch)}</span>` : '<span class="muted sm">—</span>'}</td>
+            <td class="contact">${contactHTML(s)}</td>
+            <td class="muted sm">${p && p.updated
+              ? new Date(p.updated).toLocaleDateString() : "—"}</td>
+            <td class="acts">${data ? `<button class="btn ghost sm" data-ed="${esc(s.code)}">Edit</button>
+              <button class="btn ghost sm" data-rm="${esc(s.code)}">Remove</button>` : ""}</td></tr>`;
+        }).join("")
+      : `<tr><td colspan="6" class="muted">${allStudents.length ? "Nobody in this batch yet." : "Add your first student above."}</td></tr>`);
+
+  $("stTbl").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => editRow(b.dataset.ed));
+
+  $("stTbl").querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+    b.textContent = "Removing…";
+    const r = await api("teacher", { teacherCode: getTC(), op: "remove", code: b.dataset.rm });
+    if (r && r.ok) refresh(); else b.textContent = "Could not remove";
+  });
+
+  /* progress */
+  const n = progress.length;
+  const avg = k => n ? Math.round(progress.reduce((a, p) => a + p[k], 0) / n) : 0;
+  $("pTiles").innerHTML = [
+    ["Students", String(students.length), data ? "On the Sheet." : "From config.js."],
+    ["Average sessions done", avg("done") + " / 12", n ? "" : "No data yet."],
+    ["Average Project Builds", avg("steps") + " / 12", n ? "" : "No data yet."],
+    ["Average best quiz", avg("bestQuiz") + "%", n ? "" : "No data yet."]
+  ].map(([k, v, d]) =>
+    `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>
+     <div class="d">${d}</div></div>`).join("");
+
+  $("prTbl").innerHTML =
+    `<tr><th>Student</th><th class="num">Sessions</th><th class="num">Builds</th>
+      <th class="num">Cards</th><th class="num">Quizzes</th><th class="num">Best</th>
+      <th class="num">Mid</th><th class="num">Final</th><th class="num">Workbooks</th>
+      <th>Their business</th><th>Updated</th></tr>` +
+    (n
+      ? progress.map(p => `<tr>
+          <td class="b">${esc(p.name || p.code)}<br><span class="muted sm">${esc(p.code)}</span></td>
+          <td class="num">${p.done}/12</td><td class="num">${p.steps}/12</td>
+          <td class="num">${p.cardsKnown}/${p.cardsTotal || "—"}</td>
+          <td class="num">${p.quizzes}</td><td class="num">${p.bestQuiz}%</td>
+          <td class="num">${p.midterm === null || p.midterm === undefined ? "—" : p.midterm + "%"}</td>
+          <td class="num">${p.final === null || p.final === undefined ? "—" : p.final + "%"}</td>
+          <td class="num">${p.workbooks || 0}</td>
+          <td>${esc(p.business) || "<span class='muted'>—</span>"}</td>
+          <td class="muted sm">${p.updated ? new Date(p.updated).toLocaleString() : "—"}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="8" class="muted">Nothing sent in yet. A student's work
+          appears here a few seconds after they use the site.</td></tr>`);
+
+  if (n) {
+    chBars($("cDone"), { labelW: 110, max: 12,
+      data: progress.map(p => ({ k: p.name || p.code, v: p.done })) });
+    chBars($("cKnown"), { labelW: 110,
+      max: Math.max(1, ...progress.map(p => p.cardsTotal || 1)),
+      data: progress.map(p => ({ k: p.name || p.code, v: p.cardsKnown })) });
+  } else {
+    $("cDone").innerHTML = `<p class="muted sm">No data yet.</p>`;
+    $("cKnown").innerHTML = `<p class="muted sm">No data yet.</p>`;
+  }
+  $("stamp").textContent = " Last refreshed " + new Date().toLocaleTimeString();
+}
+
+async function refresh() {
+  if (!CONFIG.scriptUrl) { paint(null); return; }
+  const r = await api("teacher", { teacherCode: getTC(), op: "list" });
+  paint(r && r.ok ? r : null);
+}
+
+function paintConn() {
+  $("connState").textContent = CONFIG.scriptUrl
+    ? "Yes — config.js has a web app link."
+    : "Not yet. config.js has no link in scriptUrl, so everything stays on each student's device.";
+}
+
+$("tgo").onclick = async () => {
+  const c = $("tc").value.trim();
+  if (!c && CONFIG.scriptUrl) { gmsg("Type your code."); return; }
+  $("tgo").textContent = "Checking…"; $("tgo").disabled = true;
+  const ok = await enter(c);
+  if (!ok) { $("tgo").textContent = "Open the portal"; $("tgo").disabled = false; }
+};
+$("tc").addEventListener("keydown", e => { if (e.key === "Enter") $("tgo").click(); });
+
+document.addEventListener("click", e => {
+  if (e.target.id === "addBtn") addStudent();
+  if (e.target.id === "refresh") refresh();
+  if (e.target.id === "testBtn") testConn();
+  if (e.target.id === "tout") { try { sessionStorage.removeItem(TKEY); } catch (x) {}
+    location.reload(); }
+});
+
+/* ── email and phone ── */
+let STUDENTS = [];
+const okEmail = e => !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const okPhone = p => !p || /^[+\d][\d\s()-]{6,}$/.test(p);
+/* WhatsApp needs the number with its country code; an 8-digit number is taken as Qatar (+974) */
+const waNum = p => { const d = String(p).replace(/\D/g, ""); return d.length === 8 ? "974" + d : d; };
+function contactHTML(s) {
+  const e = s.email ? `<a href="mailto:${esc(s.email)}">${ic("mail", 15)}${esc(s.email)}</a>` : "";
+  const p = s.phone ? `<span class="ph"><a href="tel:${esc(String(s.phone).replace(/[^\d+]/g, ""))}">${ic("phone", 15)}${esc(s.phone)}</a>
+      <a class="wa" href="https://wa.me/${waNum(s.phone)}" target="_blank" rel="noopener">WhatsApp</a></span>` : "";
+  return e || p ? e + p : `<span class="muted sm">—</span>`;
+}
+function editRow(code) {
+  const s = STUDENTS.find(x => x.code === code); if (!s) return;
+  const tr = $("stTbl").querySelector(`tr[data-code="${CSS.escape(code)}"]`);
+  tr.innerHTML = `<td class="b">${esc(code)}</td>
+    <td colspan="5"><div class="editgrid">
+      <div class="field"><label>Name</label><input data-f="name" value="${esc(s.name)}"></div>
+      <div class="field"><label>Email</label><input data-f="email" type="email" value="${esc(s.email || "")}" placeholder="name@example.com"></div>
+      <div class="field"><label>Phone</label><input data-f="phone" type="tel" inputmode="tel" value="${esc(s.phone || "")}" placeholder="+974 5555 5555"></div>
+      <div class="field"><label>Batch</label><select data-f="batch">${batchOptions(s.batch)}</select></div>
+      <div class="editacts"><button class="btn sm" data-save>Save</button><button class="btn ghost sm" data-cancel>Cancel</button>
+        <span class="muted sm" data-emsg></span></div></div></td>`;
+  const v = f => tr.querySelector(`[data-f="${f}"]`).value.trim();
+  tr.querySelector("[data-cancel]").onclick = () => refresh();
+  tr.querySelector("[data-save]").onclick = async e => {
+    const msg = tr.querySelector("[data-emsg]");
+    const email = v("email"), phone = v("phone"), name = v("name");
+    if (!name) { msg.textContent = "The name cannot be empty."; return; }
+    if (!okEmail(email)) { msg.textContent = "Check the email address."; return; }
+    if (!okPhone(phone)) { msg.textContent = "Check the phone number."; return; }
+    e.target.disabled = true; e.target.textContent = "Saving…";
+    const r = await api("teacher", { teacherCode: getTC(), op: "update", code, name, email, phone, batch: v("batch") });
+    if (r && r.ok && r.updated) refresh();
+    else {
+      e.target.disabled = false; e.target.textContent = "Save";
+      msg.textContent = r && r.ok ? "Your Apps Script is the old version — see the note above." : "Could not save. " + ((r && r.error) || "");
+    }
+  };
+}
+
+async function addStudent() {
+  const code = $("nsCode").value.trim().toUpperCase();
+  const name = $("nsName").value.trim();
+  const email = $("nsEmail").value.trim(), phone = $("nsPhone").value.trim(), batch = $("nsBatch").value;
+  const m = $("addMsg"); m.style.display = "block";
+  if (!code || !name) { m.innerHTML = `<div class="k">Check this</div>Both a code and a name.`; return; }
+  if (!okEmail(email)) { m.innerHTML = `<div class="k">Check this</div>The email address does not look right.`; return; }
+  if (!okPhone(phone)) { m.innerHTML = `<div class="k">Check this</div>The phone number does not look right — digits, spaces and a + only.`; return; }
+  if (!CONFIG.scriptUrl) {
+    m.innerHTML = `<div class="k">No Sheet connected</div>
+      Add this line to the roster in <b>config.js</b> instead:<br>
+      <code>{ code: "${esc(code)}", name: "${esc(name)}"${email ? `, email: "${esc(email)}"` : ""}${phone ? `, phone: "${esc(phone)}"` : ""} },</code>`;
+    return;
+  }
+  const r = await api("teacher", { teacherCode: getTC(), op: "add", code, name, email, phone, batch });
+  if (r && r.ok) {
+    m.innerHTML = `<div class="k">Added</div>Give ${esc(name)} the code
+      <b>${esc(code)}</b>.` + ((email || phone) && !(r.version >= 3)
+        ? `<br>Their email and phone were <b>not</b> saved — your Apps Script needs updating (see the note in Your students).` : "");
+    $("nsCode").value = ""; $("nsName").value = ""; $("nsEmail").value = ""; $("nsPhone").value = "";
+    refresh();
+  } else {
+    m.innerHTML = `<div class="k">Not added</div>${esc(r && r.error || "Could not reach the Sheet.")}`;
+  }
+}
+
+async function testConn() {
+  const m = $("testMsg"); m.style.display = "block";
+  if (!CONFIG.scriptUrl) {
+    m.innerHTML = `<div class="k">Nothing to test</div>There is no link in config.js yet.`;
+    return;
+  }
+  m.innerHTML = `<div class="k">Testing</div>One moment…`;
+  const r = await api("teacher", { teacherCode: getTC(), op: "list" });
+  m.innerHTML = r && r.ok
+    ? `<div class="k">Working</div>The Sheet answered. ${r.students.length}
+       student${r.students.length === 1 ? "" : "s"} on the list.`
+    : `<div class="k">Not working</div>${esc(r && r.error ||
+       "No answer. Check that the deployment is set to Anyone, and that you " +
+       "copied the /exec link.")}`;
+}
+
+/* ───────── links ───────── */
+/* key · what the teacher sees · what the student's tile says */
+const SESSION_SLOTS = [
+  ["slides",   "Canva slides link",     "Slides"],
+  ["handout",  "Handout / Mini Book",   "Handout"],
+  ["workbook", "E-workbook / Workbook", "E-workbook"],
+  ["quiz",     "Practice quiz",         "Practice quiz"],
+  ["exit",     "Exit ticket",           "Exit ticket"]
+];
+
+function linkField(key, label, tileLabel, placeholder) {
+  const cur = (LINKS[key] && LINKS[key].url) || "";
+  return `<div class="field">
+    <label>${esc(label)}</label>
+    <input data-link="${key}" data-label="${esc(tileLabel || label)}"
+      value="${esc(cur)}"
+      placeholder="${esc(placeholder || "Paste the link, or leave empty")}">
+  </div>`;
+}
+
+function countFor(prefix) {
+  return Object.keys(LINKS).filter(k =>
+    k.indexOf(prefix) === 0 && LINKS[k] && LINKS[k].url).length;
+}
+
+function paintLinks() {
+  $("linkState").innerHTML = CONFIG.scriptUrl
+    ? `<div class="k">Where these are kept</div>
+       In the <b>Links</b> tab of your Google Sheet. The site reads them from
+       there, so a change here reaches every student within five minutes —
+       sooner if they reload. ${Object.keys(LINKS).filter(k => k !== "__at").length}
+       link${Object.keys(LINKS).filter(k => k !== "__at").length === 1 ? "" : "s"} saved.`
+    : `<div class="k">Not connected yet</div>
+       Connect the Sheet from the Setup tab. Then you can save links here.`;
+
+  $("sessLinks").innerHTML = COURSE.weeks.map(w => {
+    const n = countFor(`s${w.n}.`);
+    return `<div class="acc">
+      <button class="ttl">
+        <span class="num">${w.n}</span>
+        <span class="tx">
+          <span class="n">Session ${w.n} · ${n} of 5 links</span>
+          <span class="t">${esc(w.t)}</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="bd">
+        ${SESSION_SLOTS.map(([k, label, tile]) =>
+          linkField(`s${w.n}.${k}`, label, tile,
+            k === "slides" ? "https://www.canva.com/design/…/view?embed" : "")
+        ).join("")}
+        <button class="btn sm" data-savelinks="s${w.n}">Save Session ${w.n}</button>
+        <span class="muted sm" data-msg="s${w.n}"></span>
+      </div></div>`;
+  }).join("");
+
+  $("examLinks").innerHTML = EXAMS.map(x => `
+    <div class="card mt14">
+      <h2>${esc(x.t)}</h2>
+      <div class="sub">${esc(x.d)} · ${countFor(x.id + ".")} of 3 links</div>
+      ${x.slots.map(([k, label]) => linkField(`${x.id}.${k}`, label, label)).join("")}
+      <button class="btn sm" data-savelinks="${x.id}">Save ${esc(x.t)}</button>
+      <span class="muted sm" data-msg="${x.id}"></span>
+    </div>`).join("");
+
+  initAcc($("pLinks"));
+
+  $("pLinks").querySelectorAll("[data-savelinks]").forEach(b => {
+    b.onclick = () => saveLinks(b.dataset.savelinks, b);
+  });
+}
+
+async function saveLinks(prefix, btn) {
+  const msg = $("pLinks").querySelector(`[data-msg="${prefix}"]`);
+  const fields = [...$("pLinks").querySelectorAll(`[data-link^="${prefix}."]`)];
+
+  /* a Canva short link can't be shown inside a page, and can't be
+     expanded from here — ask for the full address instead */
+  const shortOne = fields.find(el => /canva\.link\//i.test(el.value));
+  if (shortOne) {
+    msg.textContent = " That is a Canva short link (canva.link/…). Open it, then copy " +
+                      "the full address from the browser bar and paste that instead.";
+    shortOne.focus(); return;
+  }
+
+  const items = fields.map(el => {
+    let url = el.value.trim();
+    /* slides links are stored already cleaned, in the one form that works */
+    if (url && /\.slides$/.test(el.dataset.link)) url = slideEmbed(url) || url;
+    el.value = url;
+    return { key: el.dataset.link, label: el.dataset.label || "", url };
+  });
+  if (!CONFIG.scriptUrl) { msg.textContent = " Connect the Sheet first."; return; }
+
+  btn.disabled = true; const was = btn.textContent; btn.textContent = "Saving…";
+  const r = await api("setlinks", { teacherCode: getTC(), items });
+  btn.disabled = false; btn.textContent = was;
+
+  if (r && r.ok) {
+    LINKS = r.links || LINKS; LINKS.__at = Date.now();
+    try { localStorage.setItem(LINKKEY, JSON.stringify(LINKS)); } catch (e) {}
+    paintLinks();
+    $("pLinks").querySelector(`[data-msg="${prefix}"]`).textContent =
+      ` Saved ✓ ${r.saved} link${r.saved === 1 ? "" : "s"}` + (r.cleared ? `, ${r.cleared} removed` : "");
+    const open = [...$("pLinks").querySelectorAll(".acc")]
+      .find(a => a.querySelector(`[data-savelinks="${prefix}"]`));
+    if (open) open.classList.add("open");
+  } else {
+    const e = (r && r.error) || "";
+    msg.textContent = " " + (/unknown action/i.test(e)
+      ? "Your Sheet is still running the old script. In Apps Script: Deploy → Manage " +
+        "deployments → pencil → Version: New version → Deploy. Then save again."
+      : e || "Could not reach the Sheet. If you changed the script, redeploy it as a new version.");
+  }
+}
+
+
+/* ───────── workbooks ───────── */
+let WB = [];
+async function loadWorkbooks() {
+  if (!CONFIG.scriptUrl) { $("wbState").textContent = "Connect the Sheet to receive workbooks."; return; }
+  $("wbState").textContent = "Loading…";
+  const r = await api("teacher", { teacherCode: getTC(), op: "workbooks" });
+  if (r && r.ok) { WB = r.workbooks || []; paintWorkbooks(); }
+  else $("wbState").textContent = (r && /unknown|op/i.test(r.error || ""))
+    ? "Your Sheet is running the old script — paste the new one and deploy a new version."
+    : "Could not reach the Sheet.";
+}
+function paintWorkbooks() {
+  const sel = $("wbSess");
+  if (sel.options.length === 1) {
+    COURSE.weeks.forEach(w => sel.insertAdjacentHTML("beforeend",
+      `<option value="${w.n}">Session ${w.n} · ${esc(w.t)}</option>`));
+  }
+  const only = +sel.value || 0;
+  const list = WB.filter(x => inFilter(x.code) && (!only || x.n === only))
+    .sort((a, b) => (b.sent || "").localeCompare(a.sent || ""));
+  $("wbState").textContent = list.length
+    ? `${list.length} workbook${list.length === 1 ? "" : "s"}.`
+    : "None yet. A workbook appears here a few seconds after a signed-in student starts typing in it.";
+  $("wbList").innerHTML = list.map(x => {
+    const pc = x.total ? Math.round(x.answered / x.total * 100) : 0;
+    return `<div class="acc">
+      <button class="ttl">
+        <span class="num">${x.n}</span>
+        <span class="tx"><span class="n">Session ${x.n} · ${pc}% answered ·
+          ${x.sent ? new Date(x.sent).toLocaleString() : ""}
+          <span class="wbst ${/^Sent/.test(x.status || "Sent") ? "sent" : "draft"}">${esc(x.status || "Sent")}</span></span>
+          <span class="t">${esc(x.name || x.code)} <span class="muted sm">${esc(x.code)}</span></span></span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="bd"><pre class="wbtext">${esc(x.text)}</pre></div></div>`;
+  }).join("");
+  initAcc($("wbList"));
+}
+document.addEventListener("change", e => { if (e.target.id === "wbSess") paintWorkbooks(); });
+document.addEventListener("click", e => { if (e.target.id === "wbRefresh") loadWorkbooks(); });
+window.addEventListener("paneshown", e => { if (e.detail === "pWb") loadWorkbooks(); });
+
+/* ───────── batches ───────── */
+let BATCHES = {}, BATCH_OF = {}, LAST = null;
+const BKEY = "ent.teacher.batch";
+const filterVal = () => $("bFilter").value;
+/* "" = everyone · "__none" = students with no batch · otherwise one batch */
+function inFilter(code) {
+  const f = filterVal(); if (!f) return true;
+  const b = BATCH_OF[String(code || "").toUpperCase()] || "";
+  return f === "__none" ? !b : b === f;
+}
+const batchNames = () => Object.keys(BATCHES).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+const batchOptions = cur => `<option value="">No batch</option>` + batchNames().map(n =>
+  `<option${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
+function fillBatchSelects(all) {
+  const keep = filterVal() || (() => { try { return sessionStorage.getItem(BKEY) || ""; } catch (e) { return ""; } })();
+  const count = n => all.filter(x => (x.batch || "") === n).length;
+  $("bFilter").innerHTML = `<option value="">All students (${all.length})</option>` +
+    batchNames().map(n => `<option value="${esc(n)}">${esc(n)} (${count(n)})</option>`).join("") +
+    `<option value="__none">No batch (${count("")})</option>`;
+  $("bFilter").value = [...$("bFilter").options].some(o => o.value === keep) ? keep : "";
+  $("bFilterNote").textContent = filterVal() ? "Students, Progress, Scores and Workbooks show this batch only." : "";
+  const ns = $("nsBatch").value;
+  $("nsBatch").innerHTML = batchOptions(ns || (filterVal() && filterVal() !== "__none" ? filterVal() : ""));
+  paintBatches(all);
+}
+document.addEventListener("change", e => {
+  if (e.target.id !== "bFilter") return;
+  try { sessionStorage.setItem(BKEY, e.target.value); } catch (x) {}
+  paint(LAST); if (SC.length) paintScores(); if (WB.length) paintWorkbooks();
+});
+
+const ITEMS = [...Array(12)].map((_, i) => ["s" + (i + 1), `Session ${i + 1}`])
+  .concat([["midterm", "Midterm exam"], ["final", "Final exam"]]);
+const pad2 = n => String(n).padStart(2, "0");
+const isoDay = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+function statusOf(it) {
+  const mode = (it && it.open) || "auto";
+  if (mode === "open") return ["Open now", "on"];
+  if (mode === "closed") return ["Closed", "off"];
+  const t = whenOf(it);
+  if (!t) return ["No date — stays shut", "off"];
+  return t <= new Date() ? ["Open (date passed)", "on"] : ["Opens " + fmtWhen(t), "wait"];
+}
+
+function paintBatches(all) {
+  const names = batchNames();
+  $("batchList").innerHTML = names.length ? names.map((n, bi) => {
+    const sch = BATCHES[n] || {};
+    const people = all.filter(x => (x.batch || "") === n);
+    return `<div class="card mt14 bcard" data-batch="${esc(n)}">
+      <div class="bhead"><h2>${esc(n)}</h2>
+        <span class="muted sm">${people.length} student${people.length === 1 ? "" : "s"}${people.length
+          ? ": " + people.slice(0, 6).map(x => esc(x.name.split(" ")[0])).join(", ") + (people.length > 6 ? "…" : "") : ""}</span></div>
+      <div class="bfill">
+        <span class="sm b">Quick fill</span>
+        <span class="sm">Session 1 on</span><input type="date" data-q="d">
+        <span class="sm">at</span><input type="time" data-q="t" value="18:00">
+        <span class="sm">then every</span><input type="number" data-q="e" value="7" min="1" max="60" style="width:64px">
+        <span class="sm">days</span><button class="btn ghost sm" data-fill>Fill Sessions 1–12</button>
+      </div>
+      <div class="scrollx"><table class="tbl btbl">
+        <tr><th></th><th>Date</th><th>Time</th><th>Opens</th><th>For students now</th></tr>
+        ${ITEMS.map(([k, label]) => { const it = sch[k] || {}; const [st, cls] = statusOf(it);
+          return `<tr data-item="${k}"><td class="b">${label}</td>
+            <td><input type="date" data-f="date" value="${esc(it.date || "")}"></td>
+            <td><input type="time" data-f="time" value="${esc(it.time || "")}"></td>
+            <td><select data-f="open">${[["auto", "On its date"], ["open", "Open now"], ["closed", "Closed"]].map(([v, t]) =>
+              `<option value="${v}"${(it.open || "auto") === v ? " selected" : ""}>${t}</option>`).join("")}</select></td>
+            <td><span class="bst ${cls}">${esc(st)}</span></td></tr>`; }).join("")}
+      </table></div>
+      <div class="bacts"><button class="btn" data-bsave>Save ${esc(n)}</button>
+        <button class="btn ghost sm" data-bdel>Delete batch</button>
+        <span class="muted sm" data-bmsg></span></div>
+    </div>`;
+  }).join("") : `<div class="card mt14"><p class="muted" style="margin:0">No batches yet. Add one above.</p></div>`;
+
+  $("batchList").querySelectorAll(".bcard").forEach(card => {
+    const n = card.dataset.batch, msg = card.querySelector("[data-bmsg]");
+    const rowsOf = () => [...card.querySelectorAll("tr[data-item]")];
+    const refreshStatus = () => rowsOf().forEach(tr => {
+      const it = { date: tr.querySelector('[data-f="date"]').value, time: tr.querySelector('[data-f="time"]').value,
+                   open: tr.querySelector('[data-f="open"]').value };
+      const [st, cls] = statusOf(it); const b = tr.querySelector(".bst"); b.textContent = st; b.className = "bst " + cls;
+    });
+    card.addEventListener("input", refreshStatus); card.addEventListener("change", refreshStatus);
+    card.querySelector("[data-fill]").onclick = () => {
+      const d0 = card.querySelector('[data-q="d"]').value, tm = card.querySelector('[data-q="t"]').value;
+      const every = Math.max(1, +card.querySelector('[data-q="e"]').value || 7);
+      if (!d0) { msg.textContent = "Choose the date of Session 1 first."; return; }
+      const [y, m, d] = d0.split("-").map(Number);
+      rowsOf().forEach(tr => {
+        const k = tr.dataset.item; if (!/^s\d+$/.test(k)) return;
+        const i = +k.slice(1) - 1, day = new Date(y, m - 1, d + i * every);
+        tr.querySelector('[data-f="date"]').value = isoDay(day);
+        if (tm) tr.querySelector('[data-f="time"]').value = tm;
+      });
+      refreshStatus();
+      msg.textContent = "Filled — check the midterm and final dates, then press Save.";
+    };
+    card.querySelector("[data-bsave]").onclick = async e => {
+      const items = rowsOf().map(tr => ({ item: tr.dataset.item, date: tr.querySelector('[data-f="date"]').value,
+        time: tr.querySelector('[data-f="time"]').value, open: tr.querySelector('[data-f="open"]').value }));
+      e.target.disabled = true; msg.textContent = "Saving…";
+      const r = await api("teacher", { teacherCode: getTC(), op: "savebatch", batch: n, items });
+      e.target.disabled = false;
+      if (r && r.ok && r.batches) { BATCHES = r.batches; msg.textContent = "Saved ✓ — students see it within five minutes."; }
+      else msg.innerHTML = r && r.ok ? "Your Apps Script is an older version — Setup tab → <b>Updating your Apps Script</b>."
+        : "Could not save. " + esc((r && r.error) || "");
+    };
+    const del = card.querySelector("[data-bdel]");
+    del.onclick = async () => {
+      if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Press again to delete";
+        msg.textContent = "Its students go back to “no batch”. Their work is not touched."; return; }
+      del.disabled = true; msg.textContent = "Deleting…";
+      const r = await api("teacher", { teacherCode: getTC(), op: "delbatch", batch: n });
+      if (r && r.ok) refresh(); else { del.disabled = false; msg.textContent = "Could not delete."; }
+    };
+  });
+}
+
+async function addBatch() {
+  const n = $("nbName").value.trim(), m = $("nbMsg"); m.style.display = "block";
+  if (!n) { m.innerHTML = `<div class="k">Check this</div>Type a name for the batch.`; return; }
+  if (BATCHES[n]) { m.innerHTML = `<div class="k">Check this</div>There is already a batch called ${esc(n)}.`; return; }
+  if (!CONFIG.scriptUrl) { m.innerHTML = `<div class="k">No Sheet connected</div>Batches need your Google Sheet.`; return; }
+  const items = ITEMS.map(([k]) => ({ item: k, date: "", time: "", open: "auto" }));
+  const r = await api("teacher", { teacherCode: getTC(), op: "savebatch", batch: n, items });
+  if (r && r.ok && r.batches) {
+    m.innerHTML = `<div class="k">Added</div>${esc(n)} is ready. Give it dates below, then put students in it on the Students tab.`;
+    $("nbName").value = ""; refresh();
+  } else m.innerHTML = r && r.ok
+    ? `<div class="k">Update your Apps Script</div>Batches need the newest script — see the Setup tab.`
+    : `<div class="k">Could not add</div>${esc((r && r.error) || "")}`;
+}
+document.addEventListener("click", e => { if (e.target.id === "nbAdd") addBatch(); });
+
+/* ───────── grades ─────────
+   Units 1–4 and Sessions 1–12, out of 100, with a comment. The best
+   test-mode quiz score for each session is shown beside it as a guide. */
+let GR = null, GR_FOR = "";
+const GR_ITEMS = [
+  ...UNIT_SUMS.map(u => ({ what: "Unit " + u.n, sub: "Sessions " + u.s[0] + "–" + u.s[u.s.length - 1], t: u.name })),
+  ...Array.from({ length: 12 }, (_, i) => ({ what: "Session " + (i + 1), sub: "", t: (week(i + 1) || {}).t || "" }))
+];
+function grFill() {
+  const sel = $("grWho"), keep = sel.value || GR_FOR;
+  sel.innerHTML = STUDENTS.length
+    ? STUDENTS.map(x => `<option value="${esc(x.code)}">${esc(x.name)} · ${esc(x.code)}</option>`).join("")
+    : `<option value="">No students yet</option>`;
+  if (keep && STUDENTS.some(x => x.code === keep)) sel.value = keep;
+}
+function grBestQuiz(code, n) {
+  const re = new RegExp("^Session " + n + " quiz");
+  const xs = SC.filter(x => x.code === code && x.mode !== "practice" && re.test(x.what));
+  return xs.length ? Math.max(...xs.map(x => x.pct)) : null;
+}
+async function grLoad() {
+  grFill();
+  if (!CONFIG.scriptUrl) { $("grState").textContent = "Connect the Sheet (Setup tab) to save grades."; return; }
+  $("grState").textContent = "Loading grades…";
+  const [r] = await Promise.all([api("teacher", { teacherCode: getTC(), op: "grades" }), SC.length ? null : loadScores()]);
+  if (r && r.ok && r.grades) { GR = r.grades; $("grState").textContent = ""; }
+  else {
+    GR = null;
+    $("grState").innerHTML = r && (r.ok || /Unknown|unknown op/i.test(String(r.error || "")) || !(r.version >= 6))
+      ? "Grades need the newest Apps Script — Setup tab → <b>Updating your Apps Script</b>."
+      : "Could not reach your Sheet. Press Refresh to try again.";
+  }
+  grPaint();
+}
+function grPaint() {
+  const code = $("grWho").value; GR_FOR = code;
+  const box = $("grForm");
+  if (!code) { box.innerHTML = ""; return; }
+  const st = STUDENTS.find(x => x.code === code) || { name: code };
+  const mine = (GR || []).filter(g => g.code === code);
+  const at = w => mine.find(g => g.what === w) || {};
+  const row = it => {
+    const g = at(it.what), n = /^Session/.test(it.what) ? +it.what.split(" ")[1] : 0;
+    const q = n ? grBestQuiz(code, n) : null;
+    return `<tr data-w="${it.what}">
+      <td><b>${esc(it.what)}</b><div class="muted sm">${esc(it.t)}${it.sub ? " · " + it.sub : ""}</div></td>
+      <td class="num">${n ? (q === null ? `<span class="muted">—</span>` : q + "%") : ""}</td>
+      <td><input class="gr-n" type="number" min="0" max="100" step="1" inputmode="numeric"
+           value="${g.grade === null || g.grade === undefined ? "" : g.grade}" aria-label="${esc(it.what)} grade"
+           data-old="${g.grade === null || g.grade === undefined ? "" : g.grade}"></td>
+      <td><input class="gr-c" type="text" maxlength="300" value="${esc(g.comment || "")}"
+           data-old="${esc(g.comment || "")}" placeholder="Comment (optional)" aria-label="${esc(it.what)} comment"></td>
+    </tr>`;
+  };
+  const graded = mine.filter(g => g.grade !== null);
+  const avg = graded.length ? Math.round(graded.reduce((a, g) => a + g.grade, 0) / graded.length) : null;
+  box.innerHTML = `<div class="card scrollx">
+      <div class="gr-top"><div><h2 style="margin:0">${esc(st.name)}</h2>
+        <div class="muted sm">${graded.length ? graded.length + " graded · average " + avg + "%" : "Nothing graded yet."}</div></div>
+        <button class="btn btn-go" id="grSave" ${GR ? "" : "disabled"}>Save grades</button></div>
+      <h3 class="gr-h">By unit</h3>
+      <table class="tbl gr-tbl"><tr><th>Unit</th><th class="num"></th><th>Grade %</th><th>Comment</th></tr>
+        ${GR_ITEMS.filter(i => /^Unit/.test(i.what)).map(row).join("")}</table>
+      <h3 class="gr-h">By session</h3>
+      <table class="tbl gr-tbl"><tr><th>Session</th><th class="num">Best quiz</th><th>Grade %</th><th>Comment</th></tr>
+        ${GR_ITEMS.filter(i => /^Session/.test(i.what)).map(row).join("")}</table>
+      <div class="muted sm mt14" id="grMsg">Best quiz is the student's best quiz score. It is only a guide. Your grade is your own.</div>
+    </div>`;
+}
+async function grSave() {
+  const code = GR_FOR; if (!code) return;
+  const st = STUDENTS.find(x => x.code === code) || {};
+  const changed = [...document.querySelectorAll("#grForm tr[data-w]")].map(tr => {
+    const n = tr.querySelector(".gr-n"), c = tr.querySelector(".gr-c");
+    return { what: tr.dataset.w, grade: n.value.trim(), comment: c.value.trim(), dirty: n.value.trim() !== n.dataset.old || c.value.trim() !== c.dataset.old };
+  }).filter(x => x.dirty);
+  const bad = changed.find(x => x.grade !== "" && !(+x.grade >= 0 && +x.grade <= 100));
+  const msg = $("grMsg");
+  if (bad) { msg.innerHTML = `<b>${esc(bad.what)}</b>: a grade must be a number from 0 to 100.`; return; }
+  if (!changed.length) { msg.textContent = "Nothing has changed since the last save."; return; }
+  const btn = $("grSave"); btn.disabled = true; btn.textContent = "Saving…";
+  const r = await api("teacher", { teacherCode: getTC(), op: "setgrades", code, name: st.name || "",
+    grades: changed.map(({ what, grade, comment }) => ({ what, grade: grade === "" ? "" : +grade, comment })) });
+  if (r && r.ok && r.version >= 6 && r.grades) {
+    GR = (GR || []).filter(g => g.code !== code).concat(r.grades || []);
+    grPaint();
+    $("grMsg").innerHTML = `<b>Saved.</b> ${changed.length} change${changed.length === 1 ? "" : "s"} — ${esc(st.name || code)} can see them on their Progress page.`;
+  } else {
+    btn.disabled = false; btn.textContent = "Save grades";
+    msg.innerHTML = r && (r.ok || /Unknown|unknown op/i.test(String(r.error || "")))
+      ? "Grades need the newest Apps Script — Setup tab → <b>Updating your Apps Script</b>."
+      : "Not saved — " + esc((r && r.error) || "could not reach your Sheet") + ". Try again.";
+  }
+}
+document.addEventListener("change", e => { if (e.target.id === "grWho") grPaint(); });
+document.addEventListener("click", e => {
+  if (e.target.id === "grSave") grSave();
+  if (e.target.id === "grRefresh") { SC = []; grLoad(); }
+});
+window.addEventListener("paneshown", e => { if (e.detail === "pGr") grLoad(); });
+
+/* ───────── scores ───────── */
+let SC = [];
+async function loadScores() {
+  if (!CONFIG.scriptUrl) { $("scState").textContent = "Connect the Sheet to receive scores."; return; }
+  $("scState").textContent = "Loading…";
+  const r = await api("teacher", { teacherCode: getTC(), op: "scores" });
+  if (r && r.ok && r.scores) { SC = r.scores; paintScores(); }
+  else $("scState").innerHTML = (r && (r.ok || /unknown|op/i.test(r.error || "")))
+    ? "Your Sheet is running an older script, so scores cannot arrive yet. Setup tab → <b>Updating your Apps Script</b>."
+    : "Could not reach the Sheet.";
+}
+function paintScores() {
+  const f = $("scWhat").value;
+  const list = SC.filter(x => inFilter(x.code) && (!f || (f === "test" ? x.mode !== "practice" : /final/i.test(x.what))))
+    .sort((a, b) => (b.when || "").localeCompare(a.when || ""));
+  $("scState").textContent = list.length ? `${list.length} result${list.length === 1 ? "" : "s"}.`
+    : "None yet. A score appears here the moment a student finishes a quiz or the final.";
+  $("scTbl").innerHTML = list.length ? `<tr><th>When</th><th>Student</th><th>What</th>
+      <th class="num">Score</th><th class="num">%</th></tr>` + list.map(x => `<tr>
+      <td class="muted sm">${x.when ? new Date(x.when).toLocaleString() : "—"}</td>
+      <td class="b">${esc(x.name || "—")}<br><span class="muted sm">${esc(x.code || x.email || "not signed in")}</span></td>
+      <td>${esc(x.what)}${x.mode === "practice" ? ' <span class="wbst draft">practice</span>' : ""}</td>
+      <td class="num">${x.score} / ${x.total}</td>
+      <td class="num"><b style="color:${x.pct >= 75 ? "#4E6F96" : "var(--steel-ink)"}">${x.pct}%</b></td></tr>`).join("") : "";
+}
+document.addEventListener("change", e => { if (e.target.id === "scWhat") paintScores(); });
+document.addEventListener("click", e => { if (e.target.id === "scRefresh") loadScores(); });
+window.addEventListener("paneshown", e => { if (e.detail === "pProg") loadScores(); });
+
+if (!CONFIG.scriptUrl) {
+  $("tc").style.display = "none";
+  $("gate").querySelector("h2").textContent = "Your Google Sheet is not connected yet";
+  $("gate").querySelector(".sub").textContent = "You can look around now. There is no student information here. Follow the steps in the Setup tab to connect.";
+}
+/* already signed in this tab? */
+if (getTC()) enter(getTC());
+</script>
+</body></html>

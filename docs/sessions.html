@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessions — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Twelve sessions</p>
+    <h1>All the sessions</h1>
+    <p>A session opens when Ms. Maria adds it. Until then you can
+       still see what it covers.</p>
+  </section>
+
+  <div class="card mt20">
+    <div class="ringwrap">
+      <div id="ring" style="width:132px"></div>
+      <div>
+        <div class="b" id="sum">0 of 12 marked as done</div>
+        <div class="muted sm" id="open">0 sessions open</div>
+      </div>
+    </div>
+  </div>
+
+  <a class="ex mt14" href="what-is-entrepreneurship.html">
+    <div class="ic" data-ic="compass"></div>
+    <div><h3>Before Session 1: what entrepreneurship is</h3>
+      <p>Read it in five minutes before the first session. Come back to it any time.</p></div></a>
+
+  <div id="list"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("sessions.html");
+
+/* " · Mon 3 Nov, 6:00 pm" when the student's batch has a date for it */
+const schedLine = n => { const it = MYBATCH.schedule && MYBATCH.schedule["s" + n];
+  const t = whenOf(it); return t ? " · " + esc(fmtWhen(t)) : ""; };
+
+renderOn(async () => {
+  const ready = await readySet();
+  const doneN = COURSE.weeks.filter(w => isDone(w.n)).length;
+
+  chRing(document.getElementById("ring"), doneN / 12 * 100, doneN + "/12", "done");
+  document.getElementById("sum").textContent = `${doneN} of 12 marked as done`;
+  document.getElementById("open").textContent =
+    `${ready.length} session${ready.length === 1 ? "" : "s"} open so far`;
+
+  document.getElementById("list").innerHTML = COURSE.units.map(u => `
+    <section class="sect">
+      <div class="sect-hd"><p class="eyebrow">${u.n}</p><h2>${esc(u.t)}</h2>
+        <div class="sub">${esc(u.d)}</div></div>
+      ${u.weeks.map(n => {
+        const w = week(n), r = ready.includes(n), d = isDone(n);
+        const st = cardStats(n), q = getQuiz(n);
+        return `<div class="acc ${d ? "done" : ""} ${r ? "" : "locked"}">
+          <button class="ttl">
+            <span class="num">${d ? "✓" : n}</span>
+            <span class="tx"><span class="n">Session ${n}${schedLine(n)}${r ? "" : " · not open yet"}</span>
+              <span class="t">${esc(w.t)}</span></span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="bd">
+            <p class="sm muted mt8"><span class="b">What you should be able to do:</span>
+               ${esc(w.aim)}</p>
+            <p class="sm">${w.concepts.map(c => `<span class="pill">${esc(c)}</span>`).join(" ")}</p>
+            <div class="row2 mt14">
+              <div class="sm muted">Flashcards: ${st.known} of ${st.total} known</div>
+              <div class="sm muted">${q ? "Quiz best: " + Math.round(q.s / q.t * 100) + "%" : "Quiz: not taken"}</div>
+            </div>
+            <div class="row mt14" style="display:flex;gap:9px;flex-wrap:wrap">
+              ${r ? `<a class="btn sm btn-go" href="session.html?n=${n}">Open Session ${n}${ic("arrow", 16)}</a>
+                     <a class="btn ghost sm" href="slides.html?n=${n}">Slides</a>`
+                  : `<span class="pill">${batchAllows(n) ? "Opens later" : esc(lockLine("s" + n))}</span>`}
+              <a class="btn ghost sm" href="study.html?w=${n}">Flashcards</a>
+            </div>
+          </div></div>`;
+      }).join("")}
+    </section>`).join("");
+
+  initAcc();
+  const want = location.hash.match(/w(\d+)/);
+  if (want) {
+    const accs = document.querySelectorAll(".acc");
+    const i = COURSE.weeks.findIndex(w => w.n === +want[1]);
+    if (accs[i]) { accs[i].classList.add("open"); accs[i].scrollIntoView({ block: "center" }); }
+  }
+});
+</script>
+</body></html>

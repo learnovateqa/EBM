@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Business Lab — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Hands-on</p>
+    <h1 id="labTitle">My Business Lab</h1>
+    <p>Every tool in this course, used on <span id="bn">your own business</span>.
+       Fill in “My business” first. Everything saves as you type.</p>
+  </section>
+
+  <div class="tabs mt20" data-tabs>
+    <button data-pane="tProfile">1 · My business</button>
+    <button data-pane="tOrg">2 · Structure</button>
+    <button data-pane="tPestel">3 · PESTLE</button>
+    <button data-pane="tComp">4 · Competitors</button>
+    <button data-pane="tSwot">5 · SWOT</button>
+    <button data-pane="tMoney">6 · Break-even</button>
+    <button data-pane="tCash">7 · Cash flow</button>
+    <button data-pane="tDecide">8 · Decision</button>
+  </div>
+
+  <!-- ───────── 1 profile ───────── -->
+  <div class="pane" id="tProfile">
+    <div class="grid g2">
+      <div class="card">
+        <h2>The basics</h2>
+        <div class="sub">Sessions 1 and 2.</div>
+        <div class="field"><label for="f_name">What is your business called?</label>
+          <input id="f_name" data-bind="biz.name" placeholder="e.g. Noor Tailoring"></div>
+        <div class="field"><label for="f_prov">What does it provide?</label>
+          <input id="f_prov" data-bind="biz.provides" placeholder="e.g. Made-to-measure abayas and repairs">
+          <div class="hint">A product people can hold, or a service somebody does.</div></div>
+        <div class="field"><label for="f_who">Who pays for it?</label>
+          <input id="f_who" data-bind="biz.customer" placeholder="e.g. Working women aged 25–45 in Doha"></div>
+        <div class="field"><label for="f_own">Ownership form</label>
+          <select id="f_own" data-bind="biz.ownership">
+            <option value="">Choose one…</option>
+            <option>Sole proprietorship</option>
+            <option>Partnership</option>
+            <option>Limited liability company</option>
+          </select></div>
+        <div class="field"><label for="f_why">Why that form?</label>
+          <textarea id="f_why" data-bind="biz.whyOwn"
+            placeholder="Who decides? Who pays if it fails? How much money do you need?"></textarea></div>
+      </div>
+
+      <div class="card">
+        <h2>Vision, mission and objectives</h2>
+        <div class="sub">Session 2. All of them must agree.</div>
+        <div class="field"><label for="f_vis">Vision: where is the venture going?</label>
+          <textarea id="f_vis" data-bind="biz.vision" style="min-height:62px"></textarea></div>
+        <div class="field"><label for="f_mis">Mission: why does it exist?</label>
+          <textarea id="f_mis" data-bind="biz.mission" placeholder="What you do, for whom, and why." style="min-height:62px"></textarea></div>
+        <div class="field"><label for="f_o1">Objective 1</label>
+          <input id="f_o1" data-bind="biz.obj1" placeholder="A number and a date."></div>
+        <div class="field"><label for="f_o2">Objective 2</label>
+          <input id="f_o2" data-bind="biz.obj2"></div>
+        <div class="field"><label for="f_o3">Objective 3</label>
+          <input id="f_o3" data-bind="biz.obj3"></div>
+        <div class="note" id="smartCheck"></div>
+      </div>
+    </div>
+
+    <div class="card mt14">
+      <h2>Who does each job?</h2>
+      <div class="sub">Session 2, departments. Write a name, even if it is your own name four times.</div>
+      <div class="grid g4">
+        <div class="field"><label>Marketing</label>
+          <input data-bind="biz.fnMarketing" placeholder="Who does it?"></div>
+        <div class="field"><label>Operations</label>
+          <input data-bind="biz.fnOps" placeholder="Who does it?"></div>
+        <div class="field"><label>Finance</label>
+          <input data-bind="biz.fnFin" placeholder="Who does it?"></div>
+        <div class="field"><label>Human resources</label>
+          <input data-bind="biz.fnHr" placeholder="Who does it?"></div>
+      </div>
+    </div>
+
+    <div class="card mt14">
+      <h2>Market and marketing mix</h2>
+      <div class="sub">Your target market is in Session 3. The four Ps are in Session 8.</div>
+      <div class="row2">
+        <div class="field"><label>Your target market</label>
+          <input data-bind="biz.target" placeholder="The one group you are selling to"></div>
+        <div class="field"><label>For whom, what, and why us</label>
+          <input data-bind="biz.usp" placeholder="Why should they choose you?"></div>
+      </div>
+      <div class="grid g4">
+        <div class="field"><label>Product</label><textarea data-bind="biz.pProduct"></textarea></div>
+        <div class="field"><label>Price</label><textarea data-bind="biz.pPrice"></textarea></div>
+        <div class="field"><label>Place</label><textarea data-bind="biz.pPlace"></textarea></div>
+        <div class="field"><label>Promotion</label><textarea data-bind="biz.pPromo"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── 2 structure ───────── -->
+  <div class="pane" id="tOrg">
+    <div class="card">
+      <h2>Org chart builder</h2>
+      <div class="sub">Session 2. Add a role and choose its level. The chart
+        draws itself.</div>
+      <div class="row2">
+        <div class="field"><label for="o_role">Role</label>
+          <input id="o_role" placeholder="e.g. Shift supervisor"></div>
+        <div class="field"><label for="o_person">Person (optional)</label>
+          <input id="o_person" placeholder="e.g. Fatima"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="o_lvl">Level</label>
+          <select id="o_lvl">
+            <option value="0">Top: the owner</option>
+            <option value="1">Middle: managers</option>
+            <option value="2">First line: supervisors</option>
+            <option value="3">Staff: doing the work</option>
+          </select></div>
+        <div class="field"><label>&nbsp;</label>
+          <button class="btn wide" id="o_add">Add this role</button></div>
+      </div>
+    </div>
+
+    <div class="card mt14">
+      <h2 id="orgTitle">Your structure</h2>
+      <div class="sub">Tap a box to remove it.</div>
+      <div id="orgChart"></div>
+      <div class="note mt14" id="orgRead"></div>
+    </div>
+
+    <div class="card mt14">
+      <h2>Who decides what</h2>
+      <div class="sub">Session 2. Strategic decisions, and daily operational decisions.</div>
+      <div class="field"><label>Big decisions the owner makes</label>
+        <textarea data-bind="biz.decTop" placeholder="e.g. Prices, opening hours, hiring"></textarea></div>
+      <div class="field"><label>Daily decisions the team can make</label>
+        <textarea data-bind="biz.decDown" placeholder="e.g. Daily orders, who covers a shift"></textarea></div>
+    </div>
+  </div>
+
+  <!-- ───────── 3 pestel ───────── -->
+  <div class="pane" id="tPestel">
+    <div class="card">
+      <h2>PESTLE for my business</h2>
+      <div class="sub">Session 3. A factor with no response changes
+        nothing, so fill in both boxes.</div>
+      <div id="pestelRows"></div>
+      <div class="note mt14" id="pestelCount"></div>
+    </div>
+  </div>
+
+  <!-- ───────── 4 stakeholders ───────── -->
+  <div class="pane" id="tComp">
+    <div class="card">
+      <h2>My three real competitors</h2>
+      <div class="sub">Session 3. Use real names, and only facts you have checked. Say honestly what each
+        one does better or worse than you.</div>
+      <div id="compRows"></div>
+      <div class="field mt14"><label>What can we do that none of them does?</label>
+        <textarea data-bind="comp.gap"></textarea></div>
+    </div>
+  </div>
+
+  <!-- ───────── 5 swot ───────── -->
+  <div class="pane" id="tSwot">
+    <div class="card">
+      <h2>SWOT</h2>
+      <div class="sub">Session 3. Strengths and weaknesses are inside, and you can change
+        them. Opportunities and threats are outside, and you can only respond.</div>
+      <div class="quad">
+        <div class="qbox"><div class="k">Strengths · inside, helps us</div>
+          <textarea data-bind="swot.s"></textarea></div>
+        <div class="qbox"><div class="k">Weaknesses · inside, hurts us</div>
+          <textarea data-bind="swot.w"></textarea></div>
+        <div class="qbox"><div class="k">Opportunities · outside, helps us</div>
+          <textarea data-bind="swot.o"></textarea></div>
+        <div class="qbox"><div class="k">Threats · outside, hurts us</div>
+          <textarea data-bind="swot.t"></textarea></div>
+      </div>
+      <div class="note mt14"><div class="k">Check yourself</div>
+        If you cannot change it, it is not a strength. It is an opportunity.</div>
+    </div>
+  </div>
+
+  <!-- ───────── 6 break-even ───────── -->
+  <div class="pane" id="tMoney">
+    <div class="grid g2">
+      <div class="card">
+        <h2>Your numbers</h2>
+        <div class="sub">Session 6. Use real numbers if you have them, or your
+          best estimate.</div>
+        <div class="field"><label>Price for one unit (QAR)</label>
+          <input id="m_price" data-bind="money.price" inputmode="decimal" placeholder="25"></div>
+        <div class="field"><label>Variable cost for one unit (QAR)</label>
+          <input id="m_vc" data-bind="money.vc" inputmode="decimal" placeholder="10">
+          <div class="hint">What one extra sale costs you, such as materials and packaging.</div></div>
+        <div class="field"><label>Fixed costs for one month (QAR)</label>
+          <input id="m_fc" data-bind="money.fc" inputmode="decimal" placeholder="21000">
+          <div class="hint">Rent, salaries, insurance. They stay the same when sales change.</div></div>
+        <div class="field"><label>How many you expect to sell in a month</label>
+          <input id="m_q" data-bind="money.qty" inputmode="decimal" placeholder="2000"></div>
+      </div>
+
+      <div class="card">
+        <h2>What that means</h2>
+        <div class="sub">Worked out as you type.</div>
+        <div id="mOut"></div>
+      </div>
+    </div>
+
+    <figure class="chart mt14">
+      <figcaption>Your break-even chart</figcaption>
+      <div class="cs" id="beCaption"></div>
+      <div id="beChart"></div>
+    </figure>
+
+    <figure class="chart mt14">
+      <figcaption>Where your money goes in a month</figcaption>
+      <div class="cs">Fixed costs, variable costs and what is left.</div>
+      <div id="shareChart"></div>
+    </figure>
+  </div>
+
+  <!-- ───────── 7 cash ───────── -->
+  <div class="pane" id="tCash">
+    <div class="card">
+      <h2>Three-month cash forecast</h2>
+      <div class="sub">Session 6. Cash is counted when the money moves, not
+        when you make the sale.</div>
+      <div class="field"><label>Opening balance (QAR)</label>
+        <input id="c_open" data-bind="money.open" inputmode="decimal" placeholder="8000"></div>
+      <div class="scrollx">
+        <table class="tbl" id="cashTbl"></table>
+      </div>
+    </div>
+
+    <figure class="chart mt14">
+      <figcaption>Your cash, month by month</figcaption>
+      <div class="cs">Net cash each month and the balance it leaves behind.</div>
+      <div id="cashChart"></div>
+    </figure>
+
+    <div class="card mt14">
+      <h2>The tightest month</h2>
+      <div class="note" id="tight"></div>
+      <div class="field mt14"><label>What will you do about it?</label>
+        <textarea data-bind="biz.cashFix"
+          placeholder="Get paid sooner · pay later · delay the big purchase."></textarea></div>
+    </div>
+  </div>
+
+  <!-- ───────── 8 decision ───────── -->
+  <div class="pane" id="tDecide">
+    <div class="card">
+      <h2>Decision matrix</h2>
+      <div class="sub">Sessions 1 and 2. Three options, scored on four
+        things that matter. Score each from 1 to 5.</div>
+      <div class="row2">
+        <div class="field"><label>The decision you are making</label>
+          <input data-bind="decision.question" placeholder="e.g. Should we open an hour earlier?"></div>
+      </div>
+      <div class="scrollx"><table class="tbl" id="decTbl"></table></div>
+      <div class="note mt14" id="decOut"></div>
+      <div class="field mt14"><label>Your recommendation, and why</label>
+        <textarea data-bind="decision.rec"
+          placeholder="What to do, the evidence behind it, who does it, what it costs."></textarea></div>
+    </div>
+
+    <figure class="chart mt14">
+      <figcaption>How the three options score</figcaption>
+      <div class="cs">Weighted total out of 100.</div>
+      <div id="decChart"></div>
+    </figure>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("lab.html");
+initTabs();
+
+const $ = id => document.getElementById(id);
+
+/* ───────── profile ───────── */
+bindFields();
+
+function paintName() {
+  const n = state.biz.name;
+  $("bn").textContent = n ? n : "your own business";
+  $("labTitle").textContent = n ? n + ": my lab" : "My Business Lab";
+  $("orgTitle").textContent = n ? "The structure of " + n : "Your structure";
+}
+function paintSmart() {
+  const objs = [state.biz.obj1, state.biz.obj2, state.biz.obj3].filter(Boolean);
+  const withNum = objs.filter(o => /\d/.test(o)).length;
+  const withDate = objs.filter(o =>
+    /\d{4}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|month|week|day/i.test(o)).length;
+  $("smartCheck").innerHTML = `<div class="k">SMART check</div>` +
+    (!objs.length
+      ? "Write at least one objective. It needs a number and a date."
+      : `${objs.length} objective${objs.length === 1 ? "" : "s"} written · ` +
+        `${withNum} with a number · ${withDate} with a date.` +
+        (withNum < objs.length || withDate < objs.length
+          ? " An objective without both is only a wish."
+          : " Those can all be checked. Good."));
+}
+document.addEventListener("entchange", () => { paintName(); paintSmart(); });
+paintName(); paintSmart();
+
+/* ───────── org chart ───────── */
+const LVL = ["Top management", "Middle management", "First-line management", "Staff"];
+
+function drawOrg() {
+  const host = $("orgChart");
+  if (!state.org.length) {
+    host.innerHTML = `<p class="muted sm">No roles yet. Add the owner first.</p>`;
+    $("orgRead").innerHTML = "";
+    return;
+  }
+  let html = `<div class="org">`;
+  LVL.forEach((name, l) => {
+    const rows = state.org.filter(r => r.l === l);
+    if (!rows.length) return;
+    html += `<div class="lvl">${name}</div><div class="orgrow">` +
+      rows.map(r => `<div class="orgnode" data-id="${r.id}">
+        <div class="r">${esc(r.role)}</div>
+        ${r.person ? `<div class="p">${esc(r.person)}</div>` : ""}</div>`).join("") +
+      `</div><div class="orgstem"></div>`;
+  });
+  html += `</div>`;
+  host.innerHTML = html;
+  host.querySelectorAll(".orgnode").forEach(n => n.onclick = () => {
+    state.org = state.org.filter(r => String(r.id) !== n.dataset.id);
+    save(); drawOrg();
+  });
+
+  const mgrs = state.org.filter(r => r.l < 3).length;
+  const staff = state.org.filter(r => r.l === 3).length;
+  const layers = LVL.filter((_, l) => state.org.some(r => r.l === l)).length;
+  $("orgRead").innerHTML = `<div class="k">What your chart says</div>
+    ${layers} layer${layers === 1 ? "" : "s"} · ${mgrs} manager${mgrs === 1 ? "" : "s"} ·
+    ${staff} staff.
+    ${mgrs ? `On average, ${(staff / mgrs).toFixed(1)} staff for each manager.` : ""}`;
+}
+$("o_add").onclick = () => {
+  const role = $("o_role").value.trim();
+  if (!role) { $("o_role").focus(); return; }
+  state.org.push({ id: Date.now(), role, person: $("o_person").value.trim(),
+                   l: +$("o_lvl").value });
+  save();
+  $("o_role").value = ""; $("o_person").value = "";
+  drawOrg();
+};
+drawOrg();
+
+/* ───────── PESTLE ───────── */
+const PESTLE = [
+  ["p", "Political",     "Government decisions, rules, stability"],
+  ["e", "Economic",      "Prices, wages, how much people can spend"],
+  ["s", "Social",        "How people live and what they value"],
+  ["t", "Technological", "Tools and the way things get done"],
+  ["l", "Legal",         "Laws and licences the business must follow"],
+  ["v", "Environmental", "Waste, water, heat and nature"]
+];
+$("pestelRows").innerHTML = PESTLE.map(([k, name, hint]) => `
+  <div class="qbox mt14"><div class="k">${name}</div>
+    <div class="muted sm" style="margin-bottom:8px">${hint}</div>
+    <div class="row2">
+      <div class="field"><label>The factor</label>
+        <textarea data-bind="pestel.${k}" style="min-height:62px"></textarea></div>
+      <div class="field"><label>What we will do about it</label>
+        <textarea data-bind="pestel.${k}r" style="min-height:62px"></textarea></div>
+    </div>
+  </div>`).join("");
+bindFields($("pestelRows"));
+
+function paintPestel() {
+  const full = PESTLE.filter(([k]) =>
+    (state.pestel[k] || "").trim() && (state.pestel[k + "r"] || "").trim()).length;
+  const half = PESTLE.filter(([k]) =>
+    (state.pestel[k] || "").trim() && !(state.pestel[k + "r"] || "").trim()).length;
+  $("pestelCount").innerHTML = `<div class="k">Where you are</div>
+    ${full} of 6 complete.` +
+    (half ? ` ${half} ${half === 1 ? "has" : "have"} a factor but no response —
+      that is the half that does not count yet.` : "");
+}
+document.addEventListener("entchange", paintPestel);
+paintPestel();
+
+/* ───────── competitors ───────── */
+$("compRows").innerHTML = [1, 2, 3].map(i => `
+  <div class="qbox mt14"><div class="k">Competitor ${i}</div>
+    <div class="field"><label>Real name</label><input data-bind="comp.name${i}"></div>
+    <div class="row2">
+      <div class="field"><label>What they do better than us</label><textarea data-bind="comp.better${i}" style="min-height:62px"></textarea></div>
+      <div class="field"><label>What they do worse than us</label><textarea data-bind="comp.worse${i}" style="min-height:62px"></textarea></div>
+    </div>
+    <div class="field"><label>Where I found this, and the date</label><input data-bind="comp.src${i}"></div>
+  </div>`).join("");
+bindFields($("compRows"));
+
+/* ───────── break-even ───────── */
+function money() {
+  return { price: num(state.money.price), vc: num(state.money.vc),
+           fc: num(state.money.fc), qty: num(state.money.qty) };
+}
+function paintMoney() {
+  const { price, vc, fc, qty } = money();
+  const contrib = price - vc;
+  const be = contrib > 0 ? fc / contrib : 0;
+  const rev = price * qty, varC = vc * qty, tc = fc + varC, profit = rev - tc;
+  const margin = rev ? profit / rev * 100 : 0;
+
+  if (!price || !fc) {
+    $("mOut").innerHTML = `<p class="muted sm">Fill in at least a price and your
+      fixed costs and the numbers appear here.</p>`;
+  } else {
+    $("mOut").innerHTML = `
+      <table class="tbl">
+        <tr><td>Contribution per unit</td><td class="num b">${qar(contrib)}</td></tr>
+        <tr><td>Break-even point</td><td class="num b">${
+          contrib > 0 ? Math.ceil(be).toLocaleString() + " units a month"
+                      : "never — each sale loses money"}</td></tr>
+        <tr><td>Revenue at ${qty.toLocaleString()} units</td><td class="num">${qar(rev)}</td></tr>
+        <tr><td>Variable costs</td><td class="num">${qar(varC)}</td></tr>
+        <tr><td>Fixed costs</td><td class="num">${qar(fc)}</td></tr>
+        <tr><td>Total cost</td><td class="num">${qar(tc)}</td></tr>
+        <tr><td class="b">${profit >= 0 ? "Profit" : "Loss"}</td>
+            <td class="num b">${qar(Math.abs(profit))}</td></tr>
+        <tr><td>Profit margin</td><td class="num">${margin.toFixed(1)}%</td></tr>
+      </table>
+      <div class="note mt14"><div class="k">In words</div>
+        ${contrib <= 0
+          ? "Each unit costs more to make than you charge for it. Nothing else can fix that — the price or the variable cost has to change."
+          : `Every unit you sell puts ${qar(contrib)} towards your fixed costs.
+             You need ${Math.ceil(be).toLocaleString()} of them to cover the month.
+             ${qty ? (qty >= be
+                ? `At ${qty.toLocaleString()} you are ${Math.round(qty - be).toLocaleString()} above break-even.`
+                : `At ${qty.toLocaleString()} you are ${Math.round(be - qty).toLocaleString()} short.`) : ""}`}
+      </div>`;
+  }
+
+  $("beCaption").textContent = price
+    ? `Price ${qar(price)} · variable cost ${qar(vc)} · fixed costs ${qar(fc)} a month.`
+    : "Fill in your numbers and the chart draws itself.";
+
+  if (price > 0 && price > vc && fc > 0) {
+    chBreakeven($("beChart"), { price, vc, fc,
+      maxQ: Math.max(Math.ceil(be * 1.8), qty * 1.2, 10), unit: "QAR" });
+    chShare($("shareChart"), { unit: "QAR", parts: [
+      { k: "Fixed costs", v: fc },
+      { k: "Variable costs", v: Math.max(0, varC) },
+      { k: profit >= 0 ? "Profit" : "Shortfall", v: Math.abs(profit) }
+    ]});
+  } else {
+    $("beChart").innerHTML = `<p class="muted sm">Needs a price above the
+      variable cost, and some fixed costs.</p>`;
+    $("shareChart").innerHTML = "";
+  }
+}
+
+/* ───────── cash flow ───────── */
+const CM = ["Month 1", "Month 2", "Month 3"];
+$("cashTbl").innerHTML =
+  `<tr><th>Month</th><th>Money in (QAR)</th><th>Money out (QAR)</th>
+       <th class="num">Net</th><th class="num">Balance</th></tr>` +
+  CM.map((m, i) => `<tr><td class="b">${m}</td>
+    <td><input data-bind="money.in${i}" inputmode="decimal" placeholder="0"></td>
+    <td><input data-bind="money.out${i}" inputmode="decimal" placeholder="0"></td>
+    <td class="num" id="net${i}">—</td><td class="num" id="bal${i}">—</td></tr>`).join("");
+bindFields($("cashTbl"));
+
+function paintCash() {
+  let bal = num(state.money.open);
+  const nets = [], bals = [];
+  CM.forEach((m, i) => {
+    const net = num(state.money["in" + i]) - num(state.money["out" + i]);
+    bal += net; nets.push(net); bals.push(bal);
+    $("net" + i).textContent = net ? qar(net).replace("QAR ", "") : "—";
+    $("bal" + i).textContent = qar(bal).replace("QAR ", "");
+    $("bal" + i).style.color = bal < 0 ? "#2C537F" : "";
+  });
+
+  const any = nets.some(n => n !== 0);
+  if (any) {
+    chLine($("cashChart"), { unit: "QAR", labels: CM, series: [
+      { name: "Net cash that month", values: nets },
+      { name: "Balance at month end", values: bals }
+    ]});
+    const worst = bals.indexOf(Math.min(...bals));
+    const drain = nets.indexOf(Math.min(...nets));
+    $("tight").innerHTML = `<div class="k">The month to watch</div>
+      Your lowest balance is at the end of ${CM[worst]}: ${qar(bals[worst])}.` +
+      (bals[worst] < 0
+        ? " That is below zero — the business runs out of money that month, however good the profit looks."
+        : " It stays above zero, but that is the thinnest point. Plan around it.") +
+      (nets[drain] < 0
+        ? ` More money goes out than comes in during ${CM[drain]}
+            (${qar(nets[drain])}). A month can do that and still look profitable —
+            that is exactly the gap between cash and profit.`
+        : " Money comes in faster than it goes out every month, which is the easy case.");
+  } else {
+    $("cashChart").innerHTML = `<p class="muted sm">Fill in the table above.</p>`;
+    $("tight").innerHTML = `<div class="k">The month to watch</div>
+      Fill in three months and the tightest one is named here.`;
+  }
+}
+
+/* ───────── decision matrix ───────── */
+const CRIT = [
+  ["cost",  "What it costs",        25],
+  ["speed", "How quickly it works", 25],
+  ["risk",  "How safe it is",       20],
+  ["aim",   "How well it fits the vision", 30]
+];
+$("decTbl").innerHTML =
+  `<tr><th>Score 1–5</th>${CRIT.map(([, n, w]) =>
+     `<th>${n}<br><span class="muted">weight ${w}%</span></th>`).join("")}
+     <th class="num">Total</th></tr>` +
+  [1, 2, 3].map(o => `<tr>
+    <td><input data-bind="decision.name${o}" placeholder="Option ${o}"></td>
+    ${CRIT.map(([k]) =>
+      `<td><input data-bind="decision.${k}${o}" inputmode="numeric"
+         placeholder="3" style="max-width:74px"></td>`).join("")}
+    <td class="num b" id="tot${o}">—</td></tr>`).join("");
+bindFields($("decTbl"));
+
+function paintDec() {
+  const totals = [];
+  [1, 2, 3].map(o => {
+    let t = 0, filled = 0;
+    CRIT.forEach(([k, , w]) => {
+      const v = Math.max(0, Math.min(5, num(state.decision[k + o])));
+      if (v) filled++;
+      t += v / 5 * w;
+    });
+    totals.push({ name: state.decision["name" + o] || "Option " + o,
+                  v: Math.round(t), filled });
+    $("tot" + o).textContent = filled ? Math.round(t) : "—";
+  });
+
+  const scored = totals.filter(t => t.filled);
+  if (scored.length) {
+    const best = scored.reduce((a, b) => b.v > a.v ? b : a);
+    $("decOut").innerHTML = `<div class="k">What the scores say</div>
+      <b>${esc(best.name)}</b> scores highest at ${best.v} out of 100.
+      The score helps you think. It does not decide for you. If you choose
+      something else, say why.`;
+    chBars($("decChart"), { labelW: 120, max: 100,
+      data: scored.map(t => ({ k: t.name, v: t.v })) });
+  } else {
+    $("decOut").innerHTML = `<div class="k">What the scores say</div>
+      Score each option 1 to 5 on all four and the totals appear.`;
+    $("decChart").innerHTML = "";
+  }
+}
+
+/* repaint everything when anything changes */
+function repaint() { paintMoney(); paintCash(); paintDec(); }
+document.addEventListener("entchange", repaint);
+repaint();
+</script>
+</body></html>

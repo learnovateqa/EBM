@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrepreneurship — Elevate with Ms. Maria</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap home">
+
+  <section class="vhero">
+    <div class="vh-say">
+      <p class="vh-hi" id="welcome">Diploma in Entrepreneurship – Level 4</p>
+      <h1>Build a real business in 12 sessions.</h1>
+      <p>Choose one idea. Test it, plan it and pitch it. Each session adds one part to your business plan.</p>
+      <div class="row">
+        <a class="btn" href="sessions.html" id="contBtn">Open Session 1</a>
+        <a class="btn ghost" href="lab.html">My Business Lab</a>
+      </div>
+      <p class="batchline" id="batchLine" style="display:none"></p>
+      <p class="by">With Ms. Maria · Learnovate Qatar</p>
+    </div>
+    <div class="venture" id="venture"></div>
+  </section>
+
+  <div id="installbar"></div>
+
+  <section class="sect">
+    <div class="now" id="thisweek"></div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-hd"><h2>From idea to pitch</h2>
+      <div class="sub">Four units, four big questions. You leave every session with something you built.</div></div>
+    <div class="road" id="units"></div>
+  </section>
+
+  <!-- explore -->
+  <section class="sect">
+    <div class="sect-hd"><h2>Your toolkit</h2></div>
+    <div class="grid g3 exg">
+      <a class="ex" href="what-is-entrepreneurship.html">
+        <div class="ic" data-ic="compass"></div>
+        <div><h3>What entrepreneurship is</h3>
+          <p>The meaning, the five clusters, the VENTURE stages and how the course works, on one page.</p></div></a>
+      <a class="ex" href="lab.html">
+        <div class="ic" data-ic="business"></div>
+        <div><h3>My Business Lab</h3>
+          <p>Write your business once, then use every tool on it: structure, SWOT, PESTLE, competitors, break-even.</p></div></a>
+      <a class="ex" href="units.html">
+        <div class="ic" data-ic="slides"></div>
+        <div><h3>Unit summaries</h3>
+          <p>The big ideas of each unit on one page, with questions to test yourself.</p></div></a>
+      <a class="ex" href="study.html">
+        <div class="ic" data-ic="study"></div>
+        <div><h3>Study</h3>
+          <p>Flashcards for every session, plus the glossary and a search box.</p></div></a>
+      <a class="ex" href="frameworks.html">
+        <div class="ic" data-ic="frameworks"></div>
+        <div><h3>Frameworks</h3>
+          <p>The main ideas drawn as charts and diagrams.</p></div></a>
+      <a class="ex" href="quizzes.html">
+        <div class="ic" data-ic="quiz"></div>
+        <div><h3>Quizzes</h3>
+          <p>One practice quiz for each session. You see your score straight away.</p></div></a>
+      <a class="ex" href="install.html" id="exInstall">
+        <div class="ic" data-ic="install"></div>
+        <div><h3>Install the app</h3>
+          <p>Put Entrepreneurship on your home screen. Opens like an app and
+             works offline.</p></div></a>
+      <a class="ex" href="exams.html">
+        <div class="ic" data-ic="exam"></div>
+        <div><h3>Midterm and final</h3>
+          <p>The midterm is after Session 7. The final is after Session 12.</p></div></a>
+      <a class="ex" href="templates.html">
+        <div class="ic" data-ic="download"></div>
+        <div><h3>Templates and downloads</h3>
+          <p>Word templates for your Project Builds, and all the handouts and slides.</p></div></a>
+    </div>
+  </section>
+
+  <!-- study snapshot -->
+  <section class="sect">
+    <div class="sect-hd"><h2>Your numbers</h2></div>
+    <div class="grid g4" id="stats"></div>
+  </section>
+
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script>
+buildChrome("index.html");
+
+/* the install bar: once, on a device that can install, until it is closed */
+function paintInstallBar() {
+  const host = document.getElementById("installbar");
+  let closed = false;
+  try { closed = localStorage.getItem("ent.installbar") === "closed"; } catch (e) {}
+  const canAsk = installEvt || ["iphone", "ipad"].includes(device());
+  if (isInstalled()) { const c = document.getElementById("exInstall"); if (c) c.remove(); }
+  if (isInstalled() || closed || !canAsk) { host.innerHTML = ""; return; }
+  host.innerHTML = `<div class="installbar">
+    <img src="icon-192.png" alt="">
+    <div class="tx"><b>Install Entrepreneurship</b>
+      <span>Opens like an app, from your home screen, and works offline.</span></div>
+    <a class="btn sm" id="ibGo" href="install.html">${installEvt ? "Install" : "How"}</a>
+    <button class="x" id="ibX" aria-label="Close">✕</button></div>`;
+  document.getElementById("ibX").onclick = () => {
+    try { localStorage.setItem("ent.installbar", "closed"); } catch (e) {}
+    host.innerHTML = "";
+  };
+  if (installEvt) document.getElementById("ibGo").onclick = async e => {
+    e.preventDefault(); await promptInstall(); paintInstallBar();
+  };
+}
+document.addEventListener("caninstall", paintInstallBar);
+document.addEventListener("installed", paintInstallBar);
+paintInstallBar();
+
+renderOn(async () => {
+  const me = who();
+  if (me) document.getElementById("welcome").textContent =
+    "Welcome back, " + me.name.split(" ")[0] + (MYBATCH.batch ? " · " + MYBATCH.batch : "");
+  /* the next date on their batch timetable */
+  const bl = document.getElementById("batchLine");
+  if (MYBATCH.batch && MYBATCH.schedule) {
+    const up = Object.entries(MYBATCH.schedule)
+      .map(([k, it]) => [k, whenOf(it)]).filter(([, t]) => t && t.getTime() > Date.now())
+      .sort((a, b) => a[1] - b[1])[0];
+    const label = k => k === "midterm" ? "Midterm exam" : k === "final" ? "Final exam" : "Session " + k.slice(1);
+    bl.innerHTML = up ? `Next on your timetable: <b>${label(up[0])}</b> · ${esc(fmtWhen(up[1]))}` : "";
+    bl.style.display = up ? "" : "none";
+  } else bl.style.display = "none";
+
+  const ready = await readySet();
+  const doneN = COURSE.weeks.filter(w => isDone(w.n)).length;
+
+  const next = COURSE.weeks.find(w => ready.includes(w.n) && !isDone(w.n))
+            || COURSE.weeks.find(w => ready.includes(w.n));
+  const go = n => ready.includes(n) ? "session.html?n=" + n : "sessions.html#w" + n;
+
+  /* the student's venture: twelve blocks, one column for each unit */
+  const V = document.getElementById("venture");
+  const paintVenture = () => {
+    const built = COURSE.project.filter(p => stepDone(p.n)).length, name = state.biz.name || "";
+    V.innerHTML = `
+      <div class="v-top"><span>My venture</span><span><b>${built}</b> of 12 built</span></div>
+      ${name ? `<div class="v-name">${esc(name)}</div>
+          <div class="v-what">${esc(state.biz.provides || state.biz.mission || "Next: say what it does, in the Lab.")}</div>`
+        : `<form class="v-form" id="vForm"><label for="vName">What is your business called?</label>
+            <div><input id="vName" maxlength="60" placeholder="Your business name">
+            <button class="btn">Save</button></div></form>`}
+      <div class="stack" aria-label="Your twelve Project Builds">${COURSE.units.map(u => `<div class="col">${u.weeks.map(n => {
+        const on = stepDone(n), now = next && next.n === n && !on;
+        return `<a class="blk ${on ? "on" : ""} ${now ? "nw" : ""}" href="${go(n)}"
+          title="Project Build ${n}: ${esc(COURSE.project[n - 1].t)}${on ? " (built)" : ""}"><b>${on ? "✓" : n}</b><span>${esc(week(n).short)}</span></a>`;
+      }).reverse().join("")}<i>${esc(u.t)}</i></div>`).join("")}</div>`;
+    const f = document.getElementById("vForm");
+    if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById("vName").value.trim();
+      if (v) { state.biz.name = v; save(); paintVenture(); } };
+  };
+  if (!(document.activeElement && document.activeElement.id === "vName")) paintVenture();
+
+  /* now */
+  const tw = document.getElementById("thisweek"), cb = document.getElementById("contBtn");
+  if (next) {
+    const mat = await weekMaterials(next.n), q1 = getQuiz(next.n);
+    tw.innerHTML = `<div class="now-l">
+        <p class="now-k">Now · Session ${next.n}</p>
+        <h2>${esc(next.t)}</h2>
+        <p>${esc(next.aim)}</p>
+        <p class="now-b"><b>You will build:</b> ${esc(COURSE.project[next.n - 1].t)}</p>
+        <a class="btn" href="session.html?n=${next.n}">Open Session ${next.n}${ic("arrow", 18)}</a></div>
+      <div class="now-r">${SLOTS.map(sl => {
+        const f = mat.slot[sl.key];
+        const done = sl.key === "quiz" ? !!q1 : sl.key === "workbook" || sl.key === "exit" ? ewbSent(next.n) : false;
+        const inner = `<span class="ti">${ic(sl.icon, 20)}</span><span class="tl">${esc(sl.label)}</span>
+          <span class="ts">${!f ? "Soon" : done ? "Done ✓" : ic("arrow", 16)}</span>`;
+        return f ? `<a href="${esc(f.h)}"${/^https?:/i.test(f.h) ? ' target="_blank" rel="noopener"' : ""}>${inner}</a>`
+                 : `<span class="off">${inner}</span>`;
+      }).join("")}</div>`;
+    cb.href = "session.html?n=" + next.n;
+    cb.textContent = (isDone(next.n) ? "Open Session " : doneN ? "Continue Session " : "Start Session ") + next.n;
+  } else {
+    tw.innerHTML = `<div class="now-l"><h2>Nothing is open yet</h2>
+      <p>When Ms. Maria adds a session, it opens here. You can use the Lab and the flashcards now.</p></div>`;
+    cb.href = "study.html"; cb.textContent = "Start with the flashcards";
+  }
+
+  /* the road: units, sessions, and what you build in each */
+  document.getElementById("units").innerHTML = COURSE.units.map((u, i) => `
+    <div class="rcol"><div class="rh"><span>${u.n} · <a href="units.html#u${i + 1}">${esc(u.t)}</a></span><h3>${esc(u.d)}</h3></div>
+      ${u.weeks.map(n => `<a class="rs ${ready.includes(n) ? "" : "off"} ${stepDone(n) ? "on" : ""}" href="${go(n)}">
+        <b>${stepDone(n) ? "✓" : n}</b><span><strong>${esc(week(n).t)}</strong>
+        <em>${esc(COURSE.project[n - 1].t)}</em></span></a>`).join("")}</div>`).join("");
+
+  /* study snapshot */
+  const cs = cardStatsAll();
+  const quizzes = Object.keys(state.quiz).length;
+  const best = Object.values(state.quiz).map(q => Math.round(q.s / q.t * 100))
+    .sort((a, b) => b - a)[0];
+  const tiles = [
+    ["Sessions done", doneN + " / 12", doneN ? "Keep going." : "Mark one when you finish it."],
+    ["Cards known", cs.known + " / " + cs.total, cs.again ? cs.again + " to go over again" : "Tap a card to start."],
+    ["Quizzes taken", String(quizzes), best ? "Best score " + best + "%" : "None yet."],
+    ["My business", state.biz.name ? esc(state.biz.name) : "Not set up", state.biz.name ? "Saved in the Lab." : "Set it up in the Lab."]
+  ];
+  document.getElementById("stats").innerHTML = tiles.map(([k, v, d]) =>
+    `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>
+     <div class="d">${d}</div></div>`).join("");
+});
+</script>
+</body></html>
