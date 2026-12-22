@@ -49,6 +49,14 @@
     <div class="road" id="units"></div>
   </section>
 
+  <section class="sect">
+    <a class="skband" href="skills.html">
+      <div><h2>14 skills you will practise</h2>
+        <p>From your first idea to your investor pitch, always on your own business.</p>
+        <span class="btn" id="skN">See the skills</span></div>
+      <div class="skpics" id="skpics" aria-hidden="true"></div></a>
+  </section>
+
   <!-- explore -->
   <section class="sect">
     <div class="sect-hd"><h2>Your toolkit</h2></div>
@@ -104,6 +112,7 @@
 <script src="config.js"></script>
 <script src="course.js"></script>
 <script src="app.js"></script>
+<script src="skills.js"></script>
 <script src="charts.js"></script>
 <script>
 buildChrome("index.html");
@@ -135,6 +144,8 @@ document.addEventListener("installed", paintInstallBar);
 paintInstallBar();
 
 renderOn(async () => {
+  document.getElementById("skpics").innerHTML = SKILLS.map(s => `<img src="img/t-${s[0]}.webp" alt="" loading="lazy" width="480" height="480">`).join("");
+  const skd = SKILLS.filter(skillDone).length; if (skd) document.getElementById("skN").textContent = `${skd} of ${SKILLS.length} practised`;
   const me = who();
   if (me) document.getElementById("welcome").textContent =
     "Welcome back, " + me.name.split(" ")[0] + (MYBATCH.batch ? " · " + MYBATCH.batch : "");

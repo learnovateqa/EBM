@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What you will practise — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Practical training</p>
+    <h1>What you will practise</h1>
+    <p>Fourteen real business skills. You practise every one on your own business.</p>
+  </section>
+
+  <div class="skbar" id="skbar"></div>
+  <div class="sks" id="list"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="skills.js"></script>
+<script>
+buildChrome("skills.html");
+
+renderOn(async () => {
+  const n = SKILLS.filter(skillDone).length;
+  document.getElementById("skbar").innerHTML = `
+    <div><b>${n} of ${SKILLS.length}</b> skills practised</div>
+    <div class="bar" role="img" aria-label="${n} of ${SKILLS.length} skills practised"><i style="width:${n / SKILLS.length * 100}%"></i></div>
+    <p>A skill gets a tick when you mark all its sessions as done.</p>`;
+  document.getElementById("list").innerHTML = SKILLS.map((s, i) => {
+    const d = skillDone(s);
+    return `<article class="sk${d ? " done" : ""}">
+      <img src="img/t-${s[0]}.webp" alt="" loading="lazy" width="480" height="480">
+      <div class="sk-b">
+        <span class="sk-n">${d ? ic("check", 15) + "Practised" : String(i + 1).padStart(2, "0")}</span>
+        <h2>${esc(s[1])}</h2>
+        <p class="sk-o">${esc(s[2])}</p>
+        <p class="sk-d">${esc(s[3])}</p>
+        <div class="sk-l">${s[4].map(w => `<a href="session.html?n=${w}" aria-label="Session ${w}: ${esc(s[1])}">Session ${w}${ic("arrow", 15)}</a>`).join("")}</div>
+      </div></article>`;
+  }).join("");
+});
+</script>
+</body></html>

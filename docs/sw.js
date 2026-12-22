@@ -5,10 +5,10 @@
    reload. Without one, the last copy is used so the site still opens.
    (The first version did it the other way round — cache first — which is
    why changes could take a while to appear.) */
-const CACHE = "ent-v5";
+const CACHE = "ent-v6";
 const SHELL = [
   "index.html", "sessions.html", "session.html", "slides.html", "ewb.html", "quiz.html",
-  "lab.html", "study.html", "frameworks.html", "units.html", "quizzes.html", "exams.html",
+  "lab.html", "study.html", "frameworks.html", "units.html", "quizzes.html", "skills.html", "skills.js", "exams.html",
   "progress.html", "templates.html", "teacher.html", "signin.html", "help.html",
   "install.html", "what-is-entrepreneurship.html",
   ...Array.from({ length: 12 }, (_, i) => [`ewb/s${i + 1}.js`, `quizzes/s${i + 1}.js`]).flat(),

@@ -251,6 +251,7 @@ const NAV_BOTTOM = [
 ];
 const NAV_LEARN = [
   ["what-is-entrepreneurship.html", "What entrepreneurship is", "compass"],
+  ["skills.html",     "What you will practise","cv"],
   ["units.html",      "Unit summaries",      "slides"],
   ["study.html",      "Flashcards",          "study"],
   ["study.html#gl",   "Glossary",            "glossary"],
@@ -267,7 +268,7 @@ const NAV_TOOLS = [
 
 /* the 3D picture of each page (docs/img), on the navy title block */
 const PAGE_ART = { "sessions.html": "climb", "frameworks.html": "puzzle", "study.html": "bulb", "lab.html": "shop", "units.html": "notebook",
-  "templates.html": "tools", "quizzes.html": "target", "exams.html": "badge", "progress.html": "bars", "help.html": "talk",
+  "templates.html": "tools", "quizzes.html": "target", "skills.html": "team", "exams.html": "badge", "progress.html": "bars", "help.html": "talk",
   "install.html": "phone", "what-is-entrepreneurship.html": "compass", "signin.html": "key", "teacher.html": "clipboard" };
 function buildChrome(current) {
   const hr = document.querySelector(".wrap > .hero"), pa = PAGE_ART[current];
@@ -355,6 +356,7 @@ function buildChrome(current) {
         <a href="study.html">Flashcards</a>
         <a href="study.html#gl">Glossary</a>
         <a href="frameworks.html">Frameworks</a>
+        <a href="skills.html">What you will practise</a>
         <a href="quizzes.html">Quizzes</a>
         <a href="exams.html">Midterm and final</a></div>
       <div><h4>More</h4>
