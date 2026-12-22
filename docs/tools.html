@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business tools — Entrepreneurship</title>
+<meta name="theme-color" content="#113058">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrepreneurship">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="app.css">
+</head><body>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Tools and technology</p>
+    <h1>Business tools</h1>
+    <p>Fourteen tools that real businesses use. Try each one with a small task for your own business.</p>
+  </section>
+
+  <div class="skbar" id="skbar"></div>
+  <div class="sks" id="list"></div>
+
+  <div class="note mt20"><span class="k">Before you pay or sign up</span>
+    You can do the first tasks without paying. Free plans can change, so read the price before you sign up.
+    Use a strong password, and do not put private customer details in a tool you do not know.</div>
+</div>
+
+<script src="config.js"></script>
+<script src="course.js"></script>
+<script src="app.js"></script>
+<script src="tools.js"></script>
+<script>
+buildChrome("tools.html");
+
+function bar() {
+  const n = TOOLS.filter(toolTried).length;
+  document.getElementById("skbar").innerHTML = `
+    <div><b>${n} of ${TOOLS.length}</b> tools tried</div>
+    <div class="bar" role="img" aria-label="${n} of ${TOOLS.length} tools tried"><i style="width:${n / TOOLS.length * 100}%"></i></div>
+    <p>Do the small task, then press “I tried it”.</p>`;
+}
+const card = (t, i) => {
+  const d = toolTried(t), out = /^https/.test(t[7]);
+  return `<article class="sk${d ? " done" : ""}" data-id="${t[0]}">
+    <img src="img/t-${t[1]}.webp" alt="" loading="lazy" width="480" height="480">
+    <div class="sk-b">
+      <span class="sk-n">${d ? ic("check", 15) + "Tried" : String(i + 1).padStart(2, "0")}</span>
+      <h2>${esc(t[2])}</h2>
+      <p class="sk-o">${esc(t[3])}</p>
+      <p class="sk-d"><b>Try it:</b> ${esc(t[4])}</p>
+      <div class="sk-l">
+        <button type="button" class="sk-t" aria-pressed="${d}" aria-label="I tried ${esc(t[2])}">${d ? "Tried" : "I tried it"}</button>
+        ${t[7] ? `<a href="${t[7]}"${out ? ' target="_blank" rel="noopener"' : ""}>${esc(t[6])}</a>` : ""}
+        <a href="session.html?n=${t[5]}" aria-label="Session ${t[5]}: ${esc(t[2])}">Session ${t[5]}</a></div>
+    </div></article>`;
+};
+renderOn(async () => { bar(); document.getElementById("list").innerHTML = TOOLS.map(card).join(""); });
+document.getElementById("list").addEventListener("click", e => {
+  const b = e.target.closest(".sk-t"); if (!b) return;
+  const c = b.closest(".sk"), i = TOOLS.findIndex(t => t[0] === c.dataset.id);
+  setTool(TOOLS[i][0], !toolTried(TOOLS[i]));
+  c.outerHTML = card(TOOLS[i], i); bar();
+  document.querySelector(`[data-id="${TOOLS[i][0]}"] .sk-t`).focus();
+});
+</script>
+</body></html>

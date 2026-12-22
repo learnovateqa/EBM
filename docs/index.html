@@ -55,6 +55,11 @@
         <p>From your first idea to your investor pitch, always on your own business.</p>
         <span class="btn" id="skN">See the skills</span></div>
       <div class="skpics" id="skpics" aria-hidden="true"></div></a>
+    <a class="skband dark" href="tools.html">
+      <div><h2>14 business tools to try</h2>
+        <p>Excel, Canva, AI, Google Forms and more, each with one small task.</p>
+        <span class="btn" id="tlN">See the tools</span></div>
+      <div class="skpics" id="tlpics" aria-hidden="true"></div></a>
   </section>
 
   <!-- explore -->
@@ -113,6 +118,7 @@
 <script src="course.js"></script>
 <script src="app.js"></script>
 <script src="skills.js"></script>
+<script src="tools.js"></script>
 <script src="charts.js"></script>
 <script>
 buildChrome("index.html");
@@ -145,6 +151,8 @@ paintInstallBar();
 
 renderOn(async () => {
   document.getElementById("skpics").innerHTML = SKILLS.map(s => `<img src="img/t-${s[0]}.webp" alt="" loading="lazy" width="480" height="480">`).join("");
+  document.getElementById("tlpics").innerHTML = TOOLS.map(t => `<img src="img/t-${t[1]}.webp" alt="" loading="lazy" width="480" height="480">`).join("");
+  const tld = TOOLS.filter(toolTried).length; if (tld) document.getElementById("tlN").textContent = `${tld} of ${TOOLS.length} tried`;
   const skd = SKILLS.filter(skillDone).length; if (skd) document.getElementById("skN").textContent = `${skd} of ${SKILLS.length} practised`;
   const me = who();
   if (me) document.getElementById("welcome").textContent =

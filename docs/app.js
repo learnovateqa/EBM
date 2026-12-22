@@ -262,13 +262,14 @@ const NAV_LEARN = [
 const NAV_TOOLS = [
   ["lab.html",      "My Business Lab",      "business"],
   ["progress.html", "Final Project tracker","flag"],
+  ["tools.html",    "Business tools",       "sheet"],
   ["templates.html","Templates and downloads","download"],
   ["teacher.html",  "Teacher portal",       "teacher"]
 ];
 
 /* the 3D picture of each page (docs/img), on the navy title block */
 const PAGE_ART = { "sessions.html": "climb", "frameworks.html": "puzzle", "study.html": "bulb", "lab.html": "shop", "units.html": "notebook",
-  "templates.html": "tools", "quizzes.html": "target", "skills.html": "team", "exams.html": "badge", "progress.html": "bars", "help.html": "talk",
+  "templates.html": "tools", "quizzes.html": "target", "skills.html": "team", "tools.html": "laptop", "exams.html": "badge", "progress.html": "bars", "help.html": "talk",
   "install.html": "phone", "what-is-entrepreneurship.html": "compass", "signin.html": "key", "teacher.html": "clipboard" };
 function buildChrome(current) {
   const hr = document.querySelector(".wrap > .hero"), pa = PAGE_ART[current];
@@ -361,6 +362,7 @@ function buildChrome(current) {
         <a href="exams.html">Midterm and final</a></div>
       <div><h4>More</h4>
         <a href="lab.html">My Business Lab</a>
+        <a href="tools.html">Business tools</a>
         <a href="templates.html">Templates and downloads</a>
         <a href="teacher.html">Teacher portal</a>
         <a href="help.html">How to use this site</a></div>
