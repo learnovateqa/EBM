@@ -7,6 +7,7 @@ const f = w => "data:font/woff2;base64," + fs.readFileSync(path.join(docs, "font
 const FONT = [400, 500, 600, 700].map(w => `@font-face{font-family:Poppins;font-weight:${w};src:url(${f(w)}) format("woff2")}`).join("");
 const e = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/made-up/g, `<span style="white-space:nowrap">made-up</span>`);
 const table = (t, cls = "") => `<table class="${cls}"><tr>${t.h.map(x => `<th>${e(x)}</th>`).join("")}</tr>${t.r.map(r => `<tr>${r.map(x => `<td>${e(x)}</td>`).join("")}</tr>`).join("")}</table>`;
+const { slides, CSS, FIT } = require("./deck.js");
 const pad = n => String(n).padStart(2, "0");
 const unitOf = n => M.units.find(u => u.weeks.includes(n));
 
@@ -14,50 +15,7 @@ const unitOf = n => M.units.find(u => u.weeks.includes(n));
 const blocks = n => `<div class="blk">${M.units.map(u => `<div>${[...u.weeks].reverse().map(k => `<i class="${k === n ? "now" : k < n ? "did" : ""}">${k}</i>`).join("")}</div>`).join("")}</div>`;
 const BCSS = `.blk{display:grid;grid-template-columns:repeat(4,1fr);gap:.12em;align-items:end}.blk div{display:grid;gap:.12em}.blk i{font-style:normal;font-weight:700;height:1.35em;border-radius:.22em;background:#2C537F;color:#CAD1E1;display:grid;place-items:center}.blk .did{background:#7F97B8;color:#113058}.blk .now{background:#FFB627;color:#113058}`;
 
-/* ═════ slides ═════ */
-const SCSS = `${FONT}${BCSS}*{box-sizing:border-box;margin:0;padding:0}body{font-family:Poppins;color:#113058}
-.s{width:1280px;height:720px;padding:48px 60px 62px;position:relative;overflow:hidden;background:#fff;page-break-after:always;display:flex;flex-direction:column}
-.s.n{background:#113058;color:#fff}.s.p{background:#CAD1E1}
-.top{font-size:18px;font-weight:600;color:#2C537F;margin-bottom:14px}.n .top{color:#CAD1E1}.p .top{color:#113058}
-h1{font-size:78px;line-height:1.02;font-weight:700;letter-spacing:-.045em}h2{font-size:50px;line-height:1.06;font-weight:700;letter-spacing:-.035em;margin-bottom:26px}
-.f{position:absolute;left:60px;right:60px;bottom:22px;display:flex;justify-content:space-between;font-size:15px;color:#2C537F}.n .f{color:#CAD1E1}.p .f{color:#113058}
-p,li,td,th{font-size:24px;line-height:1.4}.k{display:block;font-size:17px;font-weight:600;color:#2C537F;margin-bottom:3px}.p .k{color:#2C537F}
-.g{display:grid;gap:16px}.b{background:#EEF1F7;border-radius:20px;padding:20px 24px}.p .b{background:#fff}
-.two{display:grid;grid-template-columns:380px 1fr;gap:52px;flex:1;min-height:0}.lft{display:flex;flex-direction:column}.lft h2{font-size:46px;hyphens:manual;overflow-wrap:break-word}
-.remb{margin-top:auto;background:#113058;color:#fff;border-radius:20px;padding:22px 24px}.remb p{font-size:24px;font-weight:600;line-height:1.32}.remb .k{color:#FFB627}
-.defn{font-size:31px;line-height:1.32;font-weight:600;letter-spacing:-.015em}.rgt{display:flex;flex-direction:column;gap:24px}.rgt .b{margin-top:auto}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:12px 18px 12px 0;border-bottom:1.5px solid #CAD1E1;vertical-align:top}th{font-weight:600;font-size:18px;color:#2C537F;border-bottom:3px solid #113058}td:first-child{font-weight:700}
-ul,ol{padding-left:32px}li{margin:11px 0}li::marker{font-weight:700}.big{font-size:50px;line-height:1.2;font-weight:700;letter-spacing:-.03em;max-width:1050px}
-.num{font-size:330px;line-height:.8;font-weight:700;letter-spacing:-.07em;color:#FFB627}
-.x{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}`;
-/* text that does not fit is made a little smaller, never cut */
-const FIT = `document.querySelectorAll(".s").forEach(s=>{let z=1;const x=s.querySelector(".fit");if(!x)return;
- while(x.scrollHeight>x.clientHeight+1&&z>.62){z-=.02;x.style.zoom=z}s.dataset.z=z.toFixed(2);if(x.scrollHeight>x.clientHeight+1)s.dataset.over=1})`;
-function slides(s) {
-  const u = unitOf(s.n), out = []; let i = 0;
-  const S = (cls, top, body) => out.push(`<section class="s ${cls}">${top ? `<div class="top">${top}</div>` : ""}<div class="fit" style="flex:1;min-height:0;display:flex;flex-direction:column">${body}</div>
-    <div class="f"><span>Entrepreneurship · Session ${s.n} · Ms. Maria</span><span>${++i}</span></div></section>`);
-  S("n", `Diploma in Entrepreneurship – Level 4 · ${u.n}: ${u.t}`, `<div style="display:grid;grid-template-columns:1fr 380px;gap:50px;flex:1;align-items:center"><div><p style="font-size:30px;font-weight:600;color:#CAD1E1;margin-bottom:16px">Session ${s.n}</p><h1>${e(s.t)}</h1><p style="margin-top:28px;font-size:26px;color:#CAD1E1">${e(s.aim)}</p></div><div style="font-size:54px">${blocks(s.n)}</div></div>`);
-  S("", "Today", `<h2>By the end of this session, you can</h2><ol>${s.can.map(c => `<li>${e(c)}</li>`).join("")}</ol>`);
-  S("p", "Where we are", `<h2>Previous · Today · Next</h2><div class="g" style="grid-template-columns:1fr 1fr 1fr"><div class="b"><span class="k">Previous</span><p>${e(s.prev)}</p></div><div class="b" style="background:#113058;color:#fff"><span class="k" style="color:#CAD1E1">Today</span><p>${e(s.big)}</p></div><div class="b"><span class="k">Next</span><p>${e(nextOf(s.n))}</p></div></div>
-    <div class="b" style="margin-top:16px"><span class="k">Our two hours</span><p>60 minutes lesson · 15 minutes break · 45 minutes activity</p></div>`);
-  s.parts.forEach((p, pi) => {
-    S("n", `Part ${pi + 1} of ${s.parts.length}`, `<div style="display:grid;grid-template-columns:270px 1fr;gap:40px;flex:1;align-items:center"><div class="num">${pi + 1}</div><div><h1>${e(p.t)}</h1><p style="margin-top:24px;font-size:28px;color:#CAD1E1">${e(p.d)}</p></div></div>`);
-    s.concepts.filter(c => c.p === pi + 1).forEach(c => {
-      const top = `Part ${pi + 1} · ${e(p.t)}`;
-      S("", top, `<div class="two"><div class="lft"><h2>${e(c.t)}</h2><div class="remb"><span class="k">Remember</span><p>${e(c.rem)}</p></div></div>
-        <div class="rgt"><div><span class="k">Definition${c.book ? ", from the course book" : ""}</span><p class="defn">${e(c.def)}</p></div><div><span class="k">In simple words</span><p>${e(c.simple)}</p></div><div class="b"><span class="k">Example</span><p>${e(c.ex)}</p></div></div></div>`);
-      if (c.tbl) S("", top, `<h2>${e(c.t)}</h2>${table(c.tbl)}`);
-    });
-    if (s.turns[pi + 1]) S("p", "Your turn · 2 minutes with a partner", `<div class="x"><p class="big">${e(s.turns[pi + 1])}</p></div>`);
-  });
-  S("", "Make it better", `<h2>Weak or strong?</h2><table><tr><th></th><th>Weak</th><th>Strong</th></tr>${s.weak.map(w => `<tr><td>${e(w[0])}</td><td>${e(w[1])}</td><td>${e(w[3])}</td></tr>`).join("")}</table>`);
-  S("", "Be careful", `<h2>Common mistakes</h2>${table({ h: ["Mistake", "Better"], r: s.mistakes })}`);
-  S("p", "After the break · 45 minutes", `<h2>Project Build ${s.n}: ${e(s.build.t)}</h2><p style="font-size:27px;margin-bottom:18px">${e(s.build.d)}</p><div class="b"><span class="k">Check before you finish</span><ul>${s.check.map(c => `<li>${e(c)}</li>`).join("")}</ul></div>`);
-  S("", "Summary", `<h2>${e(s.big)}</h2><table>${s.points.map(([a, b]) => `<tr><td style="width:240px">${e(a)}</td><td>${e(b)}</td></tr>`).join("")}</table>`);
-  S("n", "Before you go", `<div class="x"><p class="big">${e(s.remember)}</p><ul style="margin-top:34px;color:#CAD1E1"><li>Finish your exit ticket.</li><li>Press Send in your E-workbook. Then the answers open.</li><li>Do the practice quiz. Send a screenshot of your score to Ms. Maria.</li></ul></div>`);
-  return out;
-}
+/* the slides are in deck.js */
 const nextOf = n => { const x = [1, 2, 3].includes(n + 1) || fs.existsSync(path.join(__dirname, "content", `s${n + 1}.js`)) ? require(`./content/s${n + 1}.js`) : M.later.find(l => l.n === n + 1);
   return x ? `Session ${n + 1}: ${x.t}. ${x.aim}` : "Your business is ready to launch."; };
 
@@ -99,12 +57,16 @@ ${s.parts.map((p, pi) => `<div class="part"><div class="ph"><u>${pi + 1}</u><div
   for (const n of process.argv.slice(2).map(Number)) {
     const s = require(`./content/s${n}.js`), wk = path.join(docs, "weeks", `week-${pad(n)}`), dir = path.join(wk, "slides");
     fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    const list = slides(s), pg = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.25 });
-    await pg.setContent(`<!doctype html><html lang="en"><title>Session ${n}: ${e(s.t)}</title><style>${SCSS}</style><body>${list.join("")}</body></html>`);
+    const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "deck-"));
+    const list = slides(s, nextOf), pg = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+    await pg.setContent(`<!doctype html><html lang="en"><title>Session ${n}: ${e(s.t)}</title><style>${FONT}${CSS}</style><body>${list.join("")}</body></html>`);
     await pg.evaluate(() => document.fonts.ready); await pg.evaluate(FIT);
     const z = await pg.$$eval(".s", x => x.map((q, i) => [i + 1, q.dataset.z, q.dataset.over]).filter(q => q[1] && (+q[1] < .85 || q[2])));
     const els = await pg.$$(".s");
-    for (let i = 0; i < els.length; i++) await els[i].screenshot({ path: path.join(dir, `s${String(i + 1).padStart(3, "0")}.jpg`), type: "jpeg", quality: 82 });
+    for (let i = 0; i < els.length; i++) await els[i].screenshot({ path: path.join(tmp, `s${String(i + 1).padStart(3, "0")}.png`) });
+    /* 2560 x 1440 WebP: sharp on a projector, small on a phone */
+    execFileSync("python3", ["-c", "import sys,os\nfrom PIL import Image\na,b=sys.argv[1:]\nfor f in sorted(os.listdir(a)): Image.open(a+'/'+f).convert('RGB').save(b+'/'+f[:-4]+'.webp',quality=86,method=4)", tmp, dir]);
+    fs.rmSync(tmp, { recursive: true });
     await pg.pdf({ path: path.join(wk, "slides.pdf"), width: "1280px", height: "720px", printBackground: true });
     const h = await b.newPage(); await h.setContent(handout(s)); await h.evaluate(() => document.fonts.ready);
     const small = await h.evaluate(() => [...document.querySelectorAll("body *")].filter(x => x.childNodes.length && [...x.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && parseFloat(getComputedStyle(x).fontSize) < 14.66).length);

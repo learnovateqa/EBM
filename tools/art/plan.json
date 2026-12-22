@@ -1,0 +1,15 @@
+{"cover":{"1":"rocket","2":"gears","3":"magnifier","4":"puzzle","5":"scales","6":"coins","7":"bank","8":"megaphone","9":"cart","10":"team","11":"robot","12":"trophy"},
+"parts":{"1":["shop","climb","key","gears"],"2":["org","shop","mountain","people","puzzle"],"3":["bulb","clipboard","people","leader","badge"],"4":["coins","notebook","shops","contract","target"],"5":["idcard","bank","team","key","calendar"],"6":["coins","books","tag","seesaw","wallet"],"7":["coins","pie","bars","rocket","climb"],"8":["people","badge","phone","coins","robot"],"9":["funnel","chat","cart","heart","bars"],"10":["org","idcard","compass","talk","clock"],"11":["washer","badge","tools","laptop","dashboard"],"12":["umbrella","rocket","plant","magnifier","climb"]},
+"concepts":{
+"1":["rocket","plant","shops","network","climb","badge","compass","heart","target","bulb","puzzle","key","signpost","mountain","phone","notebook","cubes:VENTURE","loop:4","clipboard","book"],
+"2":["gears","loop:4","mountain","scales","bank","people","umbrella","org","puzzle","compass","target","climb","clipboard","heart","shield","team","talk","boxes","loop:3","dominoes","warning"],
+"3":["door","bulb","bridge","heart","scales","gears","research","chat","books","magnifier","gauge","clipboard","pie","target","cart","leader","swot","cubes:PESTLE","mappin","badge","hourglass","loop:3"],
+"4":["wallet","badge","seesaw","puzzle","people","gears","coins","magnifier","rings","webshop","shops","calendar","notebook","contract","van","target","signpost","climb","gauge"],
+"5":["scales","person","rings","umbrella","bank","tag:Aa","idcard","badge","mappin","book","contract","bridge","bulb","shield","receipt","calendar","org","seesaw","clipboard"],
+"6":["receipt","books","scales","wallet","bars","seesaw","coins","washer","pie","tag","warning","puzzle","gauge","loopcoin","hourglass","van","calendar","laptop","dashboard"],
+"7":["signpost","wallet","bank","handcoin","crowd","plant","coins","pie","hourglass","clipboard","loopcoin","scales","people","warning","contract","leader","talk","door","loop:3"],
+"8":["megaphone","cubes:4Ps","cubes:7Ps","badge","mappin","trophy","laptop","social","target","searchbar","magnifier","book","chat","shop","webshop","pie","dashboard","compass","robot","signpost"],
+"9":["bars","target","magnet","funnel","gauge","coins","headset","climb","bridge","shield","contract","boxes","idcard","heart","loop:3","gears","badge","dashboard","notebook"],
+"10":["people","calendar","puzzle","clipboard","megaphone","magnifier","door","books","leader","signpost","team","key","trophy","gauge","bars","chat","bridge","clock","scales","loop:3"],
+"11":["gears","washer","van","boxes","receipt","badge","notebook","loop:4","warning","firstaid","contract","laptop","conveyor","robot","network","headset","dashboard","lock","shield"],
+"12":["magnifier","clipboard","umbrella","lifebuoy","warning","globe","bars","shops","rings","dominoes","plant","heart","gauge","loop:3","puzzle","gears","climb","leader","megaphone","calendar"]}}

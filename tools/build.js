@@ -21,7 +21,7 @@ for (let n = 1; n <= 12; n++) {
   const s = S[n], l = M.later.find(x => x.n === n);
   if (s) {
     const wk = `weeks/week-${pad(n)}/`, dir = path.join(docs, wk, "slides");
-    const pages = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^s\d+\.jpg$/.test(f)).length : 0;
+    const pages = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^s\d+\.webp$/.test(f)).length : 0;
     weeks.push({ n, t: s.t, short: s.short, aim: s.aim, model: s.model, can: s.can, concepts: s.tags, module: s.module, selfq: s.selfq,
       ready: { slides: { img: wk + "slides/", pdf: wk + "slides.pdf", pages }, handout: wk + "handout.pdf", ewb: true, quiz: true },
       cards: s.concepts.map(c => ({ q: strip(c.q || `What is ${c.t.charAt(0).toLowerCase() + c.t.slice(1)}?`), a: strip((s.cardA || {})[c.t] || c.def) })) });

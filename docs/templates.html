@@ -100,8 +100,9 @@ const WRITING = [
   { id: "Business-Plan", icon: "handout", t: "Business Plan", when: "All sessions", d: "The complete plan. Copy your twelve Project Builds here.", inside: "Twelve parts · Roadmap · Last check" }
 ];
 
+const TART = {"Personal-Development-Plan": "climb", "My-Business-on-One-Page": "notebook", "Market-Research-and-Feasibility-Report": "research", "Competitor-Analysis": "leader", "Business-Model-Canvas": "puzzle", "Compliance-Checklist": "clipboard", "My-Numbers": "coins", "Funding-Proposal": "contract", "Brand-and-Marketing-Strategy": "megaphone", "Sales-and-Customer-Plan": "cart", "Staffing-Plan": "people", "Job-Description": "idcard", "Operations-Plan": "gears", "Standard-Operating-Procedure": "washer", "Risk-and-Launch-Roadmap": "warning", "Pitch-Outline": "rocket", "Business-Plan": "trophy"};
 const card = x => `<article class="tpl">
-  <div class="hd"><div class="ic">${ic(x.icon, 22)}</div>
+  <div class="hd"><img class="tpa" src="img/t-${TART[x.id]}.webp" alt="" loading="lazy" width="480" height="480">
     <div><h3>${esc(x.t)}</h3><span class="when">${esc(x.when)}</span></div></div>
   <p>${esc(x.d)}</p>
   <div class="inside">${esc(x.inside)}</div>

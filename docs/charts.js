@@ -84,24 +84,24 @@ function chRing(host, pct, centre, sub) {
 /* ───────── horizontal bars ───────── */
 /* opts: {data:[{k,v,c?}], unit, max, colour} */
 function chBars(host, opts) {
-  const d = opts.data, rowH = 34, padL = opts.labelW || 120, padR = 54;
+  const d = opts.data, rowH = 44, padL = opts.labelW || 120, padR = 54;
   const W = 520, H = d.length * rowH + 10;
   const max = opts.max || Math.max(...d.map(x => x.v), 1);
   const s = svgIn(host, W, H);
   d.forEach((row, i) => {
     const y = i * rowH + 7, bw = Math.max(2, (W - padL - padR) * (row.v / max));
     const lab = el("text", {
-      x: padL - 10, y: y + 13, "text-anchor": "end", fill: INK,
-      "font-size": 12.5, "font-family": "inherit"
+      x: padL - 10, y: y + 19, "text-anchor": "end", fill: INK,
+      "font-size": 13.5, "font-family": "inherit"
     }, s);
     lab.textContent = row.k;
     const rect = el("rect", {
-      x: padL, y, width: bw, height: 18, rx: 4,
+      x: padL, y, width: bw, height: 28, rx: 7,
       fill: row.c || opts.colour || C[0]
     }, s);
     const v = el("text", {
-      x: padL + bw + 8, y: y + 13, fill: INK, "font-size": 12,
-      "font-weight": 600, "font-family": "inherit"
+      x: padL + bw + 8, y: y + 20, fill: INK, "font-size": 15,
+      "font-weight": 700, "font-family": "inherit"
     }, s);
     v.textContent = (opts.unit === "QAR" ? "" : "") + fmt(row.v) + (opts.suffix || "");
     rect.addEventListener("mousemove", e =>
@@ -265,17 +265,17 @@ function chBreakeven(host, opts) {
   }
   /* total cost, then revenue */
   el("polyline", { points: `${xOf(0)},${yOf(fc)} ${xOf(maxQ)},${yOf(fc + vc * maxQ)}`,
-                   fill: "none", stroke: C[1], "stroke-width": 2 }, s);
+                   fill: "none", stroke: C[1], "stroke-width": 4, "stroke-linecap": "round" }, s);
   el("polyline", { points: `${xOf(0)},${yOf(0)} ${xOf(maxQ)},${yOf(price * maxQ)}`,
-                   fill: "none", stroke: C[0], "stroke-width": 2 }, s);
+                   fill: "none", stroke: C[0], "stroke-width": 4, "stroke-linecap": "round" }, s);
   el("line", { x1: xOf(0), x2: xOf(maxQ), y1: yOf(fc), y2: yOf(fc),
                stroke: "#B8C3D7", "stroke-width": 1, "stroke-dasharray": "4 4" }, s);
 
   if (be > 0 && be <= maxQ) {
     el("line", { x1: xOf(be), x2: xOf(be), y1: yOf(0), y2: yOf(price * be),
                  stroke: INK, "stroke-width": 1, "stroke-dasharray": "3 3" }, s);
-    el("circle", { cx: xOf(be), cy: yOf(price * be), r: 5.5, fill: INK,
-                   stroke: "#FFFFFF", "stroke-width": 2 }, s);
+    el("circle", { cx: xOf(be), cy: yOf(price * be), r: 9, fill: "#FFB627",
+                   stroke: "#FFFFFF", "stroke-width": 3 }, s);
     const t = el("text", {
       x: Math.min(xOf(be) + 9, W - padR - 92), y: yOf(price * be) - 10,
       fill: INK, "font-size": 11.5, "font-weight": 600, "font-family": "inherit"
@@ -315,17 +315,14 @@ function chMatrix(host, opts) {
   const W = 480, H = 320, padL = 54, padB = 40, padT = 10, padR = 10;
   const w = (W - padL - padR) / 2, h = (H - padT - padB) / 2;
   const s = svgIn(host, W, H);
+  /* four solid boxes, the first one is navy; the words say what each one is */
+  const F = { "0,1": ["#113058", "#FFFFFF", "#CAD1E1"], "1,1": ["#CAD1E1", INK, INK], "0,0": ["#CAD1E1", INK, INK], "1,0": ["#EEF1F7", INK, INK] };
   opts.cells.forEach(c => {
-    const x = padL + c.x * w, y = padT + (1 - c.y) * h;
-    el("rect", { x: x + 2, y: y + 2, width: w - 4, height: h - 4, rx: 8,
-                 fill: (opts.hi && opts.hi.x === c.x && opts.hi.y === c.y)
-                   ? "#EEF1F7" : "#F7F8FB",
-                 stroke: GRID }, s);
-    const k = el("text", { x: x + 12, y: y + 22, fill: "#2C537F", "font-size": 11,
-                           "font-weight": 700, "font-family": "inherit",
-                           "letter-spacing": "1.2" }, s);
-    k.textContent = c.k.toUpperCase();
-    wrapText(s, c.t, x + 12, y + 42, w - 24, 12.5, INK);
+    const x = padL + c.x * w, y = padT + (1 - c.y) * h, f = F[c.x + "," + c.y];
+    el("rect", { x: x + 4, y: y + 4, width: w - 8, height: h - 8, rx: 16, fill: f[0] }, s);
+    const k = el("text", { x: x + 20, y: y + 36, fill: f[1], "font-size": 18, "font-weight": 700, "font-family": "inherit", "letter-spacing": "-.3" }, s);
+    k.textContent = c.k;
+    wrapText(s, c.t, x + 20, y + 60, w - 36, 14.5, f[2]);
   });
   const xl = el("text", { x: padL + w, y: H - 12, "text-anchor": "middle", fill: MUTED,
                           "font-size": 11.5, "font-family": "inherit" }, s);
@@ -356,14 +353,14 @@ function wrapText(s, text, x, y, maxW, size, fill) {
 
 /* ───────── cycle diagram (the four jobs of management) ───────── */
 function chCycle(host, items) {
-  const W = 520, H = 360, cx = W / 2, cy = H / 2, R = 118, NR = 52;
+  const W = 520, H = 390, cx = W / 2, cy = H / 2, R = 126, NR = 64;
   const s = svgIn(host, W, H);
 
   /* the loop, with an arrowhead so the direction is visible */
   const defs = el("defs", {}, s);
   const mk = el("marker", { id: "cyc-arrow", viewBox: "0 0 10 10", refX: 7, refY: 5,
-                            markerWidth: 6, markerHeight: 6, orient: "auto" }, defs);
-  el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#B8C3D7" }, mk);
+                            markerWidth: 4, markerHeight: 4, orient: "auto" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#7F97B8" }, mk);
 
   items.forEach((it, i) => {
     const n = items.length;
@@ -374,7 +371,7 @@ function chCycle(host, items) {
     el("path", {
       d: `M ${cx + R * Math.cos(s0)} ${cy + R * Math.sin(s0)}
           A ${R} ${R} 0 0 1 ${cx + R * Math.cos(s1)} ${cy + R * Math.sin(s1)}`,
-      fill: "none", stroke: "#D4DAE7", "stroke-width": 2,
+      fill: "none", stroke: "#7F97B8", "stroke-width": 4, "stroke-linecap": "round",
       "marker-end": "url(#cyc-arrow)"
     }, s);
   });
@@ -382,20 +379,20 @@ function chCycle(host, items) {
   items.forEach((it, i) => {
     const a = -Math.PI / 2 + i * 2 * Math.PI / items.length;
     const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
-    el("circle", { cx: x, cy: y, r: NR, fill: "#FFFFFF", stroke: C[i % C.length],
-                   "stroke-width": 2 }, s);
-    const t = el("text", { x, y: y - 4, "text-anchor": "middle", fill: INK,
-                           "font-size": 14, "font-weight": 600,
+    el("circle", { cx: x, cy: y, r: NR, fill: ["#113058", "#2C537F", "#CAD1E1", "#CAD1E1"][i % 4] }, s);
+    const ink = i % 4 < 2 ? "#FFFFFF" : INK;
+    const t = el("text", { x, y: y - 5, "text-anchor": "middle", fill: ink,
+                           "font-size": 18, "font-weight": 700,
                            "font-family": "inherit" }, s);
     t.textContent = it.k;
     (it.q || "").split(" ").reduce((lines, word) => {
       const last = lines[lines.length - 1];
-      if (last && (last + " " + word).length <= 11) lines[lines.length - 1] += " " + word;
+      if (last && (last + " " + word).length <= 13) lines[lines.length - 1] += " " + word;
       else lines.push(word);
       return lines;
     }, []).slice(0, 2).forEach((line, li) => {
-      const q = el("text", { x, y: y + 11 + li * 11, "text-anchor": "middle",
-                             fill: MUTED, "font-size": 11,
+      const q = el("text", { x, y: y + 14 + li * 15, "text-anchor": "middle",
+                             fill: ink, "font-size": 12.5,
                              "font-family": "inherit" }, s);
       q.textContent = line;
     });

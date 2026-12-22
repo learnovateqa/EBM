@@ -68,7 +68,7 @@ renderOn(async () => {
     }).join("");
 
     return `<section class="sect">
-      <header class="shead">
+      <header class="shead pic" style="--pic:url(img/s${x.after}.webp)">
         <div class="big" style="color:#CAD1E1">${ic(x.id === "midterm" ? "exam" : "flag", 42)}</div>
         <div>
           <span class="badge">After Session ${x.after}</span>

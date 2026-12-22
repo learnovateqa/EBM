@@ -69,7 +69,7 @@ renderOn(async () => {
         const st = cardStats(n), q = getQuiz(n);
         return `<div class="acc ${d ? "done" : ""} ${r ? "" : "locked"}">
           <button class="ttl">
-            <span class="num">${d ? "✓" : n}</span>
+            <img class="acc-pic" src="img/c${n}.webp" alt="" loading="lazy" width="800" height="675"><span class="num">${d ? "✓" : n}</span>
             <span class="tx"><span class="n">Session ${n}${schedLine(n)}${r ? "" : " · not open yet"}</span>
               <span class="t">${esc(w.t)}</span></span>
             <span class="chev">▾</span>

@@ -261,7 +261,13 @@ const NAV_TOOLS = [
   ["teacher.html",  "Teacher portal",       "teacher"]
 ];
 
+/* the 3D picture of each page (docs/img), on the navy title block */
+const PAGE_ART = { "sessions.html": "climb", "frameworks.html": "puzzle", "study.html": "bulb", "lab.html": "shop", "units.html": "notebook",
+  "templates.html": "tools", "quizzes.html": "target", "exams.html": "badge", "progress.html": "bars", "help.html": "talk",
+  "install.html": "phone", "what-is-entrepreneurship.html": "compass", "signin.html": "key", "teacher.html": "clipboard" };
 function buildChrome(current) {
+  const hr = document.querySelector(".wrap > .hero"), pa = PAGE_ART[current];
+  if (hr && pa) { hr.classList.add("pic"); hr.insertAdjacentHTML("beforeend", `<img class="hpic" src="img/w-${pa}.webp" alt="" width="880" height="960">`); }
   const w = who();
   const a = (h, t, i) =>
     `<a href="${h}" class="${h === current ? "on" : ""}">` +
@@ -673,7 +679,7 @@ function mountSlideViewers(root) {
     const img = el.querySelector(".sv-img"), range = el.querySelector(".sv-range");
     const count = el.querySelector(".sv-count b");
     const KEY = "ent.slide:" + n;
-    const src = i => base + "s" + String(i).padStart(3, "0") + ".jpg";
+    const src = i => base + "s" + String(i).padStart(3, "0") + ".webp";
     let at = 1;
     try { at = Math.min(total, Math.max(1, parseInt(localStorage.getItem(KEY), 10) || 1)); } catch (e) {}
     const show = i => {

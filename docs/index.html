@@ -16,7 +16,8 @@
 
 <div class="wrap home">
 
-  <section class="vhero">
+  <section class="stage">
+    <img class="stage-bg" src="img/s1.webp" alt="" width="1920" height="1080" fetchpriority="high">
     <div class="vh-say">
       <p class="vh-hi" id="welcome">Diploma in Entrepreneurship – Level 4</p>
       <h1>Build a real business in 12 sessions.</h1>
@@ -28,7 +29,6 @@
       <p class="batchline" id="batchLine" style="display:none"></p>
       <p class="by">With Ms. Maria · Learnovate Qatar</p>
     </div>
-    <div class="venture" id="venture"></div>
   </section>
 
   <div id="installbar"></div>
@@ -36,6 +36,11 @@
   <section class="sect">
     <div class="now" id="thisweek"></div>
   </section>
+
+  <section class="sect vhero"><div class="vsay2"><h2>Your business grows, block by block</h2>
+      <p>Each session gives you one Project Build. Finish it and the block changes. Twelve blocks make your business plan and your pitch.</p>
+      <img src="img/w-gears.webp" alt="" loading="lazy" width="880" height="960"></div>
+    <div class="venture" id="venture"></div></section>
 
   <section class="sect">
     <div class="sect-hd"><h2>From idea to pitch</h2>
@@ -46,42 +51,42 @@
   <!-- explore -->
   <section class="sect">
     <div class="sect-hd"><h2>Your toolkit</h2></div>
-    <div class="grid g3 exg">
+    <div class="grid g3 exg pics">
       <a class="ex" href="what-is-entrepreneurship.html">
-        <div class="ic" data-ic="compass"></div>
+        <img class="art" src="img/t-compass.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>What entrepreneurship is</h3>
           <p>The meaning, the five clusters, the VENTURE stages and how the course works, on one page.</p></div></a>
       <a class="ex" href="lab.html">
-        <div class="ic" data-ic="business"></div>
+        <img class="art" src="img/t-shop.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>My Business Lab</h3>
           <p>Write your business once, then use every tool on it: structure, SWOT, PESTLE, competitors, break-even.</p></div></a>
       <a class="ex" href="units.html">
-        <div class="ic" data-ic="slides"></div>
+        <img class="art" src="img/t-notebook.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>Unit summaries</h3>
           <p>The big ideas of each unit on one page, with questions to test yourself.</p></div></a>
       <a class="ex" href="study.html">
-        <div class="ic" data-ic="study"></div>
+        <img class="art" src="img/t-bulb.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>Study</h3>
           <p>Flashcards for every session, plus the glossary and a search box.</p></div></a>
       <a class="ex" href="frameworks.html">
-        <div class="ic" data-ic="frameworks"></div>
+        <img class="art" src="img/t-puzzle.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>Frameworks</h3>
           <p>The main ideas drawn as charts and diagrams.</p></div></a>
       <a class="ex" href="quizzes.html">
-        <div class="ic" data-ic="quiz"></div>
+        <img class="art" src="img/t-target.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>Quizzes</h3>
           <p>One practice quiz for each session. You see your score straight away.</p></div></a>
       <a class="ex" href="install.html" id="exInstall">
-        <div class="ic" data-ic="install"></div>
+        <img class="art" src="img/t-phone.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>Install the app</h3>
           <p>Put Entrepreneurship on your home screen. Opens like an app and
              works offline.</p></div></a>
       <a class="ex" href="exams.html">
-        <div class="ic" data-ic="exam"></div>
+        <img class="art" src="img/t-badge.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>Midterm and final</h3>
           <p>The midterm is after Session 7. The final is after Session 12.</p></div></a>
       <a class="ex" href="templates.html">
-        <div class="ic" data-ic="download"></div>
+        <img class="art" src="img/t-tools.webp" alt="" loading="lazy" width="480" height="480">
         <div><h3>Templates and downloads</h3>
           <p>Word templates for your Project Builds, and all the handouts and slides.</p></div></a>
     </div>
@@ -176,7 +181,7 @@ renderOn(async () => {
   const tw = document.getElementById("thisweek"), cb = document.getElementById("contBtn");
   if (next) {
     const mat = await weekMaterials(next.n), q1 = getQuiz(next.n);
-    tw.innerHTML = `<div class="now-l">
+    tw.innerHTML = `<img class="now-pic" src="img/c${next.n}.webp" alt="" width="800" height="675"><div class="now-l">
         <p class="now-k">Now · Session ${next.n}</p>
         <h2>${esc(next.t)}</h2>
         <p>${esc(next.aim)}</p>
@@ -200,7 +205,7 @@ renderOn(async () => {
 
   /* the road: units, sessions, and what you build in each */
   document.getElementById("units").innerHTML = COURSE.units.map((u, i) => `
-    <div class="rcol"><div class="rh"><span>${u.n} · <a href="units.html#u${i + 1}">${esc(u.t)}</a></span><h3>${esc(u.d)}</h3></div>
+    <div class="rcol"><img class="rh-pic" src="img/t-${["bulb", "coins", "megaphone", "trophy"][i]}.webp" alt="" loading="lazy" width="480" height="480"><div class="rh"><span>${u.n} · <a href="units.html#u${i + 1}">${esc(u.t)}</a></span><h3>${esc(u.d)}</h3></div>
       ${u.weeks.map(n => `<a class="rs ${ready.includes(n) ? "" : "off"} ${stepDone(n) ? "on" : ""}" href="${go(n)}">
         <b>${stepDone(n) ? "✓" : n}</b><span><strong>${esc(week(n).t)}</strong>
         <em>${esc(COURSE.project[n - 1].t)}</em></span></a>`).join("")}</div>`).join("");

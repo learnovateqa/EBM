@@ -83,7 +83,7 @@ function examDone() {
 function examIntro() {
   const ok = who() && CONFIG.scriptUrl;
   page.innerHTML = crumbs + `
-    <header class="shead"><div class="big">${ic(X.id === "midterm" ? "exam" : "flag", 42)}</div>
+    <header class="shead pic" style="--pic:url(img/s${X.after}.webp)"><div class="big">${ic(X.id === "midterm" ? "exam" : "flag", 42)}</div>
       <div><span class="badge">After Session ${X.after}</span><h1>${esc(X.t)}</h1>
         <div class="model">${Q.questions.length} questions. One attempt.</div></div></header>
     ${CONFIG.scriptUrl ? "" : `<div class="note mt14"><div class="k">Not connected yet</div>The exam starts when Ms. Maria connects her Google Sheet.</div>`}
@@ -103,7 +103,7 @@ function intro() {
   if (X) { examIntro(); return; }
   const best = getQuiz(N);
   page.innerHTML = crumbs + `
-    <header class="shead"><div class="big">${String(N).padStart(2, "0")}</div>
+    <header class="shead pic" style="--pic:url(img/s${N}.webp)"><div class="big">${String(N).padStart(2, "0")}</div>
       <div><span class="badge">Practice quiz</span><h1>${esc(week(N).t)}</h1>
         <div class="model">${Q.questions.length} questions. No time limit.</div></div></header>
     ${CONFIG.scriptUrl ? "" : `<div class="note mt14"><div class="k">Not connected yet</div>
