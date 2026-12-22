@@ -57,6 +57,7 @@ async function logOut() {
   signOut();
   location.href = "signin.html?out=1";
 }
+const teacherIn = () => { try { return !!sessionStorage.getItem("ent.teacher"); } catch (e) { return false; } };
 const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2)
   .map(x => x[0]).join("").toUpperCase();
 
@@ -271,6 +272,41 @@ const NAV_TOOLS = [
 const PAGE_ART = { "sessions.html": "climb", "frameworks.html": "puzzle", "study.html": "bulb", "lab.html": "shop", "units.html": "notebook",
   "templates.html": "tools", "quizzes.html": "target", "skills.html": "team", "tools.html": "laptop", "exams.html": "badge", "progress.html": "bars", "help.html": "talk",
   "install.html": "phone", "what-is-entrepreneurship.html": "compass", "signin.html": "key", "teacher.html": "clipboard" };
+/* ───────── the floating "How to use" button ─────────
+   What to do on this page first, then the way through a session. */
+const HOW = {
+  "index.html": ["Press the yellow button to open your next session.", "Type the name of your business. It then shows in your Lab.", "Open My timetable to see the dates of your classes."],
+  "sessions.html": ["Tap a session to open it.", "A session in your batch opens on its date and time.", "Press Open Session to see the slides, handout, E-workbook and quiz."],
+  "session.html": ["Look at the slides first.", "Do the practice quiz.", "Fill in the E-workbook in the activity, and press Send.", "Do the exit ticket before you go home."],
+  "slides.html": ["Swipe, or use the arrows, to change the slide.", "Press the full screen button to make the slides bigger."],
+  "ewb.html": ["Type in the boxes. Your work saves as you type.", "Press Send to Ms. Maria when you finish.", "The answers open after you press Send."],
+  "quiz.html": ["Choose one answer for each question.", "Your score shows at the end. The answers do not show.", "Take a screenshot of your score and send it to Ms. Maria."],
+  "quizzes.html": ["Choose a session to open its practice quiz.", "You can take a practice quiz again."],
+  "exams.html": ["An exam opens when Ms. Maria opens it for your batch.", "You can take each exam once."],
+  "study.html": ["Choose a deck. Tap the card to turn it over.", "Press I know this, or Go over again.", "Use Glossary or Search to find a word."],
+  "lab.html": ["Fill in My business first.", "Then open the other tools. They use the same business.", "Your work saves as you type."],
+  "progress.html": ["See the sessions you finished, your scores and your grades.", "Mark each Project Build when it is done."],
+  "templates.html": ["Tap a template to download it.", "Open it in Word and fill it in."],
+  "signin.html": ["Choose Student or Teacher.", "New student? Choose I am new. Type your name, contact number and email address.", "Take a screenshot of your code. It works when Ms. Maria accepts you."],
+  "teacher.html": ["Batches and schedule: add a batch with its first date and class days.", "Students: copy the invite link and send it to your students.", "When they register, choose a batch and press Accept.", "Press Send code, so the student can sign in.", "Workbooks, Grades and Progress show their work."]
+};
+function howTo() {
+  const page = location.pathname.split("/").pop() || "index.html", teach = page === "teacher.html";
+  const list = a => `<ol>${a.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`;
+  const steps = ["Sign in with your code.", "Open the session and look at the slides.", "Fill in the E-workbook and press Send to Ms. Maria.", "Do the practice quiz. Send a screenshot of your score.", "Study with the flashcards."];
+  document.body.insertAdjacentHTML("beforeend", `
+    <button class="howbtn" id="howBtn" aria-haspopup="dialog" aria-label="How to use this page"><b aria-hidden="true">?</b><span>How to use</span></button>
+    <dialog class="how" id="howBox" aria-labelledby="howT"><div class="how-in">
+      <div class="how-hd"><h2 id="howT" tabindex="-1" autofocus>How to use</h2><button class="how-x" id="howX" aria-label="Close">✕</button></div>
+      ${HOW[page] ? `<h3>${teach ? "Start here" : "On this page"}</h3>${list(HOW[page])}` : ""}
+      ${teach || page === "signin.html" || page === "session.html" ? "" : `<h3>Each session</h3>${list(steps)}`}
+      <div class="how-ft">${teach ? "" : `<a class="btn" href="help.html">Read the full guide</a>`}
+        <a class="btn ghost" href="${teach ? "help.html" : "install.html"}">${teach ? "See the student guide" : "Install the app"}</a></div></div></dialog>`);
+  const box = document.getElementById("howBox");
+  document.getElementById("howBtn").onclick = () => box.showModal();
+  document.getElementById("howX").onclick = () => box.close();
+  box.addEventListener("click", e => { if (e.target === box) box.close(); });
+}
 function buildChrome(current) {
   const hr = document.querySelector(".wrap > .hero"), pa = PAGE_ART[current];
   if (hr && pa) { hr.classList.add("pic"); hr.insertAdjacentHTML("beforeend", `<img class="hpic" src="img/w-${pa}.webp" alt="" width="880" height="960">`); }
@@ -297,6 +333,7 @@ function buildChrome(current) {
                <a href="progress.html">${ic("progress", 17)}My progress</a>
                <button type="button" class="out" id="meOut">${ic("logout", 17)}Log out</button>
              </div></div>`
+        : teacherIn() ? `<a class="btn sm teach" href="teacher.html">Portal</a>`
         : `<a class="btn sm signin-top" href="signin.html">Sign in</a>`}
       <button class="iconbtn" id="sizeBtn" aria-label="Larger text" title="Larger text">AA</button>
       <button class="iconbtn" id="menuBtn" aria-label="Open menu">☰</button>
@@ -373,7 +410,7 @@ function buildChrome(current) {
     </footer>`);
 
   /* not signed in → Ms. Maria cannot see anything they do. Say so, gently. */
-  if (!w && CONFIG.scriptUrl && !/^(signin|teacher)\.html$/.test(current)) {
+  if (!w && !teacherIn() && CONFIG.scriptUrl && !/^(signin|teacher)\.html$/.test(current)) {
     let hide = false; try { hide = sessionStorage.getItem("ent.nosignbar") === "1"; } catch (e) {}
     if (!hide) {
       document.querySelector("header.top").insertAdjacentHTML("afterend", `
@@ -387,6 +424,7 @@ function buildChrome(current) {
       };
     }
   }
+  howTo();
   heartbeat();
   /* a session due to open while the page is open: redraw at that moment */
   setInterval(() => {

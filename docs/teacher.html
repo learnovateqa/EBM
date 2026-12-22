@@ -364,6 +364,8 @@ const freshCode = () => { const abc = "ACDEFGHJKLMNPQRTUVWXY34679";
 async function show(data) {
   $("gate").classList.add("hid");
   $("portal").classList.remove("hid");
+  const top = document.querySelector(".signin-top, .top .teach");
+  if (top) top.outerHTML = `<button class="btn ghost sm teach" id="toutTop">Sign out</button>`;
   initTabs();
   paint(data);
   paintConn();
@@ -493,7 +495,7 @@ document.addEventListener("click", e => {
   if (e.target.id === "addBtn") addStudent();
   if (e.target.id === "refresh") refresh();
   if (e.target.id === "testBtn") testConn();
-  if (e.target.id === "tout") { try { sessionStorage.removeItem(TKEY); } catch (x) {}
+  if (e.target.id === "tout" || e.target.id === "toutTop") { try { sessionStorage.removeItem(TKEY); } catch (x) {}
     location.reload(); }
 });
 

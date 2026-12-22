@@ -16,14 +16,29 @@
 
 <div class="wrap narrow">
   <section class="hero slim">
-    <p class="eyebrow">Students</p>
+    <p class="eyebrow">Sign in</p>
     <h1 id="ttl">Welcome</h1>
-    <p id="ttlSub">Sign in with your code, or register if you are new.</p>
+    <p id="ttlSub">Choose who you are, then sign in.</p>
   </section>
 
   <div class="card tint mt20" id="stateCard" style="display:none"></div>
 
-  <div class="pick mt20" role="tablist" id="pick">
+  <div class="roles mt20" role="group" aria-label="Who are you?" id="roles">
+    <button id="roleS" aria-pressed="true"><img src="img/t-notebook.webp" alt="" width="480" height="480"><span><b>Student</b>Sign in or register</span></button>
+    <button id="roleT" aria-pressed="false"><img src="img/t-clipboard.webp" alt="" width="480" height="480"><span><b>Teacher</b>Ms. Maria only</span></button>
+  </div>
+
+  <!-- teacher -->
+  <div class="card mt14" id="paneT" hidden>
+    <h2>Teacher sign in</h2>
+    <div class="field"><label for="tcode">Your teacher code</label>
+      <input class="big" id="tcode" type="password" autocomplete="off"></div>
+    <button class="btn wide big" id="tgo">Open the Teacher portal</button>
+    <div class="note mt14" id="tmsg" style="display:none" role="status"></div>
+  </div>
+
+  <div id="paneS">
+  <div class="pick mt14" role="tablist" id="pick">
     <button role="tab" id="tabIn" aria-controls="paneIn">I have a code</button>
     <button role="tab" id="tabNew" aria-controls="paneNew">I am new</button>
   </div>
@@ -64,8 +79,9 @@
     </form>
     <div id="regDone" hidden></div>
   </div>
+  </div>
 
-  <p class="center sm mt20"><a href="index.html">Look around without a code</a> &nbsp;·&nbsp; <a href="teacher.html">Teacher portal</a></p>
+  <p class="center sm mt20"><a href="index.html">Look around without a code</a></p>
 </div>
 
 <script src="config.js"></script>
@@ -99,6 +115,27 @@ function choose(isNew) {
 }
 el("tabIn").onclick = () => choose(false);
 el("tabNew").onclick = () => choose(true);
+
+/* ── student or teacher ── */
+function role(teacher) {
+  el("roleT").setAttribute("aria-pressed", teacher); el("roleS").setAttribute("aria-pressed", !teacher);
+  el("paneT").hidden = !teacher; el("paneS").hidden = teacher;
+}
+el("roleS").onclick = () => role(false);
+el("roleT").onclick = () => { role(true); el("tcode").focus(); };
+el("tcode").addEventListener("keydown", e => { if (e.key === "Enter") el("tgo").click(); });
+el("tgo").onclick = async () => {
+  const code = el("tcode").value.trim(), m = el("tmsg"), b = el("tgo");
+  const say = t => { m.style.display = "block"; m.innerHTML = `<div class="k">Check this</div>${t}`; };
+  if (!code) { say("Type your teacher code."); return; }
+  b.disabled = true; b.textContent = "Checking…";
+  const r = await api("teacher", { teacherCode: code, op: "list" });
+  if (r && r.ok) { try { sessionStorage.setItem("ent.teacher", code); } catch (e) {} location.href = "teacher.html"; return; }
+  b.disabled = false; b.textContent = "Open the Teacher portal";
+  say(r && r.error === "wrong teacher code" ? "That is not the code in your Apps Script."
+    : r && /Change TEACHER_CODE/.test(r.error || "") ? "Change TEACHER_CODE in your Apps Script first. It still says CHANGE-ME."
+    : "Could not reach your Sheet. Check your internet and try again.");
+};
 
 /* ── register ── */
 const REGKEY = "ent.reg", DEVKEY = "ent.device";
@@ -241,5 +278,6 @@ document.getElementById("code").addEventListener("keydown",
 /* a link from Ms. Maria (signin.html?new=1) opens the form; a waiting student sees the code again */
 choose(!!getReg() || new URLSearchParams(location.search).has("new"));
 if (getReg()) showDone(false);
+role(new URLSearchParams(location.search).get("as") === "teacher");
 </script>
 </body></html>
