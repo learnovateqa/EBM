@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Practice quiz — Entrepreneurship</title>
+<title>Quiz — Entrepreneurship</title>
 <meta name="theme-color" content="#113058">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
@@ -43,29 +43,64 @@
 <script src="course.js"></script>
 <script src="app.js"></script>
 <script>
-buildChrome("quizzes.html");
+const X = EXAMS.find(x => x.id === new URLSearchParams(location.search).get("x")) || null;   // midterm or final
+buildChrome(X ? "exams.html" : "quizzes.html");
 const N = Math.max(1, Math.min(12, parseInt(new URLSearchParams(location.search).get("n") || "1", 10) || 1));
 const page = document.getElementById("page"), LET = "ABCD";
 const crumbs = `<div class="crumbs"><a href="index.html">Entrepreneurship</a><span>›</span>
-  <a href="session.html?n=${N}">Session ${N}</a><span>›</span>Practice quiz</div>`;
-const KEEP = "ent.quiz:s" + N + ":" + ((who() || {}).code || "");
+  ${X ? `<a href="exams.html">Midterm and final</a><span>›</span>${X.t}` : `<a href="session.html?n=${N}">Session ${N}</a><span>›</span>Practice quiz`}</div>`;
+const ID = X ? X.id : "s" + N, KEEP = "ent.quiz:" + ID + ":" + ((who() || {}).code || "");
 let Q, S = null;                       // S = { mode, at, picks[], seen{} }
 const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify(S)); } catch (e) {} };
 const drop = () => { S = null; try { sessionStorage.removeItem(KEEP); } catch (e) {} };
 
 const s = document.createElement("script");
-s.src = `quizzes/s${N}.js`;
+s.src = `quizzes/${ID}.js`;
 s.onload = () => { Q = window.QUIZ; begin(); };
-s.onerror = () => { page.innerHTML = crumbs + `<div class="locked-box">The quiz for Session ${N} is not ready yet.</div>`; };
+s.onerror = () => { page.innerHTML = crumbs + `<div class="locked-box">This quiz did not load. Check your internet and open the page again.</div>`; };
 document.head.appendChild(s);
 
 function begin() {
-  if (!batchAllows(N)) { page.innerHTML = crumbs + lockedBox("s" + N, "The Session " + N + " quiz"); return; }
+  if (X) {
+    refreshLinks();
+    const lock = () => { page.innerHTML = crumbs + lockedBox(X.id, "The " + X.t.toLowerCase()); };
+    if (!itemAccess(X.id).open) { lock(); window.addEventListener("linksupdated", () => { if (!S && itemAccess(X.id).open) begin(); }); return; }
+    if (getExam(X.id)) { examDone(); return; }
+  } else if (!batchAllows(N)) { page.innerHTML = crumbs + lockedBox("s" + N, "The Session " + N + " quiz"); return; }
   try { S = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
   S ? draw() : intro();
 }
 
+function examDone() {
+  const r = getExam(X.id);
+  page.innerHTML = crumbs + `<div class="card mt14"><h2>You have finished this exam</h2>
+    <p>${r ? `Your score: <b>${Math.round(r.s / r.t * 100)}%</b> (${r.s} of ${r.t}).` : "Ms. Maria has your score."} An exam can be taken once.</p>
+    <p class="mt14" style="display:flex;gap:9px;flex-wrap:wrap"><a class="btn ghost sm" href="exams.html">Back to the exams</a>
+      <button class="btn ghost sm" id="allow">Ms. Maria said I can take it again</button></p></div>`;
+  /* the Sheet still refuses a second try unless she removed the first line */
+  document.getElementById("allow").onclick = () => { examIntro(); scrollTo(0, 0); };
+}
+function examIntro() {
+  const ok = who() && CONFIG.scriptUrl;
+  page.innerHTML = crumbs + `
+    <header class="shead"><div class="big">${ic(X.id === "midterm" ? "exam" : "flag", 42)}</div>
+      <div><span class="badge">After Session ${X.after}</span><h1>${esc(X.t)}</h1>
+        <div class="model">${Q.questions.length} questions. One attempt.</div></div></header>
+    ${CONFIG.scriptUrl ? "" : `<div class="note mt14"><div class="k">Not connected yet</div>The exam starts when Ms. Maria connects her Google Sheet.</div>`}
+    ${who() ? "" : `<div class="note mt14"><div class="k">You are not signed in</div><a href="signin.html">Sign in with your code</a> first.</div>`}
+    <div class="card mt14"><h2>Before you start</h2><ul class="tick">
+      <li>You can take this exam one time only.</li>
+      <li>You can go back and change an answer until you press “See my score”.</li>
+      <li>Your answers stay on this page if you lose your internet.</li>
+      <li>You do not see the answers at the end.</li>
+      <li>Take a screenshot of your score and send it to Ms. Maria.</li></ul>
+      <p class="mt14"><button class="btn" id="start" ${ok ? "" : "disabled"}>Start the exam</button></p></div>`;
+  document.getElementById("start").onclick = () => {
+    S = { mode: "test", at: 0, picks: Q.questions.map(() => null), seen: {} }; keep(); draw(); scrollTo(0, 0); };
+}
+
 function intro() {
+  if (X) { examIntro(); return; }
   const best = getQuiz(N);
   page.innerHTML = crumbs + `
     <header class="shead"><div class="big">${String(N).padStart(2, "0")}</div>
@@ -95,7 +130,7 @@ function draw(note) {
   const last = i === Q.questions.length - 1, locked = S.seen[i] !== undefined, pr = S.mode === "practice";
   page.innerHTML = crumbs + `
     <div class="bar"><i style="width:${done / Q.questions.length * 100}%"></i></div>
-    <div class="meta"><span>Question ${i + 1} of ${Q.questions.length}</span><span>${pr ? "Practice" : "Quiz"} · ${done} answered</span></div>
+    <div class="meta"><span>Question ${i + 1} of ${Q.questions.length}</span><span>${X ? "Exam" : pr ? "Practice" : "Quiz"} · ${done} answered</span></div>
     <div class="card mt14">
       <span class="pill">${esc(Q.topics[q.t])}</span>
       <h2 class="qq" id="qt" tabindex="-1">${esc(q.q)}</h2>
@@ -109,14 +144,14 @@ function draw(note) {
       ${last ? `<button class="btn" id="fin">See my score</button>` : `<button class="btn" id="nx">Next →</button>`}
     </div>
     <div class="dots" aria-label="Questions">${Q.questions.map((_, k) => `<button data-j="${k}" class="${S.picks[k] !== null ? "a" : ""} ${k === i ? "c" : ""}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>
-    <p class="mt14"><button class="btn ghost sm" id="stop">Stop and start again</button></p>`;
+    ${X ? "" : `<p class="mt14"><button class="btn ghost sm" id="stop">Stop and start again</button></p>`}`;
   const go = k => { S.at = k; keep(); draw(); scrollTo(0, 0); document.getElementById("qt").focus({ preventScroll: true }); };
   page.querySelectorAll(".opt").forEach(b => b.onclick = () => { S.picks[i] = +b.dataset.k; keep(); draw(); });
   page.querySelectorAll("[data-j]").forEach(b => b.onclick = () => go(+b.dataset.j));
   document.getElementById("pv").onclick = () => go(i - 1);
   if (!last) document.getElementById("nx").onclick = () => go(i + 1);
   else document.getElementById("fin").onclick = finish;
-  document.getElementById("stop").onclick = () => { drop(); intro(); scrollTo(0, 0); };
+  if (!X) document.getElementById("stop").onclick = () => { drop(); intro(); scrollTo(0, 0); };
   const c = document.getElementById("chk");
   if (c) c.onclick = async () => {
     c.disabled = true; c.textContent = "Checking…";
@@ -142,33 +177,37 @@ async function finish() {
   const me = who() || {};
   const r = await api("quiz", { quiz: Q.id, mode: S.mode, code: me.code || "", name: me.name || "", picks: S.picks });
   if (!(r && r.ok)) {
-    draw(r && /not on the list/i.test(r.error || "") ? "Your code is not on Ms. Maria's list. Ask her to check it."
+    if (r && /already taken/i.test(r.error || "")) { drop(); examDone(); return; }
+    draw(r && /not open/i.test(r.error || "") ? "This exam is not open now. Your answers are safe. Tell Ms. Maria."
+      : r && /not on the list/i.test(r.error || "") ? "Your code is not on Ms. Maria's list. Ask her to check it."
       : "No score yet. The site could not reach Ms. Maria's sheet. Your answers are safe. Check your internet and press “See my score” again.");
     return;
   }
   const test = S.mode === "test", old = getQuiz(N);
-  if (test && (!old || r.score / r.total >= old.s / old.t)) setQuiz(N, r.score, r.total);
+  if (X) setExam(X.id, r.score, r.total);
+  else if (test && (!old || r.score / r.total >= old.s / old.t)) setQuiz(N, r.score, r.total);
   drop();
   page.innerHTML = crumbs + `
     <div class="result" id="result">
-      <div class="muted2">Diploma in Entrepreneurship · Session ${N} ${test ? "quiz" : "practice"}</div>
+      <div class="muted2">Diploma in Entrepreneurship · ${X ? X.t : `Session ${N} ${test ? "quiz" : "practice"}`}</div>
       <div class="who">${esc(me.name || "No name: not signed in")}${me.code ? " · " + esc(me.code) : ""}</div>
       <div class="pc mt14">${r.pct}%</div>
       <div>${r.score} of ${r.total} right</div>
-      <div class="muted2">${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}${me.code ? " · attempt " + r.attempt : ""}</div>
+      <div class="muted2">${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}${me.code && !X ? " · attempt " + r.attempt : ""}</div>
       <div class="tp">${Object.entries(r.topics).map(([t, x]) => `<span>${esc(Q.topics[t])}</span><b>${x.right}/${x.total}</b>
         <i><u style="width:${x.right / x.total * 100}%"></u></i>`).join("")}</div>
     </div>
     <div class="card mt14"><h2>Now take a screenshot</h2>
-      <p class="sm">Send it to Ms. Maria. ${r.pct === 100 ? "You know every topic in this session."
+      <p class="sm">Send it to Ms. Maria. ${X ? "Look at the sessions with the lowest score. Read those handouts again."
+        : r.pct === 100 ? "You know every topic in this session."
         : "Look at the topic with the lowest score. Read that part of your handout, then try again."}</p>
       <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
-        <button class="btn sm" id="again">Try again</button>
+        ${X ? `<a class="btn ghost sm" href="exams.html">Back to the exams</a>` : `<button class="btn sm" id="again">Try again</button>
         <a class="btn ghost sm" href="${week(N).ready.handout}" target="_blank" rel="noopener">Open the handout</a>
         <a class="btn ghost sm" href="study.html?w=${N}">Flashcards</a>
-        <a class="btn ghost sm" href="session.html?n=${N}">Back to Session ${N}</a></div></div>`;
+        <a class="btn ghost sm" href="session.html?n=${N}">Back to Session ${N}</a>`}</div></div>`;
   scrollTo(0, 0);
-  document.getElementById("again").onclick = () => { intro(); scrollTo(0, 0); };
+  if (!X) document.getElementById("again").onclick = () => { intro(); scrollTo(0, 0); };
 }
 </script>
 </body></html>

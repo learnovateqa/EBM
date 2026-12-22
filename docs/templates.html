@@ -46,14 +46,14 @@
   <section class="hero">
     <p class="eyebrow">Download, fill in, print</p>
     <h1>Templates and downloads</h1>
-    <p>Blank documents for your Project Builds. Type in the Word file, or print the PDF and write by hand.</p>
+    <p>Blank documents for your Project Builds. Type in the Word or Excel file, or print the PDF and write by hand.</p>
     <div class="row"><a class="btn" href="templates/All-Templates.zip" download>
       <span data-ic="download"></span>Download all as ZIP</a></div>
   </section>
 
   <section class="sect">
     <div class="sect-hd"><h2>For your Project Builds</h2>
-      <div class="sub">More templates come with each new session.</div></div>
+      <div class="sub">One or more for each session, and one for the complete plan.</div></div>
     <div class="grid g2" id="writing"></div>
   </section>
 
@@ -84,7 +84,20 @@ const WRITING = [
   { id: "Personal-Development-Plan", icon: "handout", t: "Personal Development Plan", when: "Session 1", d: "Three skills you will build, with a SMART goal for each.", inside: "My business · Strengths · Three skills · Monthly check" },
   { id: "My-Business-on-One-Page", icon: "handout", t: "My Business on One Page", when: "Session 2", d: "Your direction and your structure on one page.", inside: "Vision · Mission · Objectives · Organisational structure" },
   { id: "Market-Research-and-Feasibility-Report", icon: "handout", t: "Market Research and Feasibility Report", when: "Session 3", d: "Your evidence, and your decision: go, change it, or stop.", inside: "Need · Segment · Method · SWOT · PESTLE · Feasibility" },
-  { id: "Competitor-Analysis", icon: "handout", t: "Competitor Analysis", when: "Session 3", d: "Three real competitors, side by side.", inside: "Price · Place · Better than me · Worse than me · The gap" }
+  { id: "Competitor-Analysis", icon: "handout", t: "Competitor Analysis", when: "Session 3", d: "Three real competitors, side by side.", inside: "Price · Place · Better than me · Worse than me · The gap" },
+  { id: "Business-Model-Canvas", icon: "handout", t: "Business Model Canvas", when: "Session 4", d: "Nine boxes on one page.", inside: "Customers · Value · Channels · Money · Resources · Partners" },
+  { id: "Compliance-Checklist", icon: "handout", t: "Establishment and Compliance Checklist", when: "Session 5", d: "What your business needs to exist legally, with dates and names.", inside: "Legal form · CR and licence · Location · Contracts · Calendar" },
+  { id: "My-Numbers", icon: "handout", t: "My Numbers", when: "Session 6", d: "Your money file. Type in the light yellow boxes. The rest calculates by itself.", inside: "Startup budget · Break-even · 12-month cash flow · 13 weeks · Made-up example", xlsx: true },
+  { id: "Funding-Proposal", icon: "handout", t: "Funding Proposal", when: "Session 7", d: "How much, for what, and what return.", inside: "Request · Evidence · Use · Runway · Risks" },
+  { id: "Brand-and-Marketing-Strategy", icon: "handout", t: "Brand and Digital Marketing Strategy", when: "Session 8", d: "Your brand on one page, and one campaign you can measure.", inside: "7Ps · Brand identity · Channels · Calendar · Results" },
+  { id: "Sales-and-Customer-Plan", icon: "handout", t: "Sales and Customer Acquisition Plan", when: "Session 9", d: "Your funnel, your sales talk and your customer list.", inside: "Funnel · Targets · Leads · CRM · Retention" },
+  { id: "Staffing-Plan", icon: "handout", t: "Staffing Plan", when: "Session 10", d: "The people you need, when, and at what cost.", inside: "Roles · Timing · Wages · Weekly schedule" },
+  { id: "Job-Description", icon: "handout", t: "Job Description", when: "Session 10", d: "One page for one role.", inside: "Purpose · Tasks · Reports to · Skills · Indicators" },
+  { id: "Operations-Plan", icon: "handout", t: "Operations Plan", when: "Session 11", d: "How the daily work keeps your promise.", inside: "Steps · Suppliers · Quality · Tools · Dashboard" },
+  { id: "Standard-Operating-Procedure", icon: "handout", t: "Standard Operating Procedure (SOP)", when: "Session 11", d: "Written steps that a new person can follow.", inside: "Task · Steps · Check · Test" },
+  { id: "Risk-and-Launch-Roadmap", icon: "handout", t: "Risk and Launch Roadmap", when: "Session 12", d: "What could go wrong, and what happens next.", inside: "Risk register · Plan B · Growth · Roadmap · First seven days" },
+  { id: "Pitch-Outline", icon: "handout", t: "Pitch Outline", when: "Session 12", d: "Your five minutes, part by part.", inside: "Problem · Evidence · Model · Team · Money · Questions" },
+  { id: "Business-Plan", icon: "handout", t: "Business Plan", when: "All sessions", d: "The complete plan. Copy your twelve Project Builds here.", inside: "Twelve parts · Roadmap · Last check" }
 ];
 
 const card = x => `<article class="tpl">
@@ -93,10 +106,10 @@ const card = x => `<article class="tpl">
   <p>${esc(x.d)}</p>
   <div class="inside">${esc(x.inside)}</div>
   <div class="acts">
-    <a class="btn sm" href="${T}${x.id}.docx" download>
+    ${x.xlsx ? `<a class="btn sm" href="${T}${x.id}.xlsx" download>${ic("download", 16)}Excel</a>` : `<a class="btn sm" href="${T}${x.id}.docx" download>
       ${ic("download", 16)}Word</a>
     <a class="btn ghost sm" href="${T}${x.id}.pdf" target="_blank" rel="noopener">
-      ${ic("handout", 16)}Print</a>
+      ${ic("handout", 16)}Print</a>`}
   </div>
 </article>`;
 

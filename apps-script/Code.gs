@@ -30,7 +30,7 @@ var T_BATCHES   = 'Batches';
 var T_GRADES    = 'Grades';
 
 var HEAD_STUDENTS = ['Code', 'Name', 'Added', 'Email', 'Phone', 'Batch'];
-var VERSION = 6;   // the Teacher portal checks this to know the script is up to date
+var VERSION = 7;   // the Teacher portal checks this to know the script is up to date
 var HEAD_PROGRESS = ['Updated', 'Code', 'Name', 'Sessions done', 'Project steps',
                      'Cards known', 'Cards total', 'Quizzes taken', 'Best quiz %',
                      'Their business', 'Midterm %', 'Final %', 'Workbooks sent'];
@@ -328,15 +328,32 @@ function quizKey(id) {
 /* practice mode: is this one answer right? It never says which one is */
 function checkOne(b) {
   var K = quizKey(b.quiz), i = Number(b.i);
-  if (!K || !(i >= 0 && i < K.key.length)) return { ok: false, error: 'no answers for this quiz' };
+  if (!K || K.kind !== 'quiz' || !(i >= 0 && i < K.key.length)) return { ok: false, error: 'no answers for this quiz' };
   return { ok: true, right: K.key[i] === Number(b.pick) };
 }
-/* the whole quiz: marked, saved in Scores, and only the score goes back */
+/* An exam opens for a batch in the Teacher portal: "Open", or its date in Qatar time (UTC+3). */
+function examOpen(code, id) {
+  var sc = withBatch({}, code).schedule, it = sc && sc[id];
+  if (!it) return false;
+  if (it.open === 'open') return true;
+  if (it.open === 'closed' || !it.date) return false;
+  var d = String(it.date).split('-').map(Number), h = String(it.time || '00:00').split(':').map(Number);
+  return Date.now() >= Date.UTC(d[0], d[1] - 1, d[2], (h[0] || 0) - 3, h[1] || 0);
+}
+/* the whole quiz: marked, saved in Scores, and only the score goes back.
+   An exam can be taken once. To let a student take it again, delete the
+   student's line for that exam in the Scores tab of the Sheet. */
 function markQuiz(b) {
   var id = String(b.quiz || ''), K = quizKey(id);
   if (!K) return { ok: false, error: 'no answers for this quiz' };
   var code = String(b.code || '').trim().toUpperCase();
   if (code && !onTheList(code)) return { ok: false, error: 'not on the list' };
+  var exam = K.kind !== 'quiz';
+  if (exam && !code) return { ok: false, error: 'not on the list' };
+  if (exam && !examOpen(code, id)) return { ok: false, error: 'exam not open' };
+  if (exam && rows(sheet(T_SCORES, HEAD_SCORES)).some(function (r) {
+    return String(r[1]).trim().toUpperCase() === code && String(r[4]) === K.name;
+  })) return { ok: false, error: 'exam already taken' };
   var picks = b.picks || [], score = 0, topics = {};
   K.key.forEach(function (k, i) {
     var t = K.topic[i];
@@ -345,7 +362,7 @@ function markQuiz(b) {
     if (picks[i] !== null && picks[i] !== undefined && picks[i] !== '' && Number(picks[i]) === k) { score++; topics[t].right++; }
   });
   var total = K.key.length, pct = Math.round(score / total * 100);
-  var mode = b.mode === 'practice' ? 'practice' : 'test';
+  var mode = b.mode === 'practice' && !exam ? 'practice' : 'test';
   var sh = sheet(T_SCORES, HEAD_SCORES);
   var before = rows(sh).filter(function (r) {
     return code && String(r[1]).trim().toUpperCase() === code && String(r[4]) === K.name && String(r[8]) === mode;

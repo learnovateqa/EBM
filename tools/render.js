@@ -91,7 +91,7 @@ ${s.parts.map((p, pi) => `<div class="part"><div class="ph"><u>${pi + 1}</u><div
 <div class="sec keep"><h2>Summary</h2><p><b>${e(s.big)}</b></p><table>${s.points.map(([a, b]) => `<tr><td style="width:42mm"><b>${e(a)}</b></td><td>${e(b)}</td></tr>`).join("")}</table><div class="rem"><b>Remember:</b> ${e(s.remember)}</div></div>
 <div class="sec"><h2>Quick self-check</h2><p>Say each answer aloud. Then look back and check.</p><ol>${s.selfq.map(q => `<li>${e(q)}</li>`).join("")}</ol></div>
 <div class="sec"><h2>Words to know</h2>${table({ h: ["Word", "Meaning"], r: g })}</div>
-<p>See you in the next session. <b>Ms. Maria</b></p></body></html>`;
+<p>${n < 12 ? "See you in the next session." : "You have finished the course. Now open your business."} <b>Ms. Maria</b></p></body></html>`;
 }
 
 (async () => {

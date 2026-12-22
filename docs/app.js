@@ -517,7 +517,8 @@ function whenOf(it) {
 }
 /* key: "s3", "midterm", "final" → { open, when, why } */
 function itemAccess(key) {
-  if (!MYBATCH.batch || !MYBATCH.schedule) return { open: true, when: null, why: "nobatch" };
+  /* sessions are open to everybody without a batch; an exam waits for Ms. Maria */
+  if (!MYBATCH.batch || !MYBATCH.schedule) return { open: key !== "midterm" && key !== "final", when: null, why: "nobatch" };
   const it = MYBATCH.schedule[key];
   const when = whenOf(it);
   const mode = it ? (it.open || "auto") : "auto";
@@ -539,7 +540,7 @@ function lockLine(key) {
 /* the full box shown in place of a locked page */
 function lockedBox(key, what) {
   const a = itemAccess(key);
-  return `<div class="locked-box"><b>${esc(what)} is not open for ${esc(MYBATCH.batch)} yet.</b><br>` +
+  return `<div class="locked-box"><b>${esc(what)} is not open${MYBATCH.batch ? " for " + esc(MYBATCH.batch) : ""} yet.</b><br>` +
     (a.why === "date" ? `It opens on <b>${esc(fmtWhen(a.when))}</b>. Come back then — it opens by itself.`
                       : "Ms. Maria will open it for your batch.") + `</div>`;
 }
@@ -564,11 +565,11 @@ function renderOn(fn) {
 
 /* the two exams */
 const EXAMS = [
-  { id: "midterm", t: "Mid-course exam", after: 7,
-    d: "Everything from Session 1 to Session 7 (Units 1 and 2).",
+  { id: "midterm", t: "Midterm exam", after: 7,
+    d: "30 questions. Everything from Session 1 to Session 7 (Units 1 and 2).",
     slots: [["slides", "Review slides"], ["paper", "Exam paper"], ["quiz", "Online exam"]] },
   { id: "final", t: "Final exam", after: 12,
-    d: "The whole course, Sessions 1 to 12.",
+    d: "40 questions. The whole course, Sessions 1 to 12.",
     slots: [["slides", "Review slides"], ["paper", "Exam paper"], ["quiz", "Online exam"]] }
 ];
 

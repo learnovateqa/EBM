@@ -28,8 +28,9 @@
     <h2>How the exams work</h2>
     <ul class="tick">
       <li>The midterm covers Sessions 1 to 7. The final covers everything.</li>
+      <li>You can take each exam once. You need internet and your student code.</li>
       <li>You do not see the answers. Take a screenshot of your score and send it to Ms. Maria.</li>
-            <li>The final exam is one part. Your business plan and 5-minute pitch are the other part.</li>
+      <li>The final exam is one part. Your business plan and 5-minute pitch are the other part.</li>
     </ul>
   </div>
 </div>
@@ -40,6 +41,7 @@
 <script src="charts.js"></script>
 <script>
 buildChrome("exams.html");
+refreshLinks();              // always look for the newest opening times
 const $ = id => document.getElementById(id);
 
 renderOn(async () => {
@@ -51,26 +53,27 @@ renderOn(async () => {
     const pc = res && res.t ? Math.round(res.s / res.t * 100) : null;
 
     const acc = itemAccess(x.id);
+    /* the online exam is on this site; the other tiles appear only when Ms. Maria adds a link */
     const tiles = x.slots.map(([key, label]) => {
       const L = acc.open ? linkAt(`${x.id}.${key}`) : null;
       const icon = ic(key === "slides" ? "slides" : key === "paper" ? "handout" : "quiz", 17);
-      if (!L) return `<span class="mat off">
+      const own = key === "quiz" && !L;
+      if (own && !acc.open) return `<span class="mat off"><span class="mtop"><span class="ic">${icon}</span>
+          <span class="tag soon">Closed</span></span><span class="nm">${label}</span></span>`;
+      if (!L && !own) return "";
+      return `<a class="mat" href="${own ? "quiz.html?x=" + x.id : esc(L.url)}"${own ? "" : ' target="_blank" rel="noopener"'}>
           <span class="mtop"><span class="ic">${icon}</span>
-            <span class="tag soon">Soon</span></span>
-          <span class="nm">${label}</span></span>`;
-      return `<a class="mat" href="${esc(L.url)}" target="_blank" rel="noopener">
-          <span class="mtop"><span class="ic">${icon}</span>
-            <span class="tag">Open</span></span>
-          <span class="nm">${esc(L.label || label)}</span></a>`;
+            <span class="tag">${pc !== null && own ? "Done" : "Open"}</span></span>
+          <span class="nm">${esc((L && L.label) || label)}</span></a>`;
     }).join("");
 
     return `<section class="sect">
       <header class="shead">
-        <div class="big" style="color:var(--steel-deep)">${ic(x.id === "midterm" ? "exam" : "flag", 42)}</div>
+        <div class="big" style="color:#CAD1E1">${ic(x.id === "midterm" ? "exam" : "flag", 42)}</div>
         <div>
           <span class="badge">After Session ${x.after}</span>
           ${acc.when ? `<span class="badge" style="margin-left:6px">${esc(MYBATCH.batch)} · ${esc(fmtWhen(acc.when))}</span>` : ""}
-          ${acc.open ? "" : `<div class="sm" style="color:var(--steel-ink);font-weight:600;margin-top:6px">${esc(lockLine(x.id))}</div>`}
+          ${acc.open ? "" : `<div class="sm" style="color:#CAD1E1;font-weight:600;margin-top:6px">${esc(lockLine(x.id))}</div>`}
           <h1 style="font-size:1.5rem">${esc(x.t)}</h1>
           <div class="model">${esc(x.d)}</div>
         </div>
@@ -78,7 +81,7 @@ renderOn(async () => {
 
       <div class="card mt14">
         <h2>What you need</h2>
-        <div class="sub">Added by Ms. Maria when the exam is ready.</div>
+        <div class="sub">The exam opens when Ms. Maria opens it for your batch.</div>
         <div class="mats" style="grid-template-columns:repeat(2,1fr)">${tiles}</div>
       </div>
 

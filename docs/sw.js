@@ -5,13 +5,13 @@
    reload. Without one, the last copy is used so the site still opens.
    (The first version did it the other way round — cache first — which is
    why changes could take a while to appear.) */
-const CACHE = "ent-v1";
+const CACHE = "ent-v2";
 const SHELL = [
   "index.html", "sessions.html", "session.html", "slides.html", "ewb.html", "quiz.html",
   "lab.html", "study.html", "frameworks.html", "units.html", "quizzes.html", "exams.html",
   "progress.html", "templates.html", "teacher.html", "signin.html", "help.html",
   "install.html", "what-is-entrepreneurship.html",
-  "ewb/s1.js", "ewb/s2.js", "ewb/s3.js", "quizzes/s1.js", "quizzes/s2.js", "quizzes/s3.js",
+  ...Array.from({ length: 12 }, (_, i) => [`ewb/s${i + 1}.js`, `quizzes/s${i + 1}.js`]).flat(),
   "app.css", "app.js", "charts.js", "course.js", "config.js", "manifest.json",
   "fonts/poppins-400.woff2", "fonts/poppins-500.woff2", "fonts/poppins-600.woff2", "fonts/poppins-700.woff2",
   "icon-192.png", "icon-512.png", "favicon-32.png", "favicon-16.png", "apple-touch-icon.png",

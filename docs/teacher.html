@@ -326,7 +326,7 @@ function paint(data) {
       (data ? " on the Sheet." : " listed in config.js.")
     : "Nobody yet.";
   /* an older Apps Script does not know about email and phone */
-  const oldScript = data && !(data.version >= 5);
+  const oldScript = data && !(data.version >= 7);
   $("verNote").style.display = oldScript ? "block" : "none";
   $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>Batches and timetables, quiz and
     exam scores, automatic E-workbook drafts, and students' email and phone will not work

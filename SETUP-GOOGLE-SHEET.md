@@ -39,6 +39,14 @@ It is not in this repository, because it contains the answers. **Never upload it
 | "Change TEACHER_CODE" | The script still says `CHANGE-ME`. Change it, then publish a new version |
 | "Could not reach the Sheet" | Access must be **Anyone**, and the link must end in `/exec` |
 
+## Opening the midterm and the final
+Both exams are closed until you open them, and each student can take each exam **once**.
+1. **Teacher portal → Batches**: put your students in a batch.
+2. In that batch, choose a date and time for *Midterm exam* or *Final exam* (Qatar time), or choose **Open now**. Press **Save**.
+3. After the exam, choose **Closed**.
+
+If a student had a real problem and must take it again, open the Sheet, go to the **Scores** tab and delete that student's line for the exam. The student then opens the exam and presses **Ms. Maria said I can take it again**. If you do not delete the line, the Sheet refuses the second try.
+
 ## When new sessions are added
 You get a new private file, because new quizzes need new answers.
 Paste it over the old script, type your teacher code again and save. Then:
