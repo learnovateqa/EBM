@@ -1,5 +1,5 @@
-/* The diagnostic: what the student page and the Teacher portal both need. No answers here.
-   Areas 0 and 1 are English and numbers. Areas 2 to 13 are Sessions 1 to 12. */
+/* The diagnostic and the entry exam: what the student page and the Teacher portal both need. No answers here.
+   In the entry exam, areas 0 and 1 are English and numbers. Areas 2 to 13 are Sessions 1 to 12. */
 const DIAG_AREAS = [
   { s: [], tip: "Give the handout one day before class. Read each question aloud. Sit this student beside a strong reader." },
   { s: [6, 7], tip: "Do the maths on the board in small steps. Let them use a calculator. Start before Session 6." },
@@ -24,6 +24,8 @@ const DIAG_ABOUT = [
   ["num", "Working with numbers is…", ["Easy for me", "A little hard", "Very hard"]],
   ["tech", "Using a computer is…", ["Easy for me", "A little hard", "Very hard"]],
   ["why", "What do you want most from this course?", ["Start my own business", "Grow my business", "Get a better job", "Learn something new"]]];
+const DIAG_RATE = ["New to me", "I know a little", "I can explain it"];   /* saved as r1 to r12, one for each session */
+const DIAG_EX = ["starting a business, new ideas", "planning, leading, departments", "customers, SWOT, interviews", "Business Model Canvas, goals", "licences, contracts, records", "costs, price, profit", "loans, investors, budgets", "brand, adverts, social media", "talking to customers, closing a sale", "hiring, teams, feedback", "daily work, stock, AI tools", "growing, danger, business plan"];
 const DIAG_WRITE = [
   ["w1", "Think of a business you know well. What does it do, who buys from it, and how does it earn money?"],
   ["w2", "You want to open a small business. What do you do in the first three months?"],

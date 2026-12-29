@@ -30,12 +30,13 @@ var T_SCORES    = 'Scores';
 var T_BATCHES   = 'Batches';
 var T_GRADES    = 'Grades';
 var T_REG       = 'Registrations';
-var T_DIAG      = 'Diagnostic';
+var T_DIAG      = 'Student diagnostic';
+var T_ENTRY     = 'Entry exam';
 
 var HEAD_STUDENTS = ['Code', 'Name', 'Added', 'Email', 'Phone', 'Batch'];
 var HEAD_REG = ['When', 'Code', 'Name', 'Email', 'Phone', 'Device'];   // waiting for you to accept
 var HEAD_DIAG = ['When', 'Code', 'Name', 'Score', 'Out of', '%', 'By area (JSON)', 'About and written answers (JSON)', 'By question'];   // by question: 1 right, 0 wrong, ? does not know yet
-var VERSION = 10;   // the Teacher portal checks this to know the script is up to date
+var VERSION = 11;   // the Teacher portal checks this to know the script is up to date
 var HEAD_PROGRESS = ['Updated', 'Code', 'Name', 'Sessions done', 'Project steps',
                      'Cards known', 'Cards total', 'Quizzes taken', 'Best quiz %',
                      'Their business', 'Midterm %', 'Final %', 'Workbooks sent'];
@@ -63,7 +64,7 @@ function doPost(e) {
   /* one at a time, so two students saving together never overwrite a row */
   var lock = null;
   try {
-    if (/^(progress|workbook|quiz|setlinks|teacher|register|diagnostic)$/.test(action)) {
+    if (/^(progress|workbook|quiz|setlinks|teacher|register|diagnostic|entryexam)$/.test(action)) {
       lock = LockService.getScriptLock();
       lock.waitLock(25000);
     }
@@ -77,7 +78,8 @@ function doPost(e) {
     if (action === 'answers')  return json(workbookAnswers(body));
     if (action === 'check')    return json(checkOne(body));
     if (action === 'quiz')     return json(markQuiz(body));
-    if (action === 'diagnostic') return json(saveDiagnostic(body));
+    if (action === 'diagnostic') return json(saveDiagnostic(body, 'diag'));
+    if (action === 'entryexam') return json(saveDiagnostic(body, 'entry'));
     if (action === 'mygrades') return json(myGrades(body));
     return json({ ok: false, error: 'Unknown action: ' + action });
   } catch (err) {
@@ -306,7 +308,7 @@ function doTeacher(b) {
   if (op === 'decline')   return settleRegistration(b, false);
   if (op === 'savebatch') return saveBatch(b);
   if (op === 'delbatch')  return deleteBatch(b);
-  if (op === 'diagnostics') return { ok: true, version: VERSION, diagnostics: listDiagnostics() };
+  if (op === 'diagnostics') return { ok: true, version: VERSION, diagnostics: listDiagnostics('diag'), entry: listDiagnostics('entry') };
   if (op === 'cleardiag') return clearDiagnostic(b);
   if (op === 'scores')    return { ok: true, version: VERSION, scores: listScores() };
   if (op === 'grades')    return { ok: true, version: VERSION, grades: listGrades('') };
@@ -448,8 +450,9 @@ function markQuiz(b) {
   if (code && mode === 'test') copyScore(code, b.name, K.kind, pct, K.name);
   return { ok: true, version: VERSION, score: score, total: total, pct: pct, topics: topics, attempt: before + 1 };
 }
-/* ── the diagnostic: before Session 1, one time ───────────────── */
-/* It is not a grade. It never goes to Scores, Progress or Grades. */
+/* ── the diagnostic and the entry exam: before Session 1, one time ─ */
+function diagTab(part) { return sheet(part === 'entry' ? T_ENTRY : T_DIAG, HEAD_DIAG); }
+/* They are not a grade. They never go to Scores, Progress or Grades. */
 function readDiag(r) {
   var area = {}, about = {};
   try { area = JSON.parse(r[6]); } catch (e) {}
@@ -457,11 +460,11 @@ function readDiag(r) {
   return { when: r[0], code: codeOf(r[1]), name: String(r[2] || ''), score: Number(r[3]) || 0,
            total: Number(r[4]) || 0, pct: Number(r[5]) || 0, topics: area, about: about, marks: String(r[8] || '').replace(/^m/, '') };
 }
-function saveDiagnostic(b) {
-  var K = quizKey('diag'), code = codeOf(b.code);
+function saveDiagnostic(b, part) {
+  var K = quizKey(part), code = codeOf(b.code);
   if (!K) return { ok: false, error: 'no answers for this quiz' };
   if (!onTheList(code)) return { ok: false, error: 'not on the list' };
-  var sh = sheet(T_DIAG, HEAD_DIAG), old = rows(sh).filter(function (r) { return codeOf(r[1]) === code; })[0], d;
+  var sh = diagTab(part), old = rows(sh).filter(function (r) { return codeOf(r[1]) === code; })[0], d;
   if (!old) {
     if (!b.picks || b.picks.length !== K.key.length) return { ok: false, error: 'not finished' };
     var score = 0, topics = {}, about = {}, given = b.about || {}, marks = 'm';   // the m keeps it as text in the Sheet
@@ -472,19 +475,19 @@ function saveDiagnostic(b) {
       if (right) { score++; topics[t].right++; }
       marks += right ? '1' : Number(b.picks[i]) === K.dk ? '?' : '0';
     });
-    Object.keys(given).slice(0, 20).forEach(function (k) { about[String(k).slice(0, 20)] = String(given[k]).slice(0, 1500); });
+    Object.keys(given).slice(0, 40).forEach(function (k) { about[String(k).slice(0, 20)] = String(given[k]).slice(0, 1500); });
     old = [new Date(), code, plain(b.name), score, K.key.length, Math.round(score / K.key.length * 100), JSON.stringify(topics), JSON.stringify(about), marks];
     sh.appendRow(old);
     d = readDiag(old);
   } else { d = readDiag(old); d.already = true; }
   return { ok: true, version: VERSION, already: !!d.already, score: d.score, total: d.total, pct: d.pct, topics: d.topics };
 }
-function listDiagnostics() { return rows(sheet(T_DIAG, HEAD_DIAG)).map(readDiag); }
-/* lets one student take the check again */
+function listDiagnostics(part) { return rows(diagTab(part)).map(readDiag); }
+/* lets one student take the diagnostic or the entry exam again */
 function clearDiagnostic(b) {
-  var code = codeOf(b.code), sh = sheet(T_DIAG, HEAD_DIAG), d = rows(sh);
+  var code = codeOf(b.code), sh = diagTab(b.part === 'entry' ? 'entry' : 'diag'), d = rows(sh);
   for (var i = d.length - 1; i >= 0; i--) if (codeOf(d[i][1]) === code) sh.deleteRow(i + 2);
-  return { ok: true, version: VERSION, diagnostics: listDiagnostics() };
+  return { ok: true, version: VERSION, diagnostics: listDiagnostics('diag'), entry: listDiagnostics('entry') };
 }
 
 /* best quiz %, midterm % and final % also go into the Progress row */
@@ -658,6 +661,7 @@ function setUpTheSheet() {
   sheet(T_BATCHES, HEAD_BATCHES);
   sheet(T_REG, HEAD_REG);
   sheet(T_DIAG, HEAD_DIAG);
+  sheet(T_ENTRY, HEAD_DIAG);
   var sh = book().getSheetByName(T_STUDENTS);
   if (rows(sh).length === 0) sh.appendRow(['ENT-001', 'First Student', new Date()]);
 }

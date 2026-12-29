@@ -62,11 +62,14 @@ for (const id in QZ) {
   const key = [], pub = q.q.map(([t, text, ...opts]) => {
     const order = opts.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    if (id === "diag") {   // only 12 stories: give A, B and C the same number of best answers
+      const to = [0, 2, 1, 2, 0, 1, 1, 0, 2, 0, 1, 2][key.length], at = order.indexOf(0); [order[to], order[at]] = [order[at], order[to]];
+    }
     key.push(order.indexOf(0));
-    return { t, q: text, o: order.map(i => opts[i]).concat(id === "diag" ? ["I do not know yet"] : []) };
+    return { t, q: text, o: order.map(i => opts[i]).concat((id === "diag" || id === "entry") ? ["I do not know yet"] : []) };
   });
   const quizId = isN ? "s" + id : id, name = isN ? `Session ${id} quiz` : q.name;
-  ANS.quiz[quizId] = { name, kind: isN ? "quiz" : id === "diag" ? "diagnostic" : id, key, topic: q.q.map(x => x[0]), ...(id === "diag" ? { dk: 3 } : {}) };
+  ANS.quiz[quizId] = { name, kind: isN ? "quiz" : id === "diag" || id === "entry" ? "diagnostic" : id, key, topic: q.q.map(x => x[0]), ...(id === "diag" || id === "entry" ? { dk: 3 } : {}) };
   fs.writeFileSync(path.join(docs, "quizzes", quizId + ".js"),
     `/* Questions only. The marking happens in Ms. Maria's private Apps Script. */\nwindow.QUIZ = ${JSON.stringify({ id: quizId, topics: q.topics, questions: pub }, null, 1)};\n`);
 }

@@ -147,10 +147,10 @@
     <!-- workbooks -->
     <div class="pane" id="pDiag">
       <div class="card">
-        <h2>Diagnostic</h2>
-        <p style="margin:6px 0 0">Students do it one time, before Session 1. It covers all 12 sessions. It is not a grade.</p>
+        <h2>Diagnostic and entry exam</h2>
+        <p style="margin:6px 0 0">Students do both one time, before Session 1. The <b>diagnostic</b> shows what they think they know. The <b>entry exam</b> gives a real score. They are not part of the course grade.</p>
         <div class="inv-b mt14"><button class="btn sm" id="dgCopy">Copy the message for students</button><a class="btn ghost sm" id="dgWa" target="_blank" rel="noopener">Send on WhatsApp</a>
-          <a class="btn ghost sm" href="check.html">See the questions</a><button class="btn ghost sm" id="dgRef">Refresh</button></div>
+          <a class="btn ghost sm" href="check.html">See the diagnostic</a><a class="btn ghost sm" href="check.html?exam">See the exam</a><button class="btn ghost sm" id="dgRef">Refresh</button></div>
         <p class="muted sm mt14" id="dgState" aria-live="polite"></p>
       </div>
       <div id="dgOut"></div>
@@ -291,6 +291,8 @@
 <script src="app.js"></script>
 <script src="diagnostic.js"></script>
 <script src="quizzes/diag.js"></script>
+<script>window.DQ = window.QUIZ;</script>
+<script src="quizzes/entry.js"></script>
 <script src="charts.js"></script>
 <script>
 buildChrome("teacher.html");
@@ -350,7 +352,7 @@ function codeMessage(s) {
     .filter(x => x[1] && x[1] > Date.now()).sort((a, b) => a[1] - b[1])[0];
   return `Hello ${s.name.split(" ")[0]}, you are accepted for ${COURSE.title}.\n\nYour code: ${s.code}` +
     (s.batch ? `\nYour batch: ${s.batch}` : "") + (next ? `\nNext class: ${itemName(next[0])}, ${fmtWhen(next[1])}` : "") +
-    `\n\nSign in here: ${SITE}signin.html\n\nBefore Session 1, please do the diagnostic: ${SITE}check.html\n\nMs. Maria`;
+    `\n\nSign in here: ${SITE}signin.html\n\nBefore Session 1, please do two things. 1. The diagnostic: ${SITE}check.html 2. The entry exam: ${SITE}check.html?exam\n\nMs. Maria`;
 }
 const sendLinks = s => (s.phone ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(codeMessage(s))}">Send code on WhatsApp</a>` : "") +
   (s.email ? `<a class="btn ghost sm" href="mailto:${esc(s.email)}?subject=${encodeURIComponent("Your code for " + COURSE.title)}&body=${encodeURIComponent(codeMessage(s))}">Send code by email</a>` : "");
@@ -422,9 +424,9 @@ function paint(data) {
       (data ? " on the Sheet." : " listed in config.js.")
     : "Nobody yet.";
   /* an older Apps Script does not know about email and phone */
-  const oldScript = data && !(data.version >= 10);
+  const oldScript = data && !(data.version >= 11);
   $("verNote").style.display = oldScript ? "block" : "none";
-  $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>The diagnostic does not work until you paste the
+  $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>The diagnostic and the entry exam do not work until you paste the
     new private script into your Sheet's Apps Script and choose
     <b>Deploy → Manage deployments → Edit → New version → Deploy</b>. The steps are on the Setup tab.`;
   paintRegs((data && data.registrations) || [], !!data && data.version >= 8);
@@ -778,8 +780,8 @@ document.addEventListener("click", e => { if (e.target.id === "wbRefresh") loadW
 window.addEventListener("paneshown", e => { if (e.detail === "pWb") loadWorkbooks(); });
 
 /* ───────── the diagnostic ───────── */
-var DG = null;   /* results from the Sheet; null = not loaded yet */
-const DG_MSG = `Hello, please do the diagnostic before Session 1. It shows me what you know about entrepreneurship and business management now. It takes about one hour. You can stop and continue on the same phone or computer. It is not an exam. If you do not know an answer, choose “I do not know yet”.\n\n${SITE}check.html\n\nMs. Maria`;
+var DG = null, EN = [];   /* diagnostics and entry exams from the Sheet; DG null = not loaded yet */
+const DG_MSG = `Hello, please do two things before Session 1.\n\n1. The diagnostic (about 20 minutes). It is not an exam. Tell me about you and what you know now.\n${SITE}check.html\n\n2. The entry exam (about 50 minutes). You see your score at the end. It is not part of your course grade. If you do not know an answer, choose “I do not know yet”.\n${SITE}check.html?exam\n\nYou can stop and continue on the same phone or computer.\n\nMs. Maria`;
 $("dgCopy").onclick = e => copyText(DG_MSG, e.target);
 $("dgWa").href = "https://wa.me/?text=" + encodeURIComponent(DG_MSG);
 $("dgRef").onclick = () => loadDiag();
@@ -787,59 +789,73 @@ async function loadDiag() {
   if (!CONFIG.scriptUrl) { $("dgState").textContent = "Connect the Sheet to receive the diagnostics."; return; }
   $("dgState").textContent = "Loading…";
   const r = await api("teacher", { teacherCode: getTC(), op: "diagnostics" });
-  if (r && r.ok && r.diagnostics) { DG = r.diagnostics; paintDiag(); }
+  if (r && r.ok && r.entry) { DG = r.diagnostics; EN = r.entry; paintDiag(); }
   else $("dgState").innerHTML = r && r.ok ? "Your Sheet is running an older script, so the diagnostic cannot start yet. Setup tab → <b>Updating your Apps Script</b>." : "Could not reach the Sheet. Press Refresh.";
 }
 const dgBar = (t, r, n, extra) => { const l = diagLevel(r, n), pc = Math.round(r / n * 100);
   return `<li><div><b>${esc(t)}</b><span>${["New", "Knows some", "Strong"][l]} · ${pc}%</span></div><i class="dbar" aria-hidden="true"><u style="width:${Math.max(2, pc)}%"></u></i>${extra || ""}</li>`; };
-/* what this student may need, from the answers and from what they say about themselves */
-function dgNeeds(d) {
-  const T = d.topics || {}, low = k => T[k] && diagLevel(T[k].right, T[k].total) === 0, hard = k => /hard/i.test(d.about[k] || ""), very = k => /very/i.test(d.about[k] || ""), out = [];
-  if (low(0) || very("read")) out.push("Help with reading"); else if (hard("read")) out.push("Reading is a little hard");
-  if (very("speak")) out.push("Needs time to speak"); else if (hard("speak")) out.push("Speaking is a little hard");
-  if (low(1) || very("num")) out.push("Help with numbers"); else if (hard("num")) out.push("Numbers are a little hard");
-  if (very("tech")) out.push("Help with the computer"); else if (hard("tech")) out.push("Computer is a little hard");
-  if (/not yet/i.test(d.about.idea || "")) out.push("No business idea yet");
+/* what this student may need, from the exam and from what they say about themselves. d or e can be missing */
+function dgNeeds(d, e) {
+  const T = (e || {}).topics || {}, A = (d || {}).about || {}, low = k => T[k] && diagLevel(T[k].right, T[k].total) === 0, very = k => /very/i.test(A[k] || ""), out = [];
+  if (low(0) || very("read")) out.push("Help with reading");
+  if (very("speak")) out.push("Needs time to speak");
+  if (low(1) || very("num")) out.push("Help with numbers");
+  if (very("tech")) out.push("Help with the computer");
+  if (/not yet/i.test(A.idea || "")) out.push("No business idea yet");
   return out;
 }
-/* the questions this student missed, in one area: a wrong idea is not the same as "I do not know yet" */
-function dgMiss(d, k) {
-  const at = window.QUIZ.questions.map((x, i) => x.t === k ? i : -1).filter(i => i >= 0), get = m => at.filter(i => (d.marks || "")[i] === m).map(i => window.QUIZ.questions[i].q);
+/* the exam questions this student missed, in one area: a wrong idea is not the same as "I do not know yet" */
+function dgMiss(e, k) {
+  const at = window.QUIZ.questions.map((x, i) => x.t === k ? i : -1).filter(i => i >= 0), get = m => at.filter(i => (e.marks || "")[i] === m).map(i => window.QUIZ.questions[i].q);
   const bad = get("0"), dk = get("?");
   return bad.length + dk.length ? `<details class="dgm"><summary>See ${bad.length + dk.length} to work on</summary>${bad.length ? `<p><b>Wrong answer</b></p><ul>${bad.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${dk.length ? `<p><b>Does not know yet</b></p><ul>${dk.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</details>` : "";
 }
-/* the plan for this student: which sessions need more time */
-function dgSum(d, names) {
-  const by = [[], [], []]; names.forEach((t, k) => { const x = (d.topics || {})[k]; if (x && k > 1) by[diagLevel(x.right, x.total)].push(k - 1); });
-  const m = d.marks || "", wrong = m.split("0").length - 1, dk = m.split("?").length - 1, lv = d.pct >= 75 ? "Strong knowledge" : d.pct >= 40 ? "Some knowledge" : "Beginner";
-  const L = (t, a) => a.length ? `<div><dt>${t}</dt><dd>${a.length === 12 ? "All 12 sessions" : sessWords(a)}</dd></div>` : "";
-  return `<div class="dgsum"><h3>${lv}: ${d.pct}%</h3><p>${d.score} right, ${wrong} wrong, ${dk} “I do not know yet”.</p><dl class="dgab">${L("Needs more time", by[0])}${L("Knows some of it", by[1])}${L("Strong. Give the “fast student” tasks", by[2])}</dl></div>`;
+const dgLevel = e => e.pct >= 75 ? "Strong knowledge" : e.pct >= 40 ? "Some knowledge" : "Beginner";
+function dgSum(e) {
+  const by = [[], [], []]; window.QUIZ.topics.forEach((t, k) => { const x = (e.topics || {})[k]; if (x && k > 1) by[diagLevel(x.right, x.total)].push(k - 1); });
+  const m = e.marks || "", L = (t, a) => a.length ? `<div><dt>${t}</dt><dd>${a.length === 12 ? "All 12 sessions" : sessWords(a)}</dd></div>` : "";
+  return `<div class="dgsum"><h3>Entry exam: ${e.score} of ${e.total} (${e.pct}%). ${dgLevel(e)}</h3><p>${e.score} right, ${m.split("0").length - 1} wrong, ${m.split("?").length - 1} “I do not know yet”.</p><dl class="dgab">${L("Needs more time", by[0])}${L("Knows some of it", by[1])}${L("Strong. Give the “fast student” tasks", by[2])}</dl></div>`;
+}
+/* what they think they know, beside what they really know */
+function dgCompare(d, e) {
+  const rows = DQ.topics.map((t, i) => {
+    const say = DIAG_RATE.indexOf(d.about["r" + (i + 1)]), st = (d.marks || "")[i], x = e && (e.topics || {})[i + 2], lv = x ? diagLevel(x.right, x.total) : -1;
+    const note = say < 0 || lv < 0 ? "" : say === 2 && lv < 2 ? "Thinks they know it. Check this" : say === 1 && lv === 0 ? "Knows less than they think" : lv === 2 && say < 2 || say === 0 && x.right >= 3 ? "Knows more than they think" : "";
+    return `<tr><td><b>${i + 1}. ${esc(t)}</b></td><td data-l="Says">${esc(DIAG_RATE[say] || "No answer")}</td><td data-l="Story">${st === "1" ? "Good answer" : st === "?" ? "Does not know yet" : "Not the best answer"}</td>${e ? `<td data-l="Exam">${x ? `${x.right} of ${x.total}` : "–"}</td><td class="x">${note}</td>` : ""}</tr>`; }).join("");
+  return `<h3 class="mt20">What they say and what they know</h3><table class="dgc"><thead><tr><th>Session</th><th>They say</th><th>Story question</th>${e ? "<th>Entry exam</th><th></th>" : ""}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 const dgWritten = d => `<h3 class="mt20">In their own words</h3><dl class="dgab wr">${DIAG_WRITE.map(([k, q]) => `<dt>${esc(q)}</dt><dd>${esc((d.about[k] || "").trim() || "No answer")}</dd>`).join("")}</dl>`;
+function dgOne(p) {
+  const { d, e } = p, names = window.QUIZ.topics;
+  return `<details class="card gc dgs" data-code="${esc(p.code)}"><summary><b>${esc(p.name || p.code)}</b><span class="gtag">${dgNeeds(d, e).map(x => `<i>${esc(x)}</i>`).join("")}<span class="pc">${e ? `Exam ${e.score} of ${e.total}` : "No exam yet"}</span></span></summary>
+    ${e ? dgSum(e) : `<div class="note mt14">This student has not taken the entry exam yet.</div>`}
+    ${d ? `<h3 class="mt20">About this student</h3><dl class="dgab dgcols">${DIAG_ABOUT.map(([k, q]) => d.about[k] ? `<div><dt>${esc(q)}</dt><dd>${esc(d.about[k])}</dd></div>` : "").join("")}${d.about.help ? `<div><dt>How can Ms. Maria help you?</dt><dd>${esc(d.about.help)}</dd></div>` : ""}</dl>${dgCompare(d, e)}${dgWritten(d)}`
+      : `<div class="note mt14">This student has not done the diagnostic yet.</div>`}
+    ${e ? `<h3 class="mt20">Entry exam, area by area</h3><ul class="dlist two">${names.map((t, k) => { const x = (e.topics || {})[k]; return x ? dgBar(k > 1 ? `${k - 1}. ${t}` : t, x.right, x.total, dgMiss(e, k)) : ""; }).join("")}</ul>` : ""}
+    <div class="inv-b mt20 dgb"><button class="btn sm" data-print>Print this report</button>${d ? `<button class="btn ghost sm" data-again="diag">Diagnostic again</button>` : ""}${e ? `<button class="btn ghost sm" data-again="entry">Exam again</button>` : ""}</div></details>`;
+}
 function paintDiag() {
-  const list = DG.filter(d => inFilter(d.code)).sort((a, b) => a.pct - b.pct), done = new Set(DG.map(d => d.code));
-  const wait = STUDENTS.filter(s => !done.has(s.code)), names = window.QUIZ.topics;
-  $("dgState").textContent = `${list.length} finished` + (wait.length ? `, ${wait.length} still to do.` : ".");
+  const by = {}; DG.forEach(d => (by[d.code] = by[d.code] || { code: d.code, name: d.name }).d = d); EN.forEach(e => (by[e.code] = by[e.code] || { code: e.code, name: e.name }).e = e);
+  const list = Object.values(by).filter(p => inFilter(p.code)).sort((a, b) => (a.e ? a.e.pct : 101) - (b.e ? b.e.pct : 101)), ex = list.filter(p => p.e).map(p => p.e);
+  const open = new Set([...document.querySelectorAll(".dgs[open]")].map(x => x.dataset.code));
+  const no = k => STUDENTS.filter(s => !(by[s.code] || {})[k]), nd = no("d"), ne = no("e"), who = (t, a) => a.length ? `<h3 class="mt20">${t} (${a.length})</h3><p>${a.map(s => esc(s.name)).join(", ")}</p>` : "";
+  $("dgState").textContent = `Diagnostic: ${list.filter(p => p.d).length} finished. Entry exam: ${ex.length} finished.`;
   if (!list.length) { $("dgOut").innerHTML = `<div class="card mt14"><h2>Nobody has finished yet</h2><p>Send the message above to your students. Their results show here.</p></div>`; return; }
-  const sum = names.map((t, k) => list.reduce((a, d) => { const x = (d.topics || {})[k]; if (x) { a.r += x.right; a.n += x.total; } return a; }, { t, k, r: 0, n: 0 })).filter(x => x.n).sort((a, b) => a.r / a.n - b.r / b.n);
-  const weak = sum.filter(x => diagLevel(x.r, x.n) < 2).slice(0, 4);
+  const sum = window.QUIZ.topics.map((t, k) => ex.reduce((a, e) => { const x = (e.topics || {})[k]; if (x) { a.r += x.right; a.n += x.total; } return a; }, { t, k, r: 0, n: 0 })).filter(x => x.n).sort((a, b) => a.r / a.n - b.r / b.n);
+  const weak = sum.filter(x => diagLevel(x.r, x.n) < 2).slice(0, 4), avg = ex.length ? Math.round(ex.reduce((a, e) => a + e.pct, 0) / ex.length) : 0;
   $("dgOut").innerHTML = `
-    <div class="gtwo mt14"><div class="card"><h2>The whole group</h2><p class="muted sm">Lowest first. This is the part of the answers that were right.</p><ul class="dlist">${sum.map(x => dgBar(x.k > 1 ? `Session ${x.k - 1}: ${x.t}` : x.t, x.r, x.n)).join("")}</ul></div>
-      <div class="card"><h2>What to do</h2>${weak.length ? `<ol class="dgdo">${weak.map(x => `<li><b>${esc(x.t)}</b>${DIAG_AREAS[x.k].s.length ? ` · ${sessWords(DIAG_AREAS[x.k].s)}` : " · every session"}<br>${esc(DIAG_AREAS[x.k].tip)}</li>`).join("")}</ol>` : "<p>This group is strong in every area. Use the “fast student” tasks in your guides.</p>"}
-        ${wait.length ? `<h3 class="mt20">Still to do (${wait.length})</h3><p>${wait.map(s => esc(s.name)).join(", ")}</p>` : ""}</div></div>
-    <h2 class="tunit">Each student</h2>
-    ${list.map(d => { const nd = dgNeeds(d); return `<details class="card gc dgs" data-code="${esc(d.code)}"><summary><b>${esc(d.name || d.code)}</b><span class="gtag">${nd.filter(x => !/little/.test(x)).map(x => `<i>${esc(x)}</i>`).join("")}<span class="pc">${d.score} of ${d.total}</span></span></summary>
-      ${dgSum(d, names)}<div class="gtwo"><ul class="dlist">${names.map((t, k) => { const x = (d.topics || {})[k]; return x ? dgBar(k > 1 ? `Session ${k - 1}: ${t}` : t, x.right, x.total, dgMiss(d, k)) : ""; }).join("")}</ul>
-        <div><dl class="dgab">${DIAG_ABOUT.map(([k, q]) => d.about[k] ? `<dt>${esc(q)}</dt><dd>${esc(d.about[k])}</dd>` : "").join("")}${d.about.help ? `<dt>How can Ms. Maria help you?</dt><dd>${esc(d.about.help)}</dd>` : ""}</dl>
-          </div></div>
-      ${dgWritten(d)}<div class="inv-b mt20 dgb"><button class="btn sm" data-print>Print this report</button><button class="btn ghost sm" data-again>Let this student take it again</button></div></details>`; }).join("")}`;
+    <div class="gtwo mt14"><div class="card"><h2>The whole group</h2>${sum.length ? `<p class="muted sm">Entry exam average: ${avg}%. Lowest area first.</p><ul class="dlist">${sum.map(x => dgBar(x.k > 1 ? `Session ${x.k - 1}: ${x.t}` : x.t, x.r, x.n)).join("")}</ul>` : "<p>Nobody has taken the entry exam yet.</p>"}</div>
+      <div class="card"><h2>What to do</h2>${weak.length ? `<ol class="dgdo">${weak.map(x => `<li><b>${esc(x.t)}</b>${DIAG_AREAS[x.k].s.length ? ` · ${sessWords(DIAG_AREAS[x.k].s)}` : " · every session"}<br>${esc(DIAG_AREAS[x.k].tip)}</li>`).join("")}</ol>` : sum.length ? "<p>This group is strong in every area. Use the “fast student” tasks in your guides.</p>" : "<p>Wait for the first entry exam.</p>"}
+        ${who("Diagnostic still to do", nd)}${who("Entry exam still to do", ne)}</div></div>
+    <h2 class="tunit">Each student</h2>${list.map(dgOne).join("")}`;
+  $("dgOut").querySelectorAll(".dgs").forEach(x => { if (open.has(x.dataset.code)) x.open = true; });
   $("dgOut").querySelectorAll("[data-print]").forEach(b => b.onclick = () => { const c = b.closest(".dgs"), m = [...c.querySelectorAll(".dgm")], was = m.map(x => x.open);
     c.classList.add("one"); document.body.classList.add("print-one"); m.forEach(x => x.open = true); print();
     c.classList.remove("one"); document.body.classList.remove("print-one"); m.forEach((x, i) => x.open = was[i]); });
   $("dgOut").querySelectorAll("[data-again]").forEach(b => b.onclick = () => twice(b, "Press again. The old result goes away", async () => {
     b.disabled = true; b.textContent = "Working…";
-    const r = await api("teacher", { teacherCode: getTC(), op: "cleardiag", code: b.closest("[data-code]").dataset.code });
-    if (r && r.ok && r.diagnostics) { DG = r.diagnostics; paintDiag(); } else { b.disabled = false; b.textContent = "It did not work. Try again"; } }));
+    const r = await api("teacher", { teacherCode: getTC(), op: "cleardiag", part: b.dataset.again, code: b.closest("[data-code]").dataset.code });
+    if (r && r.ok && r.entry) { DG = r.diagnostics; EN = r.entry; paintDiag(); } else { b.disabled = false; b.textContent = "It did not work. Try again"; } }));
 }
 window.addEventListener("paneshown", e => { if (e.detail === "pDiag") loadDiag(); });
 

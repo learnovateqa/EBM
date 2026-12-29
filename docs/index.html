@@ -199,9 +199,10 @@ renderOn(async () => {
   };
   if (!(document.activeElement && document.activeElement.id === "vName")) paintVenture();
 
-  /* a new student does the diagnostic first */
-  document.getElementById("startck").innerHTML = me && !diagDone() && doneN < 3 ? `<div class="card startck"><div><h2>Before Session 1: your diagnostic</h2>
-      <p>It shows what you know about business now. It takes about one hour, and you can stop and continue. It is not an exam.</p></div><a class="btn" href="check.html">Open the diagnostic</a></div>` : "";
+  /* a new student does the diagnostic and the entry exam first */
+  const todo = [["diag", "check.html", "Diagnostic", "About 20 minutes. Tell Ms. Maria about you."], ["entry", "check.html?exam", "Entry exam", "About 50 minutes. You see your score at the end."]], first = todo.find(t => !diagDone(t[0]));
+  document.getElementById("startck").innerHTML = me && first && doneN < 3 ? `<div class="card startck"><h2>Before Session 1: two steps</h2><div class="st2">${todo.map(([p, h, t, x], i) =>
+    `<div><b class="n">${diagDone(p) ? "✓" : i + 1}</b><p><strong>${t}</strong><br>${diagDone(p) ? "Done. Thank you." : x}</p>${diagDone(p) ? "" : `<a class="btn ${first[0] === p ? "" : "ghost"} sm" href="${h}">Open</a>`}</div>`).join("")}</div></div>` : "";
 
   /* now */
   const tw = document.getElementById("thisweek"), cb = document.getElementById("contBtn");
@@ -229,7 +230,7 @@ renderOn(async () => {
     cb.href = "study.html"; cb.textContent = "Start with the flashcards";
   }
 
-  if (document.querySelector(".startck")) { cb.href = "check.html"; cb.textContent = "Do the diagnostic"; }
+  if (document.querySelector(".startck")) { cb.href = first[1]; cb.textContent = first[0] === "diag" ? "Do the diagnostic" : "Take the entry exam"; }
 
   /* the road: units, sessions, and what you build in each */
   document.getElementById("units").innerHTML = COURSE.units.map((u, i) => `
