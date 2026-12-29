@@ -35,6 +35,7 @@
   <div id="installbar"></div>
 
   <section class="sect">
+    <div id="startck"></div>
     <div class="now" id="thisweek"></div>
     <div id="ttable"></div>
   </section>
@@ -198,6 +199,10 @@ renderOn(async () => {
   };
   if (!(document.activeElement && document.activeElement.id === "vName")) paintVenture();
 
+  /* a new student does the starting check first */
+  document.getElementById("startck").innerHTML = me && !diagDone() && doneN < 3 ? `<div class="card startck"><div><h2>Before Session 1: the starting check</h2>
+      <p>25 short questions, about 15 minutes. It is not an exam. It helps Ms. Maria to help you.</p></div><a class="btn" href="check.html">Open the check</a></div>` : "";
+
   /* now */
   const tw = document.getElementById("thisweek"), cb = document.getElementById("contBtn");
   if (next) {
@@ -223,6 +228,8 @@ renderOn(async () => {
       <p>When Ms. Maria adds a session, it opens here. You can use the Lab and the flashcards now.</p></div>`;
     cb.href = "study.html"; cb.textContent = "Start with the flashcards";
   }
+
+  if (document.querySelector(".startck")) { cb.href = "check.html"; cb.textContent = "Do the starting check"; }
 
   /* the road: units, sessions, and what you build in each */
   document.getElementById("units").innerHTML = COURSE.units.map((u, i) => `

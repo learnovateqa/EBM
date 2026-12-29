@@ -1492,6 +1492,13 @@ input.bad{border-color:#113058;border-width:2px;background:#EEF1F7}.err{font-siz
 .gnow{margin-top:16px}.gnow h3{margin:16px 0 0}
 @media print{.tbar,.ghead+.pager,.gtools,.gsw,[data-tabs]:has([data-pane=gU]){display:none!important}#gU,#gT{display:block!important}.gc,.gbig,#gT .card{box-shadow:none;border:0;padding:0 0 8pt;margin:0 0 8pt}.gbig,.gbig h2{background:none;color:#113058}.gn,.gplan,.gbig p,#gT{font-size:11pt;line-height:1.45}.gn h4,.gtag i,.ghead p{font-size:11pt}.gn h4,.gpart>h2,.gc>summary{break-after:avoid}.gc,#gT .card,.gfw{break-inside:auto!important}.gtag i,.gtag i.k{background:none;color:#2C537F}.gc>summary b:before{content:""!important;display:none}.gplan tr{break-inside:avoid}.gn p{orphans:3;widows:3}#gT{break-before:page}.howbtn{display:none}}
 
+/* the starting check */
+.startck{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-bottom:16px;background:#EEF1F7}.startck h2{margin:0}.startck p{margin:4px 0 0}
+.abq{border:0;margin:20px 0 0;padding:0;min-width:0}.abq legend{font-weight:600;padding:0;margin-bottom:8px}.abq>div{display:flex;flex-wrap:wrap;gap:8px}.abq label{position:relative;cursor:pointer}.abq input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.abq span{display:inline-flex;align-items:center;min-height:46px;padding:0 17px;border:1.5px solid #7F97B8;border-radius:99px;font-weight:500}.abq input:checked+span{background:#113058;border-color:#113058;color:#fff}.abq input:focus-visible+span{outline:3px solid #7F97B8;outline-offset:2px}
+.dlist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}.dlist li>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.dlist li span{font-size:14.5px;color:#2C537F}.dlist p{margin:5px 0 0}.dbar{display:block;height:9px;border-radius:9px;background:#CAD1E1;margin-top:6px;overflow:hidden}.dbar u{display:block;height:100%;border-radius:9px;background:#113058}
+.dgdo{padding-left:22px;margin:12px 0 0}.dgdo li{margin-bottom:14px;line-height:1.55}.dgs .pc{font-weight:700;margin-left:10px;white-space:nowrap}.dgab{margin:14px 0 0}.dgab dt{font-size:14.5px;color:#2C537F}.dgab dd{margin:0 0 10px;font-weight:600;overflow-wrap:anywhere}.dgs>.gtwo{align-items:start;gap:14px 40px}
+
 @media print{
   .howbtn,.how{display:none!important}
   @page{size:A4;margin:16mm}

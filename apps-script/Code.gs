@@ -30,10 +30,12 @@ var T_SCORES    = 'Scores';
 var T_BATCHES   = 'Batches';
 var T_GRADES    = 'Grades';
 var T_REG       = 'Registrations';
+var T_DIAG      = 'Starting check';
 
 var HEAD_STUDENTS = ['Code', 'Name', 'Added', 'Email', 'Phone', 'Batch'];
 var HEAD_REG = ['When', 'Code', 'Name', 'Email', 'Phone', 'Device'];   // waiting for you to accept
-var VERSION = 8;   // the Teacher portal checks this to know the script is up to date
+var HEAD_DIAG = ['When', 'Code', 'Name', 'Score', 'Out of', '%', 'By area (JSON)', 'About the student (JSON)'];
+var VERSION = 9;   // the Teacher portal checks this to know the script is up to date
 var HEAD_PROGRESS = ['Updated', 'Code', 'Name', 'Sessions done', 'Project steps',
                      'Cards known', 'Cards total', 'Quizzes taken', 'Best quiz %',
                      'Their business', 'Midterm %', 'Final %', 'Workbooks sent'];
@@ -61,7 +63,7 @@ function doPost(e) {
   /* one at a time, so two students saving together never overwrite a row */
   var lock = null;
   try {
-    if (/^(progress|workbook|quiz|setlinks|teacher|register)$/.test(action)) {
+    if (/^(progress|workbook|quiz|setlinks|teacher|register|diagnostic)$/.test(action)) {
       lock = LockService.getScriptLock();
       lock.waitLock(25000);
     }
@@ -75,6 +77,7 @@ function doPost(e) {
     if (action === 'answers')  return json(workbookAnswers(body));
     if (action === 'check')    return json(checkOne(body));
     if (action === 'quiz')     return json(markQuiz(body));
+    if (action === 'diagnostic') return json(saveDiagnostic(body));
     if (action === 'mygrades') return json(myGrades(body));
     return json({ ok: false, error: 'Unknown action: ' + action });
   } catch (err) {
@@ -303,6 +306,8 @@ function doTeacher(b) {
   if (op === 'decline')   return settleRegistration(b, false);
   if (op === 'savebatch') return saveBatch(b);
   if (op === 'delbatch')  return deleteBatch(b);
+  if (op === 'diagnostics') return { ok: true, version: VERSION, diagnostics: listDiagnostics() };
+  if (op === 'cleardiag') return clearDiagnostic(b);
   if (op === 'scores')    return { ok: true, version: VERSION, scores: listScores() };
   if (op === 'grades')    return { ok: true, version: VERSION, grades: listGrades('') };
   if (op === 'setgrades') return saveGrades(b);
@@ -443,6 +448,44 @@ function markQuiz(b) {
   if (code && mode === 'test') copyScore(code, b.name, K.kind, pct, K.name);
   return { ok: true, version: VERSION, score: score, total: total, pct: pct, topics: topics, attempt: before + 1 };
 }
+/* ── the starting check: before Session 1, one time ───────────── */
+/* It is not a grade. It never goes to Scores, Progress or Grades. */
+function readDiag(r) {
+  var area = {}, about = {};
+  try { area = JSON.parse(r[6]); } catch (e) {}
+  try { about = JSON.parse(r[7]); } catch (e2) {}
+  return { when: r[0], code: codeOf(r[1]), name: String(r[2] || ''), score: Number(r[3]) || 0,
+           total: Number(r[4]) || 0, pct: Number(r[5]) || 0, topics: area, about: about };
+}
+function saveDiagnostic(b) {
+  var K = quizKey('diag'), code = codeOf(b.code);
+  if (!K) return { ok: false, error: 'no answers for this quiz' };
+  if (!onTheList(code)) return { ok: false, error: 'not on the list' };
+  var sh = sheet(T_DIAG, HEAD_DIAG), old = rows(sh).filter(function (r) { return codeOf(r[1]) === code; })[0], d;
+  if (!old) {
+    if (!b.picks || b.picks.length !== K.key.length) return { ok: false, error: 'not finished' };
+    var score = 0, topics = {}, about = {}, given = b.about || {};
+    K.key.forEach(function (k, i) {
+      var t = K.topic[i], right = b.picks[i] !== null && b.picks[i] !== '' && Number(b.picks[i]) === k;
+      topics[t] = topics[t] || { right: 0, total: 0 };
+      topics[t].total++;
+      if (right) { score++; topics[t].right++; }
+    });
+    Object.keys(given).slice(0, 12).forEach(function (k) { about[String(k).slice(0, 20)] = String(given[k]).slice(0, 400); });
+    old = [new Date(), code, plain(b.name), score, K.key.length, Math.round(score / K.key.length * 100), JSON.stringify(topics), JSON.stringify(about)];
+    sh.appendRow(old);
+    d = readDiag(old);
+  } else { d = readDiag(old); d.already = true; }
+  return { ok: true, version: VERSION, already: !!d.already, score: d.score, total: d.total, pct: d.pct, topics: d.topics };
+}
+function listDiagnostics() { return rows(sheet(T_DIAG, HEAD_DIAG)).map(readDiag); }
+/* lets one student take the check again */
+function clearDiagnostic(b) {
+  var code = codeOf(b.code), sh = sheet(T_DIAG, HEAD_DIAG), d = rows(sh);
+  for (var i = d.length - 1; i >= 0; i--) if (codeOf(d[i][1]) === code) sh.deleteRow(i + 2);
+  return { ok: true, version: VERSION, diagnostics: listDiagnostics() };
+}
+
 /* best quiz %, midterm % and final % also go into the Progress row */
 function copyScore(code, name, kind, pct, what) {
   var sh = sheet(T_PROGRESS, HEAD_PROGRESS), data = rows(sh), at = -1;
@@ -613,6 +656,7 @@ function setUpTheSheet() {
   sheet(T_SCORES, HEAD_SCORES);
   sheet(T_BATCHES, HEAD_BATCHES);
   sheet(T_REG, HEAD_REG);
+  sheet(T_DIAG, HEAD_DIAG);
   var sh = book().getSheetByName(T_STUDENTS);
   if (rows(sh).length === 0) sh.appendRow(['ENT-001', 'First Student', new Date()]);
 }
