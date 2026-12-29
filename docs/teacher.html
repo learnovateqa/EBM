@@ -39,7 +39,7 @@
       <button data-pane="pTeach">Teach</button>
       <button data-pane="pStudents">Students<i id="regN" hidden></i></button>
       <button data-pane="pBatch">Batches and schedule</button>
-      <button data-pane="pDiag">Starting check</button>
+      <button data-pane="pDiag">Diagnostic</button>
       <button data-pane="pWb">Workbooks</button>
       <button data-pane="pGr">Grades</button>
       <button data-pane="pProg">Progress</button>
@@ -147,8 +147,8 @@
     <!-- workbooks -->
     <div class="pane" id="pDiag">
       <div class="card">
-        <h2>Starting check</h2>
-        <p style="margin:6px 0 0">Students do it one time, before Session 1. It is not a grade. Here you see what they know and who needs help.</p>
+        <h2>Diagnostic</h2>
+        <p style="margin:6px 0 0">Students do it one time, before Session 1. It covers all 12 sessions. It is not a grade.</p>
         <div class="inv-b mt14"><button class="btn sm" id="dgCopy">Copy the message for students</button><a class="btn ghost sm" id="dgWa" target="_blank" rel="noopener">Send on WhatsApp</a>
           <a class="btn ghost sm" href="check.html">See the questions</a><button class="btn ghost sm" id="dgRef">Refresh</button></div>
         <p class="muted sm mt14" id="dgState" aria-live="polite"></p>
@@ -350,7 +350,7 @@ function codeMessage(s) {
     .filter(x => x[1] && x[1] > Date.now()).sort((a, b) => a[1] - b[1])[0];
   return `Hello ${s.name.split(" ")[0]}, you are accepted for ${COURSE.title}.\n\nYour code: ${s.code}` +
     (s.batch ? `\nYour batch: ${s.batch}` : "") + (next ? `\nNext class: ${itemName(next[0])}, ${fmtWhen(next[1])}` : "") +
-    `\n\nSign in here: ${SITE}signin.html\n\nBefore Session 1, please do the starting check: ${SITE}check.html\n\nMs. Maria`;
+    `\n\nSign in here: ${SITE}signin.html\n\nBefore Session 1, please do the diagnostic: ${SITE}check.html\n\nMs. Maria`;
 }
 const sendLinks = s => (s.phone ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(codeMessage(s))}">Send code on WhatsApp</a>` : "") +
   (s.email ? `<a class="btn ghost sm" href="mailto:${esc(s.email)}?subject=${encodeURIComponent("Your code for " + COURSE.title)}&body=${encodeURIComponent(codeMessage(s))}">Send code by email</a>` : "");
@@ -422,9 +422,9 @@ function paint(data) {
       (data ? " on the Sheet." : " listed in config.js.")
     : "Nobody yet.";
   /* an older Apps Script does not know about email and phone */
-  const oldScript = data && !(data.version >= 9);
+  const oldScript = data && !(data.version >= 10);
   $("verNote").style.display = oldScript ? "block" : "none";
-  $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>The starting check does not work until you paste the
+  $("verNote").innerHTML = `<div class="k">Update your Apps Script</div>The diagnostic does not work until you paste the
     new private script into your Sheet's Apps Script and choose
     <b>Deploy → Manage deployments → Edit → New version → Deploy</b>. The steps are on the Setup tab.`;
   paintRegs((data && data.registrations) || [], !!data && data.version >= 8);
@@ -777,18 +777,18 @@ document.addEventListener("change", e => { if (e.target.id === "wbSess") paintWo
 document.addEventListener("click", e => { if (e.target.id === "wbRefresh") loadWorkbooks(); });
 window.addEventListener("paneshown", e => { if (e.detail === "pWb") loadWorkbooks(); });
 
-/* ───────── the starting check ───────── */
+/* ───────── the diagnostic ───────── */
 var DG = null;   /* results from the Sheet; null = not loaded yet */
-const DG_MSG = `Hello, please do the starting check before Session 1. It has 25 short questions and takes about 15 minutes. It is not an exam. If you do not know an answer, choose “I do not know yet”.\n\n${SITE}check.html\n\nMs. Maria`;
+const DG_MSG = `Hello, please do the diagnostic before Session 1. It shows me what you know about entrepreneurship and business management now. It takes about one hour. You can stop and continue on the same phone or computer. It is not an exam. If you do not know an answer, choose “I do not know yet”.\n\n${SITE}check.html\n\nMs. Maria`;
 $("dgCopy").onclick = e => copyText(DG_MSG, e.target);
 $("dgWa").href = "https://wa.me/?text=" + encodeURIComponent(DG_MSG);
 $("dgRef").onclick = () => loadDiag();
 async function loadDiag() {
-  if (!CONFIG.scriptUrl) { $("dgState").textContent = "Connect the Sheet to receive the checks."; return; }
+  if (!CONFIG.scriptUrl) { $("dgState").textContent = "Connect the Sheet to receive the diagnostics."; return; }
   $("dgState").textContent = "Loading…";
   const r = await api("teacher", { teacherCode: getTC(), op: "diagnostics" });
   if (r && r.ok && r.diagnostics) { DG = r.diagnostics; paintDiag(); }
-  else $("dgState").innerHTML = r && r.ok ? "Your Sheet is running an older script, so the check cannot start yet. Setup tab → <b>Updating your Apps Script</b>." : "Could not reach the Sheet. Press Refresh.";
+  else $("dgState").innerHTML = r && r.ok ? "Your Sheet is running an older script, so the diagnostic cannot start yet. Setup tab → <b>Updating your Apps Script</b>." : "Could not reach the Sheet. Press Refresh.";
 }
 const dgBar = (t, r, n, extra) => { const l = diagLevel(r, n), pc = Math.round(r / n * 100);
   return `<li><div><b>${esc(t)}</b><span>${["New", "Knows some", "Strong"][l]} · ${pc}%</span></div><i class="dbar" aria-hidden="true"><u style="width:${Math.max(2, pc)}%"></u></i>${extra || ""}</li>`; };
@@ -802,22 +802,40 @@ function dgNeeds(d) {
   if (/not yet/i.test(d.about.idea || "")) out.push("No business idea yet");
   return out;
 }
+/* the questions this student missed, in one area: a wrong idea is not the same as "I do not know yet" */
+function dgMiss(d, k) {
+  const at = window.QUIZ.questions.map((x, i) => x.t === k ? i : -1).filter(i => i >= 0), get = m => at.filter(i => (d.marks || "")[i] === m).map(i => window.QUIZ.questions[i].q);
+  const bad = get("0"), dk = get("?");
+  return bad.length + dk.length ? `<details class="dgm"><summary>See ${bad.length + dk.length} to work on</summary>${bad.length ? `<p><b>Wrong answer</b></p><ul>${bad.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${dk.length ? `<p><b>Does not know yet</b></p><ul>${dk.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</details>` : "";
+}
+/* the plan for this student: which sessions need more time */
+function dgSum(d, names) {
+  const by = [[], [], []]; names.forEach((t, k) => { const x = (d.topics || {})[k]; if (x && k > 1) by[diagLevel(x.right, x.total)].push(k - 1); });
+  const m = d.marks || "", wrong = m.split("0").length - 1, dk = m.split("?").length - 1, lv = d.pct >= 75 ? "Strong knowledge" : d.pct >= 40 ? "Some knowledge" : "Beginner";
+  const L = (t, a) => a.length ? `<div><dt>${t}</dt><dd>${a.length === 12 ? "All 12 sessions" : sessWords(a)}</dd></div>` : "";
+  return `<div class="dgsum"><h3>${lv}: ${d.pct}%</h3><p>${d.score} right, ${wrong} wrong, ${dk} “I do not know yet”.</p><dl class="dgab">${L("Needs more time", by[0])}${L("Knows some of it", by[1])}${L("Strong. Give the “fast student” tasks", by[2])}</dl></div>`;
+}
+const dgWritten = d => `<h3 class="mt20">In their own words</h3><dl class="dgab wr">${DIAG_WRITE.map(([k, q]) => `<dt>${esc(q)}</dt><dd>${esc((d.about[k] || "").trim() || "No answer")}</dd>`).join("")}</dl>`;
 function paintDiag() {
   const list = DG.filter(d => inFilter(d.code)).sort((a, b) => a.pct - b.pct), done = new Set(DG.map(d => d.code));
   const wait = STUDENTS.filter(s => !done.has(s.code)), names = window.QUIZ.topics;
   $("dgState").textContent = `${list.length} finished` + (wait.length ? `, ${wait.length} still to do.` : ".");
   if (!list.length) { $("dgOut").innerHTML = `<div class="card mt14"><h2>Nobody has finished yet</h2><p>Send the message above to your students. Their results show here.</p></div>`; return; }
   const sum = names.map((t, k) => list.reduce((a, d) => { const x = (d.topics || {})[k]; if (x) { a.r += x.right; a.n += x.total; } return a; }, { t, k, r: 0, n: 0 })).filter(x => x.n).sort((a, b) => a.r / a.n - b.r / b.n);
-  const weak = sum.filter(x => diagLevel(x.r, x.n) < 2).slice(0, 3);
+  const weak = sum.filter(x => diagLevel(x.r, x.n) < 2).slice(0, 4);
   $("dgOut").innerHTML = `
-    <div class="gtwo mt14"><div class="card"><h2>The whole group</h2><p class="muted sm">Lowest first. This is the part of the answers that were right.</p><ul class="dlist">${sum.map(x => dgBar(x.t, x.r, x.n)).join("")}</ul></div>
+    <div class="gtwo mt14"><div class="card"><h2>The whole group</h2><p class="muted sm">Lowest first. This is the part of the answers that were right.</p><ul class="dlist">${sum.map(x => dgBar(x.k > 1 ? `Session ${x.k - 1}: ${x.t}` : x.t, x.r, x.n)).join("")}</ul></div>
       <div class="card"><h2>What to do</h2>${weak.length ? `<ol class="dgdo">${weak.map(x => `<li><b>${esc(x.t)}</b>${DIAG_AREAS[x.k].s.length ? ` · ${sessWords(DIAG_AREAS[x.k].s)}` : " · every session"}<br>${esc(DIAG_AREAS[x.k].tip)}</li>`).join("")}</ol>` : "<p>This group is strong in every area. Use the “fast student” tasks in your guides.</p>"}
         ${wait.length ? `<h3 class="mt20">Still to do (${wait.length})</h3><p>${wait.map(s => esc(s.name)).join(", ")}</p>` : ""}</div></div>
     <h2 class="tunit">Each student</h2>
     ${list.map(d => { const nd = dgNeeds(d); return `<details class="card gc dgs" data-code="${esc(d.code)}"><summary><b>${esc(d.name || d.code)}</b><span class="gtag">${nd.filter(x => !/little/.test(x)).map(x => `<i>${esc(x)}</i>`).join("")}<span class="pc">${d.score} of ${d.total}</span></span></summary>
-      <div class="gtwo"><ul class="dlist">${names.map((t, k) => { const x = (d.topics || {})[k]; return x ? dgBar(t, x.right, x.total) : ""; }).join("")}</ul>
+      ${dgSum(d, names)}<div class="gtwo"><ul class="dlist">${names.map((t, k) => { const x = (d.topics || {})[k]; return x ? dgBar(k > 1 ? `Session ${k - 1}: ${t}` : t, x.right, x.total, dgMiss(d, k)) : ""; }).join("")}</ul>
         <div><dl class="dgab">${DIAG_ABOUT.map(([k, q]) => d.about[k] ? `<dt>${esc(q)}</dt><dd>${esc(d.about[k])}</dd>` : "").join("")}${d.about.help ? `<dt>How can Ms. Maria help you?</dt><dd>${esc(d.about.help)}</dd>` : ""}</dl>
-          <button class="btn ghost sm mt14" data-again>Let this student take it again</button></div></div></details>`; }).join("")}`;
+          </div></div>
+      ${dgWritten(d)}<div class="inv-b mt20 dgb"><button class="btn sm" data-print>Print this report</button><button class="btn ghost sm" data-again>Let this student take it again</button></div></details>`; }).join("")}`;
+  $("dgOut").querySelectorAll("[data-print]").forEach(b => b.onclick = () => { const c = b.closest(".dgs"), m = [...c.querySelectorAll(".dgm")], was = m.map(x => x.open);
+    c.classList.add("one"); document.body.classList.add("print-one"); m.forEach(x => x.open = true); print();
+    c.classList.remove("one"); document.body.classList.remove("print-one"); m.forEach((x, i) => x.open = was[i]); });
   $("dgOut").querySelectorAll("[data-again]").forEach(b => b.onclick = () => twice(b, "Press again. The old result goes away", async () => {
     b.disabled = true; b.textContent = "Working…";
     const r = await api("teacher", { teacherCode: getTC(), op: "cleardiag", code: b.closest("[data-code]").dataset.code });

@@ -251,7 +251,7 @@ const NAV_BOTTOM = [
   ["progress.html", "Progress", "progress"]
 ];
 const NAV_LEARN = [
-  ["check.html",      "Starting check",      "flag"],
+  ["check.html",      "Diagnostic",          "flag"],
   ["what-is-entrepreneurship.html", "What entrepreneurship is", "compass"],
   ["skills.html",     "What you will practise","cv"],
   ["units.html",      "Unit summaries",      "slides"],
@@ -289,9 +289,9 @@ const HOW = {
   "progress.html": ["See the sessions you finished, your scores and your grades.", "Mark each Project Build when it is done."],
   "templates.html": ["Tap a template to download it.", "Open it in Word and fill it in."],
   "signin.html": ["Choose Student or Teacher.", "New student? Choose I am new. Type your name, contact number and email address.", "Take a screenshot of your code. It works when Ms. Maria accepts you."],
-  "check.html": ["Tell Ms. Maria a little about you.", "Then answer the questions. Choose “I do not know yet” when you do not know.", "Your answers save on this device. You can stop and come back.", "Press Finish at the end."],
+  "check.html": ["Tell Ms. Maria a little about you.", "Then answer the questions. Choose “I do not know yet” when you do not know.", "Your answers save on this device. You can stop and come back.", "Write four short answers. Then press Finish."],
   "guide.html": ["Read The idea of this session first.", "Tap a concept to open its explanation.", "Press Teach it to see the time plan for your 2 hours.", "Press a slide number to open that slide."],
-  "teacher.html": ["Teach: open the guide, slides, handout, E-workbook and quiz of any session.", "Batches and schedule: add a batch with its first date and class days.", "Students: copy the invite link and send it to your students.", "When they register, choose a batch and press Accept.", "Press Send code, so the student can sign in.", "Starting check: see what each student knows before Session 1.", "Workbooks, Grades and Progress show their work."]
+  "teacher.html": ["Teach: open the guide, slides, handout, E-workbook and quiz of any session.", "Batches and schedule: add a batch with its first date and class days.", "Students: copy the invite link and send it to your students.", "When they register, choose a batch and press Accept.", "Press Send code, so the student can sign in.", "Diagnostic: see what each student knows before Session 1.", "Workbooks, Grades and Progress show their work."]
 };
 function howTo() {
   const page = location.pathname.split("/").pop() || "index.html", teach = page === "teacher.html" || page === "guide.html";
@@ -899,7 +899,7 @@ const getQuiz = w => state.quiz[w] || null;
 /* exams — kept apart from the session quizzes */
 function setExam(id, s, t) { state.exam[id] = { s, t, at: Date.now() }; save(); }
 const getExam = id => state.exam[id] || null;
-/* the starting check: done or not, for this student on this device */
+/* the diagnostic: done or not, for this student on this device */
 const diagKey = () => "ent.checkdone:" + ((who() || {}).code || "");
 const setDiagDone = on => { try { on ? localStorage.setItem(diagKey(), "1") : localStorage.removeItem(diagKey()); } catch (e) {} };
 const diagDone = () => { try { return !!localStorage.getItem(diagKey()); } catch (e) { return false; } };

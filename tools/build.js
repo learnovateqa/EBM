@@ -66,7 +66,7 @@ for (const id in QZ) {
     return { t, q: text, o: order.map(i => opts[i]).concat(id === "diag" ? ["I do not know yet"] : []) };
   });
   const quizId = isN ? "s" + id : id, name = isN ? `Session ${id} quiz` : q.name;
-  ANS.quiz[quizId] = { name, kind: isN ? "quiz" : id === "diag" ? "diagnostic" : id, key, topic: q.q.map(x => x[0]) };
+  ANS.quiz[quizId] = { name, kind: isN ? "quiz" : id === "diag" ? "diagnostic" : id, key, topic: q.q.map(x => x[0]), ...(id === "diag" ? { dk: 3 } : {}) };
   fs.writeFileSync(path.join(docs, "quizzes", quizId + ".js"),
     `/* Questions only. The marking happens in Ms. Maria's private Apps Script. */\nwindow.QUIZ = ${JSON.stringify({ id: quizId, topics: q.topics, questions: pub }, null, 1)};\n`);
 }

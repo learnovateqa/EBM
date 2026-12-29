@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Starting check — Entrepreneurship</title>
+<title>Diagnostic — Entrepreneurship</title>
 <meta name="theme-color" content="#113058">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
@@ -44,73 +44,93 @@
 <script>
 buildChrome("check.html");
 const page = document.getElementById("page"), me = who(), Q = window.QUIZ, LET = "ABCD", $ = id => document.getElementById(id);
-const PREV = !me && teacherIn(), KEEP = "ent.check:" + ((me || {}).code || "");
-let S = { at: -1, picks: Q.questions.map(() => null), about: {} };      // at -1 is About you
+const PREV = !me && teacherIn(), KEEP = "ent.check:" + ((me || {}).code || ""), NQ = Q.questions.length, NA = Q.topics.length;
+let S = { at: -1, picks: Q.questions.map(() => null), about: {} };      // at: -1 is About you, NQ is the written part
 const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(S)); } catch (e) {} };
-const crumbs = `<div class="crumbs"><a href="index.html">Entrepreneurship</a><span>›</span>Starting check</div>`;
+const crumbs = `<div class="crumbs"><a href="index.html">Entrepreneurship</a><span>›</span>Diagnostic</div>`;
 const top0 = () => { scrollTo(0, 0); const h = page.querySelector("[tabindex]"); if (h) h.focus({ preventScroll: true }); };
+const answered = () => S.picks.filter(p => p !== null).length;
+const go = k => { S.at = k; keep(); k < 0 ? about() : k >= NQ ? write() : draw(); top0(); };
+const stopBtn = PREV ? "" : `<p class="mt14"><a class="btn ghost sm" href="index.html">Save and continue later</a></p>`;
 
 function intro(note) {
-  const going = S.picks.some(p => p !== null) || Object.keys(S.about).length;
+  const n = answered(), going = n || Object.keys(S.about).length;
   page.innerHTML = crumbs + `
     <header class="shead pic" style="--pic:url(img/s1.webp)"><div class="big">${ic("compass", 42)}</div>
-      <div><span class="badge">Before Session 1</span><h1>Starting check</h1>
-        <div class="model">${Q.questions.length} short questions. About 15 minutes.</div></div></header>
-    <div class="card mt14"><h2>This is not an exam</h2><ul class="tick">
-      <li>It shows Ms. Maria what you know now, so she can help you.</li>
-      <li>You cannot pass or fail. It is not part of your grade.</li>
+      <div><span class="badge">Before Session 1</span><h1>Diagnostic</h1>
+        <div class="model">What do you know about entrepreneurship and business management?</div></div></header>
+    <div class="card mt14"><h2>Three parts, about one hour</h2><ol class="dgdo">
+      <li><b>About you:</b> ${DIAG_ABOUT.length} quick questions.</li>
+      <li><b>What you know:</b> ${NQ} questions. They cover all 12 sessions, reading and numbers.</li>
+      <li><b>In your words:</b> ${DIAG_WRITE.length} short written answers.</li></ol>
+      <h3>This is not an exam</h3><ul class="tick">
+      <li>It shows Ms. Maria what you know now, so she can help you. It is not part of your grade.</li>
       <li>Do not guess. If you do not know, choose “I do not know yet”. That is a good answer.</li>
-      <li>Please work alone, without help from other people or the internet.</li></ul>
+      <li>Please work alone, without help from other people, AI or the internet.</li>
+      <li>You can stop and continue later. Use the same phone or computer.</li></ul>
       ${note ? `<div class="note mt14">${esc(note)}</div>` : ""}
-      <p class="mt14">${me || PREV ? `<button class="btn" id="go">${going ? "Continue" : PREV ? "See the questions" : "Start"}</button>` : `<a class="btn" href="signin.html">Sign in first</a>`}</p>
+      ${going && !PREV ? `<p class="mt14"><b>${n} of ${NQ} questions answered.</b></p>` : ""}
+      <p class="mt14">${me || PREV ? `<button class="btn" id="go">${PREV ? "See the questions" : going ? "Continue" : "Start"}</button>` : `<a class="btn" href="signin.html">Sign in first</a>`}</p>
       ${PREV ? `<p class="muted sm">Teacher view. Nothing is saved.</p>` : ""}</div>`;
-  if ($("go")) $("go").onclick = () => { S.at < 0 ? about() : draw(); top0(); };
+  if ($("go")) $("go").onclick = () => go(S.at);
 }
 
-function about(note) {
-  page.innerHTML = crumbs + `<div class="meta"><span>Part 1 of 2</span><span>About you</span></div>
+function about() {
+  page.innerHTML = crumbs + `<div class="meta"><span>Part 1 of 3</span><span>About you</span></div>
     <div class="card mt14"><h2 tabindex="-1">About you</h2><p class="muted">There is no right or wrong answer here.</p>
       ${DIAG_ABOUT.map(([k, q, o]) => `<fieldset class="abq"><legend>${esc(q)}</legend><div>${o.map(x =>
         `<label><input type="radio" name="${k}" value="${esc(x)}" ${S.about[k] === x ? "checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div></fieldset>`).join("")}
-      <div class="field mt14"><label for="help">How can Ms. Maria help you? <span class="muted">You can leave this empty.</span></label>
-        <textarea id="help" rows="3" maxlength="400">${esc(S.about.help || "")}</textarea>
-        <p class="muted sm">Please do not write ID numbers or health information.</p></div>
-      <div id="say" aria-live="polite">${note ? `<div class="note mt14">${esc(note)}</div>` : ""}</div></div>
+      <div id="say" aria-live="polite"></div></div>
     <div class="qnav"><span></span><button class="btn" id="nx">Next →</button></div>`;
   page.querySelectorAll("input").forEach(i => i.onchange = () => { S.about[i.name] = i.value; keep(); });
-  $("help").oninput = e => { S.about.help = e.target.value; keep(); };
   $("nx").onclick = () => {
     const miss = DIAG_ABOUT.filter(a => !S.about[a[0]]);
-    if (miss.length) { $("say").innerHTML = `<div class="note mt14">Please answer: ${esc(miss.map(a => a[1].replace(/…$/, "")).join(" · "))}</div>`; $("say").scrollIntoView({ block: "center" }); return; }
-    S.at = 0; keep(); draw(); top0(); };
+    if (miss.length && !PREV) { $("say").innerHTML = `<div class="note mt14">Please answer: ${esc(miss.map(a => a[1].replace(/…$/, "")).join(" · "))}</div>`; $("say").scrollIntoView({ block: "center" }); return; }
+    go(0); };
 }
 
 function draw(note) {
-  const i = S.at, q = Q.questions[i], n = Q.questions.length, done = S.picks.filter(p => p !== null).length, last = i === n - 1;
-  page.innerHTML = crumbs + `<div class="bar"><i style="width:${done / n * 100}%"></i></div>
-    <div class="meta"><span>Question ${i + 1} of ${n}</span><span>${done} answered</span></div>
-    <div class="card mt14"><span class="pill">${esc(Q.topics[q.t])}</span><h2 class="qq" tabindex="-1">${esc(q.q)}</h2>
+  const i = S.at, q = Q.questions[i], mine = Q.questions.map((x, k) => k).filter(k => Q.questions[k].t === q.t);
+  page.innerHTML = crumbs + `<div class="bar"><i style="width:${answered() / NQ * 100}%"></i></div>
+    <div class="meta"><span>Part 2 of 3 · Question ${i + 1} of ${NQ}</span><span>${answered()} answered</span></div>
+    <div class="card mt14"><span class="pill">${q.t + 1} of ${NA} · ${esc(Q.topics[q.t])}</span><h2 class="qq" tabindex="-1">${esc(q.q)}</h2>
       ${q.o.map((o, k) => `<button class="opt ${S.picks[i] === k ? "on" : ""}" data-k="${k}" aria-pressed="${S.picks[i] === k}"><span class="l">${k === q.o.length - 1 ? "?" : LET[k]}</span><span>${esc(o)}</span></button>`).join("")}
       <div id="say" aria-live="polite">${note ? `<div class="note mt14">${esc(note)}</div>` : ""}</div></div>
-    <div class="qnav"><button class="btn ghost" id="pv">← Back</button>${last ? `<button class="btn" id="fin">Finish</button>` : `<button class="btn" id="nx">Next →</button>`}</div>
-    <div class="dots" aria-label="Questions">${Q.questions.map((_, k) => `<button data-j="${k}" class="${S.picks[k] !== null ? "a" : ""} ${k === i ? "c" : ""}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>`;
-  const go = k => { S.at = k; keep(); k < 0 ? about() : draw(); top0(); };
+    <div class="qnav"><button class="btn ghost" id="pv">← Back</button><button class="btn" id="nx">Next →</button></div>
+    <div class="dots" aria-label="Questions in this area">${mine.map(k => `<button data-j="${k}" class="${S.picks[k] !== null ? "a" : ""} ${k === i ? "c" : ""}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>
+    <div class="field mt14"><label for="area">Go to another area</label><select id="area">${Q.topics.map((t, k) => { const a = Q.questions.map((x, z) => x.t === k ? z : -1).filter(z => z >= 0), d = a.filter(z => S.picks[z] !== null).length;
+      return `<option value="${a[0]}" ${k === q.t ? "selected" : ""}>${k + 1}. ${esc(t)} (${d} of ${a.length})</option>`; }).join("")}<option value="${NQ}">Part 3: In your words</option></select></div>${stopBtn}`;
   page.querySelectorAll(".opt").forEach(b => b.onclick = () => { S.picks[i] = +b.dataset.k; keep(); draw(); });
   page.querySelectorAll("[data-j]").forEach(b => b.onclick = () => go(+b.dataset.j));
-  $("pv").onclick = () => go(i - 1);
-  if (last) $("fin").onclick = finish; else $("nx").onclick = () => go(i + 1);
+  $("area").onchange = e => go(+e.target.value);
+  $("pv").onclick = () => go(i - 1); $("nx").onclick = () => go(i + 1);
+}
+
+function write(note) {
+  const left = S.picks.map((p, k) => p === null ? k : -1).filter(k => k >= 0);
+  page.innerHTML = crumbs + `<div class="bar"><i style="width:${answered() / NQ * 100}%"></i></div>
+    <div class="meta"><span>Part 3 of 3</span><span>In your words</span></div>
+    <div class="card mt14"><h2 tabindex="-1">In your words</h2><p class="muted">Write two to five simple sentences. Spelling is not important. If you do not know, leave it empty.</p>
+      ${DIAG_WRITE.map(([k, q], n) => `<div class="field mt14"><label for="${k}">${n + 1}. ${esc(q)}</label><textarea id="${k}" data-w="${k}" rows="4" maxlength="1200">${esc(S.about[k] || "")}</textarea></div>`).join("")}
+      <div class="field mt14"><label for="help">How can Ms. Maria help you? <span class="muted">You can leave this empty.</span></label>
+        <textarea id="help" data-w="help" rows="3" maxlength="600">${esc(S.about.help || "")}</textarea>
+        <p class="muted sm">Please do not write ID numbers or health information.</p></div>
+      ${left.length ? `<div class="note mt14">${left.length} question${left.length === 1 ? " is" : "s are"} still empty in Part 2. <button class="linkbtn" id="empty">Go to question ${left[0] + 1}</button></div>` : ""}
+      <div id="say" aria-live="polite">${note ? `<div class="note mt14">${esc(note)}</div>` : ""}</div></div>
+    <div class="qnav"><button class="btn ghost" id="pv">← Back</button><button class="btn" id="fin" ${left.length && !PREV ? "disabled" : ""}>Finish</button></div>${stopBtn}`;
+  page.querySelectorAll("[data-w]").forEach(t => t.oninput = () => { S.about[t.dataset.w] = t.value; keep(); });
+  if ($("empty")) $("empty").onclick = () => go(left[0]);
+  $("pv").onclick = () => go(NQ - 1); $("fin").onclick = finish;
 }
 
 const why = r => /not on the list/i.test((r && r.error) || "") ? "Ms. Maria has not accepted your code yet. Your answers are safe on this device."
-  : /unknown action|no answers for/i.test((r && r.error) || "") ? "The starting check is not open yet. Tell Ms. Maria. Your answers are safe on this device."
+  : /unknown action|no answers for|not finished/i.test((r && r.error) || "") ? "The diagnostic is not open yet. Tell Ms. Maria. Your answers are safe on this device."
   : "The site could not reach Ms. Maria’s Sheet. Your answers are safe. Check your internet and press Finish again.";
 async function finish() {
-  const left = S.picks.map((p, k) => p === null ? k + 1 : 0).filter(Boolean);
-  if (PREV) { draw("This is the teacher view. Nothing is saved. Your students see their result here."); return; }
-  if (left.length) { draw(`Answer every question first. Still empty: ${left.join(", ")}.`); $("say").scrollIntoView({ block: "center" }); return; }
+  if (PREV) { write("This is the teacher view. Nothing is saved. Your students see their result here."); return; }
   const b = $("fin"); b.disabled = true; b.textContent = "Sending…";
   const r = await api("diagnostic", { code: me.code, name: me.name, picks: S.picks, about: S.about });
-  if (!(r && r.ok)) { draw(why(r)); $("say").scrollIntoView({ block: "center" }); return; }
+  if (!(r && r.ok)) { write(why(r)); $("say").scrollIntoView({ block: "center" }); return; }
   try { localStorage.removeItem(KEEP); } catch (e) {}
   result(r); top0();
 }
@@ -120,7 +140,7 @@ function result(r) {
   const L = Object.entries(r.topics).map(([t, x]) => ({ k: +t, t: Q.topics[t], a: DIAG_AREAS[t], l: diagLevel(x.right, x.total), p: x.right / x.total * 100 }));
   page.innerHTML = crumbs + `<div class="card mt14"><h2 tabindex="-1">Thank you, ${esc(me.name.split(" ")[0])}. This is your starting point.</h2>
       <p>Ms. Maria has your answers now. You do not need to send a screenshot.</p>
-      <ul class="dlist">${L.map(x => `<li><div><b>${esc(x.t)}</b><span>${(x.k < 2 ? DIAG_HELP : DIAG_WORDS)[x.l]}</span></div><i class="dbar" aria-hidden="true"><u style="width:${Math.max(4, x.p)}%"></u></i>
+      <ul class="dlist two">${L.map(x => `<li><div><b>${esc(x.t)}</b><span>${(x.k < 2 ? DIAG_HELP : DIAG_WORDS)[x.l]}</span></div><i class="dbar" aria-hidden="true"><u style="width:${Math.max(4, x.p)}%"></u></i>
         ${x.l < 2 ? `<p class="muted sm">${x.a.s.length ? `You will ${x.k === 1 ? "practise" : "learn"} this in ${sessWords(x.a.s)}.` : "Read the handout slowly before each class, and use the glossary."}</p>` : ""}</li>`).join("")}</ul>
       <p class="mt14">New for you is good news. It means this course has something to give you.</p>
       <p class="mt14"><a class="btn" href="index.html">Go to Home</a></p></div>`;

@@ -1499,6 +1499,10 @@ input.bad{border-color:#113058;border-width:2px;background:#EEF1F7}.err{font-siz
 .dlist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}.dlist li>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.dlist li span{font-size:14.5px;color:#2C537F}.dlist p{margin:5px 0 0}.dbar{display:block;height:9px;border-radius:9px;background:#CAD1E1;margin-top:6px;overflow:hidden}.dbar u{display:block;height:100%;border-radius:9px;background:#113058}
 .dgdo{padding-left:22px;margin:12px 0 0}.dgdo li{margin-bottom:14px;line-height:1.55}.dgs .pc{font-weight:700;margin-left:10px;white-space:nowrap}.dgab{margin:14px 0 0}.dgab dt{font-size:14.5px;color:#2C537F}.dgab dd{margin:0 0 10px;font-weight:600;overflow-wrap:anywhere}.dgs>.gtwo{align-items:start;gap:14px 40px}
 
+.dgm{margin-top:4px}.dgm summary{cursor:pointer;color:#113058;font-size:14.5px;text-decoration:underline;padding:4px 0}.dgm ul{margin:2px 0 8px;padding-left:20px;font-size:15px;line-height:1.5}.dgsum{background:#EEF1F7;border-radius:16px;padding:16px 18px;margin:16px 0 6px}.dgsum h3{margin:0}.dgsum p{margin:4px 0 0}.dgsum dl{display:grid;gap:0 24px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:0}
+.dgab.wr dd{font-weight:400;white-space:pre-wrap;margin-bottom:16px;max-width:75ch;line-height:1.55}.dgab.wr dt{font-weight:600}.dgs h3{font-size:18px}@media(min-width:620px){.dlist.two{grid-template-columns:1fr 1fr;gap:18px 32px}}
+@media print{.print-one #portal>*:not(#pDiag),.print-one #pDiag>.card,.print-one #dgOut>*:not(.one),.print-one .wrap>.hero,.print-one .howbtn,.print-one .dgb,.print-one .dgm summary{display:none!important}.print-one .dgs{border:0;padding:0;box-shadow:none;font-size:11pt}.print-one .dgs *{font-size:11pt;break-inside:auto}.print-one .dgs summary b,.print-one .dgs h3{font-size:15pt}.print-one .dlist li{break-inside:avoid}.print-one .dbar,.print-one .dbar u{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
 @media print{
   .howbtn,.how{display:none!important}
   @page{size:A4;margin:16mm}

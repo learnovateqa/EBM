@@ -30,12 +30,12 @@ var T_SCORES    = 'Scores';
 var T_BATCHES   = 'Batches';
 var T_GRADES    = 'Grades';
 var T_REG       = 'Registrations';
-var T_DIAG      = 'Starting check';
+var T_DIAG      = 'Diagnostic';
 
 var HEAD_STUDENTS = ['Code', 'Name', 'Added', 'Email', 'Phone', 'Batch'];
 var HEAD_REG = ['When', 'Code', 'Name', 'Email', 'Phone', 'Device'];   // waiting for you to accept
-var HEAD_DIAG = ['When', 'Code', 'Name', 'Score', 'Out of', '%', 'By area (JSON)', 'About the student (JSON)'];
-var VERSION = 9;   // the Teacher portal checks this to know the script is up to date
+var HEAD_DIAG = ['When', 'Code', 'Name', 'Score', 'Out of', '%', 'By area (JSON)', 'About and written answers (JSON)', 'By question'];   // by question: 1 right, 0 wrong, ? does not know yet
+var VERSION = 10;   // the Teacher portal checks this to know the script is up to date
 var HEAD_PROGRESS = ['Updated', 'Code', 'Name', 'Sessions done', 'Project steps',
                      'Cards known', 'Cards total', 'Quizzes taken', 'Best quiz %',
                      'Their business', 'Midterm %', 'Final %', 'Workbooks sent'];
@@ -448,14 +448,14 @@ function markQuiz(b) {
   if (code && mode === 'test') copyScore(code, b.name, K.kind, pct, K.name);
   return { ok: true, version: VERSION, score: score, total: total, pct: pct, topics: topics, attempt: before + 1 };
 }
-/* ── the starting check: before Session 1, one time ───────────── */
+/* ── the diagnostic: before Session 1, one time ───────────────── */
 /* It is not a grade. It never goes to Scores, Progress or Grades. */
 function readDiag(r) {
   var area = {}, about = {};
   try { area = JSON.parse(r[6]); } catch (e) {}
   try { about = JSON.parse(r[7]); } catch (e2) {}
   return { when: r[0], code: codeOf(r[1]), name: String(r[2] || ''), score: Number(r[3]) || 0,
-           total: Number(r[4]) || 0, pct: Number(r[5]) || 0, topics: area, about: about };
+           total: Number(r[4]) || 0, pct: Number(r[5]) || 0, topics: area, about: about, marks: String(r[8] || '').replace(/^m/, '') };
 }
 function saveDiagnostic(b) {
   var K = quizKey('diag'), code = codeOf(b.code);
@@ -464,15 +464,16 @@ function saveDiagnostic(b) {
   var sh = sheet(T_DIAG, HEAD_DIAG), old = rows(sh).filter(function (r) { return codeOf(r[1]) === code; })[0], d;
   if (!old) {
     if (!b.picks || b.picks.length !== K.key.length) return { ok: false, error: 'not finished' };
-    var score = 0, topics = {}, about = {}, given = b.about || {};
+    var score = 0, topics = {}, about = {}, given = b.about || {}, marks = 'm';   // the m keeps it as text in the Sheet
     K.key.forEach(function (k, i) {
       var t = K.topic[i], right = b.picks[i] !== null && b.picks[i] !== '' && Number(b.picks[i]) === k;
       topics[t] = topics[t] || { right: 0, total: 0 };
       topics[t].total++;
       if (right) { score++; topics[t].right++; }
+      marks += right ? '1' : Number(b.picks[i]) === K.dk ? '?' : '0';
     });
-    Object.keys(given).slice(0, 12).forEach(function (k) { about[String(k).slice(0, 20)] = String(given[k]).slice(0, 400); });
-    old = [new Date(), code, plain(b.name), score, K.key.length, Math.round(score / K.key.length * 100), JSON.stringify(topics), JSON.stringify(about)];
+    Object.keys(given).slice(0, 20).forEach(function (k) { about[String(k).slice(0, 20)] = String(given[k]).slice(0, 1500); });
+    old = [new Date(), code, plain(b.name), score, K.key.length, Math.round(score / K.key.length * 100), JSON.stringify(topics), JSON.stringify(about), marks];
     sh.appendRow(old);
     d = readDiag(old);
   } else { d = readDiag(old); d.already = true; }
